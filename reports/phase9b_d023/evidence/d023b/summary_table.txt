@@ -1,0 +1,27 @@
+3.11.18 2.4.6 0.45.1 tol 1e-10 208 / 208
+config                          dev             shape           meas_err    max|J|   max|dJ|    pp_err    ro_err    minAct     deadω zeros(PL=ref) pass
+A_hist_default_ring n=4 L=1     lightning.qubit (4, 1, 4, 3)     1.1e-16     0.699   5.6e-16   5.6e-16   6.7e-16  4.22e-03        -- 4=Y True
+A_hist_default_ring n=4 L=2     lightning.qubit (4, 2, 4, 3)     5.6e-16     0.497   7.2e-16   7.2e-16   7.8e-16  1.39e-02        -- 4=Y True
+A_hist_default_ring n=5 L=3     lightning.qubit (5, 3, 5, 3)     3.6e-16     0.455   5.2e-16   5.2e-16   5.0e-16  2.68e-03        -- 5=Y True
+A_hist_default_ring n=6 L=2     lightning.qubit (6, 2, 6, 3)     2.1e-16     0.326   3.3e-16   3.3e-16   6.1e-16  4.58e-03        -- 6=Y True
+B_hist_range1_ring n=4 L=1      lightning.qubit (4, 1, 4, 3)     1.1e-16     0.563   3.3e-16   3.3e-16   8.9e-16  3.24e-02        -- 4=Y True
+B_hist_range1_ring n=4 L=2      lightning.qubit (4, 2, 4, 3)     5.6e-16     0.421   5.3e-16   5.3e-16   8.9e-16  3.01e-02        -- 4=Y True
+B_hist_range1_ring n=5 L=3      lightning.qubit (5, 3, 5, 3)     2.2e-16     0.353   3.9e-16   3.9e-16   8.0e-16  4.47e-02        -- 5=Y True
+B_hist_range1_ring n=6 L=2      lightning.qubit (6, 2, 6, 3)     3.1e-16     0.301   3.2e-16   3.2e-16   4.4e-16  3.95e-02        -- 6=Y True
+C_corr_default_3p n=4 L=1       lightning.qubit (4, 1, 4, 3)     4.4e-16     0.790   5.6e-16   5.6e-16   5.6e-16  3.22e-02        -- 4=Y True
+C_corr_default_3p n=4 L=2       lightning.qubit (4, 2, 4, 3)     2.2e-16     0.835   3.9e-16   3.9e-16   4.3e-16  8.37e-03        -- 4=Y True
+C_corr_default_3p n=5 L=3       lightning.qubit (5, 3, 5, 3)     1.8e-16     0.479   3.3e-16   3.3e-16   3.7e-16  1.01e-02        -- 5=Y True
+C_corr_default_3p n=6 L=2       lightning.qubit (6, 2, 6, 3)     5.6e-16     0.323   4.4e-16   4.4e-16   6.7e-16  8.24e-03        -- 6=Y True
+D_corr_range1_3p n=4 L=1        lightning.qubit (4, 1, 4, 3)     2.8e-16     0.962   7.8e-16   7.8e-16   6.1e-16  2.69e-01        -- 4=Y True
+D_corr_range1_3p n=4 L=2        lightning.qubit (4, 2, 4, 3)     1.9e-16     0.393   4.6e-16   4.6e-16   5.6e-16  6.41e-03        -- 4=Y True
+D_corr_range1_3p n=5 L=3        lightning.qubit (5, 3, 5, 3)     3.9e-16     0.393   3.3e-16   3.3e-16   1.0e-15  5.98e-03        -- 5=Y True
+D_corr_range1_3p n=6 L=2        lightning.qubit (6, 2, 6, 3)     1.9e-16     0.795   5.6e-16   5.6e-16   7.5e-16  2.10e-03        -- 6=Y True
+E_corr_default_2p n=4 L=1       lightning.qubit (4, 1, 4, 3)     1.9e-16     0.909   3.3e-16   3.3e-16   4.4e-16  1.53e-01   0.0e+00 4=Y True
+E_corr_default_2p n=4 L=2       lightning.qubit (4, 2, 4, 3)     2.1e-16     0.884   6.7e-16   6.7e-16   1.3e-15  7.07e-03   0.0e+00 4=Y True
+E_corr_default_2p n=5 L=3       lightning.qubit (5, 3, 5, 3)     2.8e-16     0.256   4.2e-16   4.2e-16   1.0e-15  3.54e-03   0.0e+00 5=Y True
+E_corr_default_2p n=6 L=2       lightning.qubit (6, 2, 6, 3)     5.0e-16     0.580   5.0e-16   5.0e-16   5.0e-16  9.20e-03   0.0e+00 6=Y True
+F_corr_range1_2p n=4 L=1        lightning.qubit (4, 1, 4, 3)     7.1e-17     0.948   4.4e-16   4.4e-16   5.6e-16  9.78e-02   0.0e+00 4=Y True
+F_corr_range1_2p n=4 L=2        lightning.qubit (4, 2, 4, 3)     1.9e-16     0.469   4.6e-16   4.6e-16   6.7e-16  1.06e-03   0.0e+00 4=Y True
+F_corr_range1_2p n=5 L=3        lightning.qubit (5, 3, 5, 3)     3.9e-16     0.509   5.6e-16   5.6e-16   5.8e-16  6.29e-03   0.0e+00 5=Y True
+F_corr_range1_2p n=6 L=2        lightning.qubit (6, 2, 6, 3)     2.2e-16     0.720   5.0e-16   5.0e-16   8.1e-16  6.80e-04   0.0e+00 6=Y True
+max over configs: meas 5.551115123125783e-16 | dJ 7.771561172376096e-16 | min active group 0.0006796383713379568

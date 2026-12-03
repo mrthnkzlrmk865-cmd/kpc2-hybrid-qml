@@ -1,0 +1,11 @@
+metric               n   default.qubit max   lightning(OMP1) max  lightning(default thr) max
+measurement         24            7.77e-16              7.77e-16                    5.55e-16
+full Jacobian       24            7.77e-16              7.77e-16                    7.77e-16
+per-param grad      24            7.77e-16              7.77e-16                    7.77e-16
+readout grad        24            1.33e-15              1.11e-15                    1.33e-15
+zero-pattern checks: 24 PASS: 24 | zero-group sets identical to lightning: True
+dead-omega: 8 {'max |grad| 0.00e+00'} | lightning: {'max |grad| 0.00e+00'}
+trainable non-zero guard: dq min 6.796e-04 | lightning min 6.796e-04
+shape guards identical: True 24
+max|jac_pl| guard: max |Δ| dq vs lightning 0.0e+00
+per-config: dq & lightning both PASS everywhere: True 208

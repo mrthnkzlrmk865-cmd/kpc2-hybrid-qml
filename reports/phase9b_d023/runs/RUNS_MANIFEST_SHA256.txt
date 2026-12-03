@@ -1,0 +1,9 @@
+# SHA-256 manifest for reports/phase9b_d023/runs/ (D-023 Stage 3 in-repository reproduction)
+# Columns: sha256<TAB>size_bytes<TAB>relative_path (relative to runs/). Does not list itself; its hash is in the Stage 3 report.
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa	2	inrepo_default.exitcode
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0	inrepo_default.stderr.log
+b71d193dc55801064fcb6fe09730176199ac1ba1b84009011e7efc1f6fc20c4b	20425	inrepo_default.stdout.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa	2	inrepo_omp1.exitcode
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0	inrepo_omp1.stderr.log
+ea3057ca48f9643567d952e8c6502cc2265f89e826c8fd89e8941d9ec37bc18c	20425	inrepo_omp1.stdout.log
+d9337a44660e6a381e258b51812cb3a6bcebbbecbcf0897cb5abc93d0c51a254	1931	run_metadata.json

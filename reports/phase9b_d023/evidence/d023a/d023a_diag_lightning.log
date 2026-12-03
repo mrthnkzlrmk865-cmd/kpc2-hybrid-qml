@@ -1,0 +1,32 @@
+/tmp/claude-0/kpc2-venv-py311/lib/python3.11/site-packages/autograd/tracer.py:16: UserWarning: Output seems independent of input.
+  warnings.warn("Output seems independent of input.")
+/tmp/claude-0/kpc2-venv-py311/lib/python3.11/site-packages/pennylane/_grad/grad.py:715: UserWarning: Attempted to differentiate a function with no trainable parameters. If this is unintended, please add trainable parameters via the 'requires_grad' attribute or 'argnums' keyword.
+  warnings.warn(
+PL 0.45.1 numpy 2.4.6
+== E0 inspection (original objects)
+  type(x) ndarray type(w) ndarray w.shape (1, 4, 3) expected (1, 4, 3)
+  has requires_grad attr: False
+  qnode.interface: auto | diff_method: parameter-shift | device: lightning.qubit
+  qnode output type: list len 4 elem type float
+== E1 original expression (as in test line ~75), warnings captured
+  jac_pl: describe error ValueError: zero-size array to reduction operation maximum which has no identity
+  warnings: ['Attempted to differentiate a function with no trainable parameters. If this is unintended,']
+  expected shape (n, L, n, 3) = (4, 1, 4, 3)
+== E2 what qml.jacobian does with plain w vs trainable w
+  raw jacobian result, plain w: describe error ValueError: zero-size array to reduction operation maximum which has no identity
+  value: []
+  pnp w requires_grad: True tensor
+== E3 same lambda (plain np.array wrapper) but w trainable (pnp)
+  E3: type=ndarray asarray.shape=(4, 1, 4, 3) dtype=float64 max|.|=0.0
+== E4 lambda returns pnp.stack (autograd-aware) with trainable w
+  E4: type=ndarray asarray.shape=(4, 1, 4, 3) dtype=float64 max|.|=0.698745437255476
+== E5 jacobian of qnode directly, trainable w
+  E5 error ValueError autograd can only differentiate with respect to arrays, not <class 'list'>. Ensure the output class is an autograd array.
+== E6 plain w, lambda stack (no pnp wrapping of w)
+  E6: describe error ValueError: zero-size array to reduction operation maximum which has no identity
+== E7 compare E4/E5 against NumPy reference (tol 1e-10), NOT a parity claim
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-deneyap-final-app/cb51387f-8fdd-5c3b-8443-0704e6a5b142/scratchpad/diag/d023a.py", line 62, in <module>
+    for tag, jj in (("E4", j4), ("E5", j5)):
+                                       ^^
+NameError: name 'j5' is not defined. Did you mean: 'j'?

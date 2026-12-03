@@ -1,0 +1,9 @@
+input sha: 28fbadeb6ef700ff
+lightning.qubit distinct PL outputs over 20 calls in one process: 11 | NumPy ref deterministic: True | max|PL-ref| range: 5.07e-16..5.55e-16
+input sha: 28fbadeb6ef700ff
+default.qubit distinct PL outputs over 20 calls in one process: 1 | NumPy ref deterministic: True | max|PL-ref| range: 3.89e-16..3.89e-16
+--- OMP_NUM_THREADS=1, lightning, 2 runs:
+input sha: 28fbadeb6ef700ff
+lightning.qubit distinct PL outputs over 20 calls in one process: 1 | NumPy ref deterministic: True | max|PL-ref| range: 5.07e-16..5.07e-16
+input sha: 28fbadeb6ef700ff
+lightning.qubit distinct PL outputs over 20 calls in one process: 1 | NumPy ref deterministic: True | max|PL-ref| range: 5.07e-16..5.07e-16

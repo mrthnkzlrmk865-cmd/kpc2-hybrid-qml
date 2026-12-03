@@ -1,0 +1,13 @@
+/tmp/claude-0/kpc2-venv-py311/lib/python3.11/site-packages/pennylane/_grad/grad.py:715: UserWarning: Attempted to differentiate a function with no trainable parameters. If this is unintended, please add trainable parameters via the 'requires_grad' attribute or 'argnums' keyword.
+  warnings.warn(
+PennyLane 0.45.1  device: lightning.qubit
+[PASS] A_hist_default_ring n=4 L=1: measurement vector  -- max err 1.11e-16
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-deneyap-final-app/cb51387f-8fdd-5c3b-8443-0704e6a5b142/scratchpad/run_copy/scripts/test_pennylane_parity.py", line 78, in <module>
+    g_pl = jac_pl[(slice(None),) + idx]
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 4 were indexed
+
+real	0m2.502s
+user	0m2.978s
+sys	0m0.103s

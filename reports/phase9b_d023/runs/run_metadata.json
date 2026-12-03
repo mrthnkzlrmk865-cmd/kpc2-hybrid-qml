@@ -1,0 +1,53 @@
+{
+  "stage": "D-023 Stage 3 in-repository reproduction",
+  "repo": "/home/user/kpc2-hybrid-qml",
+  "git_head": "8d4697a1d3da45cb75efff4f0c426f215367d36b",
+  "host": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+  "interpreter": "/tmp/claude-0/kpc2-venv-py311/bin/python",
+  "environment": {
+    "python": "3.11.18",
+    "python_full": "3.11.18 (main, Oct 26 2026, 15:28:55) [GCC 13.3.0]",
+    "executable": "/tmp/claude-0/kpc2-venv-py311/bin/python",
+    "prefix": "/tmp/claude-0/kpc2-venv-py311",
+    "base_prefix": "/usr",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pennylane": "0.45.1",
+    "pennylane_lightning": "0.45.0"
+  },
+  "test_file": "scripts/test_pennylane_parity.py",
+  "runs": [
+    {
+      "name": "inrepo_default",
+      "command": "/tmp/claude-0/kpc2-venv-py311/bin/python -I -B scripts/test_pennylane_parity.py",
+      "working_directory": "/home/user/kpc2-hybrid-qml",
+      "OMP_NUM_THREADS": "unset",
+      "start_utc": "2026-12-03T05:51:55.631538+00:00",
+      "end_utc": "2026-12-03T05:52:00.065701+00:00",
+      "exit_code": 0,
+      "device_line": "PennyLane 0.45.1  device: lightning.qubit",
+      "pass_lines": 208,
+      "fail_lines": 0,
+      "not_evaluable_lines": 0,
+      "skip_lines": 0,
+      "summary_line": "208/208 checks passed",
+      "stderr_bytes": 0
+    },
+    {
+      "name": "inrepo_omp1",
+      "command": "OMP_NUM_THREADS=1 /tmp/claude-0/kpc2-venv-py311/bin/python -I -B scripts/test_pennylane_parity.py",
+      "working_directory": "/home/user/kpc2-hybrid-qml",
+      "OMP_NUM_THREADS": "1",
+      "start_utc": "2026-12-03T05:52:00.066386+00:00",
+      "end_utc": "2026-12-03T05:52:04.339049+00:00",
+      "exit_code": 0,
+      "device_line": "PennyLane 0.45.1  device: lightning.qubit",
+      "pass_lines": 208,
+      "fail_lines": 0,
+      "not_evaluable_lines": 0,
+      "skip_lines": 0,
+      "summary_line": "208/208 checks passed",
+      "stderr_bytes": 0
+    }
+  ]
+}

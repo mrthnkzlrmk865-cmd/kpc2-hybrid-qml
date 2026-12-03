@@ -1,0 +1,213 @@
+/tmp/claude-0/kpc2-venv-py311/lib/python3.11/site-packages/pennylane/_grad/grad.py:715: UserWarning: Attempted to differentiate a function with no trainable parameters. If this is unintended, please add trainable parameters via the 'requires_grad' attribute or 'argnums' keyword.
+  warnings.warn(
+PennyLane 0.45.1  device: lightning.qubit
+[PASS] A_hist_default_ring n=4 L=1: measurement vector  -- max err 1.11e-16
+[FAIL] A_hist_default_ring n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (0,)
+[FAIL] A_hist_default_ring n=4 L=1: GUARD jacobian finite
+[FAIL] A_hist_default_ring n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] A_hist_default_ring n=4 L=1: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=4 L=1: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=4 L=1: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=4 L=1: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] A_hist_default_ring n=4 L=2: measurement vector  -- max err 5.00e-16
+[FAIL] A_hist_default_ring n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (0,)
+[FAIL] A_hist_default_ring n=4 L=2: GUARD jacobian finite
+[FAIL] A_hist_default_ring n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] A_hist_default_ring n=4 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=4 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=4 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=4 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] A_hist_default_ring n=5 L=3: measurement vector  -- max err 3.61e-16
+[FAIL] A_hist_default_ring n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (0,)
+[FAIL] A_hist_default_ring n=5 L=3: GUARD jacobian finite
+[FAIL] A_hist_default_ring n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] A_hist_default_ring n=5 L=3: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=5 L=3: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=5 L=3: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=5 L=3: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] A_hist_default_ring n=6 L=2: measurement vector  -- max err 1.94e-16
+[FAIL] A_hist_default_ring n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (0,)
+[FAIL] A_hist_default_ring n=6 L=2: GUARD jacobian finite
+[FAIL] A_hist_default_ring n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] A_hist_default_ring n=6 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=6 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=6 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] A_hist_default_ring n=6 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] B_hist_range1_ring n=4 L=1: measurement vector  -- max err 1.11e-16
+[FAIL] B_hist_range1_ring n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (0,)
+[FAIL] B_hist_range1_ring n=4 L=1: GUARD jacobian finite
+[FAIL] B_hist_range1_ring n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] B_hist_range1_ring n=4 L=1: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=4 L=1: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=4 L=1: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=4 L=1: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] B_hist_range1_ring n=4 L=2: measurement vector  -- max err 5.55e-16
+[FAIL] B_hist_range1_ring n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (0,)
+[FAIL] B_hist_range1_ring n=4 L=2: GUARD jacobian finite
+[FAIL] B_hist_range1_ring n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] B_hist_range1_ring n=4 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=4 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=4 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=4 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] B_hist_range1_ring n=5 L=3: measurement vector  -- max err 2.22e-16
+[FAIL] B_hist_range1_ring n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (0,)
+[FAIL] B_hist_range1_ring n=5 L=3: GUARD jacobian finite
+[FAIL] B_hist_range1_ring n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] B_hist_range1_ring n=5 L=3: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=5 L=3: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=5 L=3: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=5 L=3: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] B_hist_range1_ring n=6 L=2: measurement vector  -- max err 2.98e-16
+[FAIL] B_hist_range1_ring n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (0,)
+[FAIL] B_hist_range1_ring n=6 L=2: GUARD jacobian finite
+[FAIL] B_hist_range1_ring n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] B_hist_range1_ring n=6 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=6 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=6 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] B_hist_range1_ring n=6 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] C_corr_default_3p n=4 L=1: measurement vector  -- max err 4.44e-16
+[FAIL] C_corr_default_3p n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (0,)
+[FAIL] C_corr_default_3p n=4 L=1: GUARD jacobian finite
+[FAIL] C_corr_default_3p n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] C_corr_default_3p n=4 L=1: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=4 L=1: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=4 L=1: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=4 L=1: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] C_corr_default_3p n=4 L=2: measurement vector  -- max err 2.22e-16
+[FAIL] C_corr_default_3p n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (0,)
+[FAIL] C_corr_default_3p n=4 L=2: GUARD jacobian finite
+[FAIL] C_corr_default_3p n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] C_corr_default_3p n=4 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=4 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=4 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=4 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] C_corr_default_3p n=5 L=3: measurement vector  -- max err 2.22e-16
+[FAIL] C_corr_default_3p n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (0,)
+[FAIL] C_corr_default_3p n=5 L=3: GUARD jacobian finite
+[FAIL] C_corr_default_3p n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] C_corr_default_3p n=5 L=3: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=5 L=3: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=5 L=3: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=5 L=3: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] C_corr_default_3p n=6 L=2: measurement vector  -- max err 5.55e-16
+[FAIL] C_corr_default_3p n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (0,)
+[FAIL] C_corr_default_3p n=6 L=2: GUARD jacobian finite
+[FAIL] C_corr_default_3p n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] C_corr_default_3p n=6 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=6 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=6 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] C_corr_default_3p n=6 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] D_corr_range1_3p n=4 L=1: measurement vector  -- max err 2.84e-16
+[FAIL] D_corr_range1_3p n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (0,)
+[FAIL] D_corr_range1_3p n=4 L=1: GUARD jacobian finite
+[FAIL] D_corr_range1_3p n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] D_corr_range1_3p n=4 L=1: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=4 L=1: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=4 L=1: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=4 L=1: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] D_corr_range1_3p n=4 L=2: measurement vector  -- max err 1.94e-16
+[FAIL] D_corr_range1_3p n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (0,)
+[FAIL] D_corr_range1_3p n=4 L=2: GUARD jacobian finite
+[FAIL] D_corr_range1_3p n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] D_corr_range1_3p n=4 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=4 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=4 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=4 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] D_corr_range1_3p n=5 L=3: measurement vector  -- max err 3.89e-16
+[FAIL] D_corr_range1_3p n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (0,)
+[FAIL] D_corr_range1_3p n=5 L=3: GUARD jacobian finite
+[FAIL] D_corr_range1_3p n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] D_corr_range1_3p n=5 L=3: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=5 L=3: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=5 L=3: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=5 L=3: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] D_corr_range1_3p n=6 L=2: measurement vector  -- max err 2.01e-16
+[FAIL] D_corr_range1_3p n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (0,)
+[FAIL] D_corr_range1_3p n=6 L=2: GUARD jacobian finite
+[FAIL] D_corr_range1_3p n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] D_corr_range1_3p n=6 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=6 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=6 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] D_corr_range1_3p n=6 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] E_corr_default_2p n=4 L=1: measurement vector  -- max err 1.94e-16
+[FAIL] E_corr_default_2p n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (0,)
+[FAIL] E_corr_default_2p n=4 L=1: GUARD jacobian finite
+[FAIL] E_corr_default_2p n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] E_corr_default_2p n=4 L=1: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=1: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=1: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=1: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=1: dropped final omegas inert in PennyLane  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=1: GUARD every trainable parameter has non-zero gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] E_corr_default_2p n=4 L=2: measurement vector  -- max err 2.08e-16
+[FAIL] E_corr_default_2p n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (0,)
+[FAIL] E_corr_default_2p n=4 L=2: GUARD jacobian finite
+[FAIL] E_corr_default_2p n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] E_corr_default_2p n=4 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=2: dropped final omegas inert in PennyLane  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=4 L=2: GUARD every trainable parameter has non-zero gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] E_corr_default_2p n=5 L=3: measurement vector  -- max err 2.78e-16
+[FAIL] E_corr_default_2p n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (0,)
+[FAIL] E_corr_default_2p n=5 L=3: GUARD jacobian finite
+[FAIL] E_corr_default_2p n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] E_corr_default_2p n=5 L=3: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=5 L=3: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=5 L=3: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=5 L=3: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=5 L=3: dropped final omegas inert in PennyLane  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=5 L=3: GUARD every trainable parameter has non-zero gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] E_corr_default_2p n=6 L=2: measurement vector  -- max err 4.86e-16
+[FAIL] E_corr_default_2p n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (0,)
+[FAIL] E_corr_default_2p n=6 L=2: GUARD jacobian finite
+[FAIL] E_corr_default_2p n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] E_corr_default_2p n=6 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=6 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=6 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=6 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=6 L=2: dropped final omegas inert in PennyLane  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] E_corr_default_2p n=6 L=2: GUARD every trainable parameter has non-zero gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] F_corr_range1_2p n=4 L=1: measurement vector  -- max err 7.11e-17
+[FAIL] F_corr_range1_2p n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (0,)
+[FAIL] F_corr_range1_2p n=4 L=1: GUARD jacobian finite
+[FAIL] F_corr_range1_2p n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] F_corr_range1_2p n=4 L=1: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=1: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=1: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=1: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=1: dropped final omegas inert in PennyLane  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=1: GUARD every trainable parameter has non-zero gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] F_corr_range1_2p n=4 L=2: measurement vector  -- max err 2.50e-16
+[FAIL] F_corr_range1_2p n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (0,)
+[FAIL] F_corr_range1_2p n=4 L=2: GUARD jacobian finite
+[FAIL] F_corr_range1_2p n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] F_corr_range1_2p n=4 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=2: dropped final omegas inert in PennyLane  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=4 L=2: GUARD every trainable parameter has non-zero gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] F_corr_range1_2p n=5 L=3: measurement vector  -- max err 3.89e-16
+[FAIL] F_corr_range1_2p n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (0,)
+[FAIL] F_corr_range1_2p n=5 L=3: GUARD jacobian finite
+[FAIL] F_corr_range1_2p n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] F_corr_range1_2p n=5 L=3: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=5 L=3: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=5 L=3: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=5 L=3: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=5 L=3: dropped final omegas inert in PennyLane  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=5 L=3: GUARD every trainable parameter has non-zero gradient  -- NOT EVALUABLE: invalid Jacobian
+[PASS] F_corr_range1_2p n=6 L=2: measurement vector  -- max err 2.22e-16
+[FAIL] F_corr_range1_2p n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (0,)
+[FAIL] F_corr_range1_2p n=6 L=2: GUARD jacobian finite
+[FAIL] F_corr_range1_2p n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 0.000e+00
+[FAIL] F_corr_range1_2p n=6 L=2: full-array jacobian diff  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=6 L=2: zero pattern vs D-017  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=6 L=2: per-parameter gradients  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=6 L=2: full-readout gradient  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=6 L=2: dropped final omegas inert in PennyLane  -- NOT EVALUABLE: invalid Jacobian
+[FAIL] F_corr_range1_2p n=6 L=2: GUARD every trainable parameter has non-zero gradient  -- NOT EVALUABLE: invalid Jacobian
+
+24/208 checks passed

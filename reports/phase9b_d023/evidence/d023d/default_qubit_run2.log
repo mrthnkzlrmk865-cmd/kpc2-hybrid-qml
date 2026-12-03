@@ -1,0 +1,215 @@
+PennyLane 0.45.1  device: default.qubit  (D-023D copy; canonical default would be lightning.qubit)
+[PASS] A_hist_default_ring n=4 L=1: measurement vector  -- max err 1.11e-16
+[PASS] A_hist_default_ring n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (4, 1, 4, 3)
+[PASS] A_hist_default_ring n=4 L=1: GUARD jacobian finite
+[PASS] A_hist_default_ring n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 6.987e-01
+[PASS] A_hist_default_ring n=4 L=1: full-array jacobian diff (all 48 entries)  -- max|jac_pl - jac_ref| 4.44e-16
+[PASS] A_hist_default_ring n=4 L=1: zero pattern vs D-017  -- PL zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]; ref zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]
+[PASS] A_hist_default_ring n=4 L=1: per-parameter gradients  -- max err 4.44e-16
+[PASS] A_hist_default_ring n=4 L=1: full-readout gradient  -- max err 3.61e-16
+[PASS] A_hist_default_ring n=4 L=2: measurement vector  -- max err 3.89e-16
+[PASS] A_hist_default_ring n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (4, 2, 4, 3)
+[PASS] A_hist_default_ring n=4 L=2: GUARD jacobian finite
+[PASS] A_hist_default_ring n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 4.968e-01
+[PASS] A_hist_default_ring n=4 L=2: full-array jacobian diff (all 96 entries)  -- max|jac_pl - jac_ref| 6.66e-16
+[PASS] A_hist_default_ring n=4 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]
+[PASS] A_hist_default_ring n=4 L=2: per-parameter gradients  -- max err 6.66e-16
+[PASS] A_hist_default_ring n=4 L=2: full-readout gradient  -- max err 6.66e-16
+[PASS] A_hist_default_ring n=5 L=3: measurement vector  -- max err 3.89e-16
+[PASS] A_hist_default_ring n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (5, 3, 5, 3)
+[PASS] A_hist_default_ring n=5 L=3: GUARD jacobian finite
+[PASS] A_hist_default_ring n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 4.553e-01
+[PASS] A_hist_default_ring n=5 L=3: full-array jacobian diff (all 225 entries)  -- max|jac_pl - jac_ref| 5.00e-16
+[PASS] A_hist_default_ring n=5 L=3: zero pattern vs D-017  -- PL zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]; ref zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]
+[PASS] A_hist_default_ring n=5 L=3: per-parameter gradients  -- max err 5.00e-16
+[PASS] A_hist_default_ring n=5 L=3: full-readout gradient  -- max err 7.77e-16
+[PASS] A_hist_default_ring n=6 L=2: measurement vector  -- max err 3.33e-16
+[PASS] A_hist_default_ring n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (6, 2, 6, 3)
+[PASS] A_hist_default_ring n=6 L=2: GUARD jacobian finite
+[PASS] A_hist_default_ring n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 3.258e-01
+[PASS] A_hist_default_ring n=6 L=2: full-array jacobian diff (all 216 entries)  -- max|jac_pl - jac_ref| 3.61e-16
+[PASS] A_hist_default_ring n=6 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]
+[PASS] A_hist_default_ring n=6 L=2: per-parameter gradients  -- max err 3.61e-16
+[PASS] A_hist_default_ring n=6 L=2: full-readout gradient  -- max err 7.77e-16
+[PASS] B_hist_range1_ring n=4 L=1: measurement vector  -- max err 2.78e-16
+[PASS] B_hist_range1_ring n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (4, 1, 4, 3)
+[PASS] B_hist_range1_ring n=4 L=1: GUARD jacobian finite
+[PASS] B_hist_range1_ring n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 5.625e-01
+[PASS] B_hist_range1_ring n=4 L=1: full-array jacobian diff (all 48 entries)  -- max|jac_pl - jac_ref| 2.78e-16
+[PASS] B_hist_range1_ring n=4 L=1: zero pattern vs D-017  -- PL zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]; ref zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]
+[PASS] B_hist_range1_ring n=4 L=1: per-parameter gradients  -- max err 2.78e-16
+[PASS] B_hist_range1_ring n=4 L=1: full-readout gradient  -- max err 4.44e-16
+[PASS] B_hist_range1_ring n=4 L=2: measurement vector  -- max err 4.44e-16
+[PASS] B_hist_range1_ring n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (4, 2, 4, 3)
+[PASS] B_hist_range1_ring n=4 L=2: GUARD jacobian finite
+[PASS] B_hist_range1_ring n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 4.213e-01
+[PASS] B_hist_range1_ring n=4 L=2: full-array jacobian diff (all 96 entries)  -- max|jac_pl - jac_ref| 4.16e-16
+[PASS] B_hist_range1_ring n=4 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]
+[PASS] B_hist_range1_ring n=4 L=2: per-parameter gradients  -- max err 4.16e-16
+[PASS] B_hist_range1_ring n=4 L=2: full-readout gradient  -- max err 6.66e-16
+[PASS] B_hist_range1_ring n=5 L=3: measurement vector  -- max err 1.67e-16
+[PASS] B_hist_range1_ring n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (5, 3, 5, 3)
+[PASS] B_hist_range1_ring n=5 L=3: GUARD jacobian finite
+[PASS] B_hist_range1_ring n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 3.526e-01
+[PASS] B_hist_range1_ring n=5 L=3: full-array jacobian diff (all 225 entries)  -- max|jac_pl - jac_ref| 4.20e-16
+[PASS] B_hist_range1_ring n=5 L=3: zero pattern vs D-017  -- PL zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]; ref zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]
+[PASS] B_hist_range1_ring n=5 L=3: per-parameter gradients  -- max err 4.20e-16
+[PASS] B_hist_range1_ring n=5 L=3: full-readout gradient  -- max err 1.26e-15
+[PASS] B_hist_range1_ring n=6 L=2: measurement vector  -- max err 2.22e-16
+[PASS] B_hist_range1_ring n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (6, 2, 6, 3)
+[PASS] B_hist_range1_ring n=6 L=2: GUARD jacobian finite
+[PASS] B_hist_range1_ring n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 3.013e-01
+[PASS] B_hist_range1_ring n=6 L=2: full-array jacobian diff (all 216 entries)  -- max|jac_pl - jac_ref| 2.36e-16
+[PASS] B_hist_range1_ring n=6 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]
+[PASS] B_hist_range1_ring n=6 L=2: per-parameter gradients  -- max err 2.36e-16
+[PASS] B_hist_range1_ring n=6 L=2: full-readout gradient  -- max err 3.89e-16
+[PASS] C_corr_default_3p n=4 L=1: measurement vector  -- max err 5.00e-16
+[PASS] C_corr_default_3p n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (4, 1, 4, 3)
+[PASS] C_corr_default_3p n=4 L=1: GUARD jacobian finite
+[PASS] C_corr_default_3p n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 7.903e-01
+[PASS] C_corr_default_3p n=4 L=1: full-array jacobian diff (all 48 entries)  -- max|jac_pl - jac_ref| 3.33e-16
+[PASS] C_corr_default_3p n=4 L=1: zero pattern vs D-017  -- PL zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]; ref zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]
+[PASS] C_corr_default_3p n=4 L=1: per-parameter gradients  -- max err 3.33e-16
+[PASS] C_corr_default_3p n=4 L=1: full-readout gradient  -- max err 3.89e-16
+[PASS] C_corr_default_3p n=4 L=2: measurement vector  -- max err 3.33e-16
+[PASS] C_corr_default_3p n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (4, 2, 4, 3)
+[PASS] C_corr_default_3p n=4 L=2: GUARD jacobian finite
+[PASS] C_corr_default_3p n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 8.352e-01
+[PASS] C_corr_default_3p n=4 L=2: full-array jacobian diff (all 96 entries)  -- max|jac_pl - jac_ref| 4.44e-16
+[PASS] C_corr_default_3p n=4 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]
+[PASS] C_corr_default_3p n=4 L=2: per-parameter gradients  -- max err 4.44e-16
+[PASS] C_corr_default_3p n=4 L=2: full-readout gradient  -- max err 5.55e-16
+[PASS] C_corr_default_3p n=5 L=3: measurement vector  -- max err 2.78e-16
+[PASS] C_corr_default_3p n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (5, 3, 5, 3)
+[PASS] C_corr_default_3p n=5 L=3: GUARD jacobian finite
+[PASS] C_corr_default_3p n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 4.792e-01
+[PASS] C_corr_default_3p n=5 L=3: full-array jacobian diff (all 225 entries)  -- max|jac_pl - jac_ref| 3.75e-16
+[PASS] C_corr_default_3p n=5 L=3: zero pattern vs D-017  -- PL zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]; ref zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]
+[PASS] C_corr_default_3p n=5 L=3: per-parameter gradients  -- max err 3.75e-16
+[PASS] C_corr_default_3p n=5 L=3: full-readout gradient  -- max err 4.86e-16
+[PASS] C_corr_default_3p n=6 L=2: measurement vector  -- max err 7.77e-16
+[PASS] C_corr_default_3p n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (6, 2, 6, 3)
+[PASS] C_corr_default_3p n=6 L=2: GUARD jacobian finite
+[PASS] C_corr_default_3p n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 3.232e-01
+[PASS] C_corr_default_3p n=6 L=2: full-array jacobian diff (all 216 entries)  -- max|jac_pl - jac_ref| 5.55e-16
+[PASS] C_corr_default_3p n=6 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]
+[PASS] C_corr_default_3p n=6 L=2: per-parameter gradients  -- max err 5.55e-16
+[PASS] C_corr_default_3p n=6 L=2: full-readout gradient  -- max err 1.05e-15
+[PASS] D_corr_range1_3p n=4 L=1: measurement vector  -- max err 1.11e-16
+[PASS] D_corr_range1_3p n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (4, 1, 4, 3)
+[PASS] D_corr_range1_3p n=4 L=1: GUARD jacobian finite
+[PASS] D_corr_range1_3p n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 9.615e-01
+[PASS] D_corr_range1_3p n=4 L=1: full-array jacobian diff (all 48 entries)  -- max|jac_pl - jac_ref| 7.77e-16
+[PASS] D_corr_range1_3p n=4 L=1: zero pattern vs D-017  -- PL zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]; ref zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]
+[PASS] D_corr_range1_3p n=4 L=1: per-parameter gradients  -- max err 7.77e-16
+[PASS] D_corr_range1_3p n=4 L=1: full-readout gradient  -- max err 6.66e-16
+[PASS] D_corr_range1_3p n=4 L=2: measurement vector  -- max err 1.67e-16
+[PASS] D_corr_range1_3p n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (4, 2, 4, 3)
+[PASS] D_corr_range1_3p n=4 L=2: GUARD jacobian finite
+[PASS] D_corr_range1_3p n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 3.928e-01
+[PASS] D_corr_range1_3p n=4 L=2: full-array jacobian diff (all 96 entries)  -- max|jac_pl - jac_ref| 4.09e-16
+[PASS] D_corr_range1_3p n=4 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]
+[PASS] D_corr_range1_3p n=4 L=2: per-parameter gradients  -- max err 4.09e-16
+[PASS] D_corr_range1_3p n=4 L=2: full-readout gradient  -- max err 5.27e-16
+[PASS] D_corr_range1_3p n=5 L=3: measurement vector  -- max err 3.33e-16
+[PASS] D_corr_range1_3p n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (5, 3, 5, 3)
+[PASS] D_corr_range1_3p n=5 L=3: GUARD jacobian finite
+[PASS] D_corr_range1_3p n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 3.929e-01
+[PASS] D_corr_range1_3p n=5 L=3: full-array jacobian diff (all 225 entries)  -- max|jac_pl - jac_ref| 3.89e-16
+[PASS] D_corr_range1_3p n=5 L=3: zero pattern vs D-017  -- PL zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]; ref zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]
+[PASS] D_corr_range1_3p n=5 L=3: per-parameter gradients  -- max err 3.89e-16
+[PASS] D_corr_range1_3p n=5 L=3: full-readout gradient  -- max err 8.88e-16
+[PASS] D_corr_range1_3p n=6 L=2: measurement vector  -- max err 1.67e-16
+[PASS] D_corr_range1_3p n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (6, 2, 6, 3)
+[PASS] D_corr_range1_3p n=6 L=2: GUARD jacobian finite
+[PASS] D_corr_range1_3p n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 7.945e-01
+[PASS] D_corr_range1_3p n=6 L=2: full-array jacobian diff (all 216 entries)  -- max|jac_pl - jac_ref| 4.44e-16
+[PASS] D_corr_range1_3p n=6 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]
+[PASS] D_corr_range1_3p n=6 L=2: per-parameter gradients  -- max err 4.44e-16
+[PASS] D_corr_range1_3p n=6 L=2: full-readout gradient  -- max err 8.33e-16
+[PASS] E_corr_default_2p n=4 L=1: measurement vector  -- max err 3.33e-16
+[PASS] E_corr_default_2p n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (4, 1, 4, 3)
+[PASS] E_corr_default_2p n=4 L=1: GUARD jacobian finite
+[PASS] E_corr_default_2p n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 9.091e-01
+[PASS] E_corr_default_2p n=4 L=1: full-array jacobian diff (all 48 entries)  -- max|jac_pl - jac_ref| 2.88e-16
+[PASS] E_corr_default_2p n=4 L=1: zero pattern vs D-017  -- PL zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]; ref zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]
+[PASS] E_corr_default_2p n=4 L=1: per-parameter gradients  -- max err 2.88e-16
+[PASS] E_corr_default_2p n=4 L=1: full-readout gradient  -- max err 3.89e-16
+[PASS] E_corr_default_2p n=4 L=1: dropped final omegas inert in PennyLane  -- max |grad| 0.00e+00
+[PASS] E_corr_default_2p n=4 L=1: GUARD every trainable parameter has non-zero gradient  -- min over trainable of max|grad| 1.526e-01
+[PASS] E_corr_default_2p n=4 L=2: measurement vector  -- max err 2.22e-16
+[PASS] E_corr_default_2p n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (4, 2, 4, 3)
+[PASS] E_corr_default_2p n=4 L=2: GUARD jacobian finite
+[PASS] E_corr_default_2p n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 8.840e-01
+[PASS] E_corr_default_2p n=4 L=2: full-array jacobian diff (all 96 entries)  -- max|jac_pl - jac_ref| 6.66e-16
+[PASS] E_corr_default_2p n=4 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]
+[PASS] E_corr_default_2p n=4 L=2: per-parameter gradients  -- max err 6.66e-16
+[PASS] E_corr_default_2p n=4 L=2: full-readout gradient  -- max err 1.33e-15
+[PASS] E_corr_default_2p n=4 L=2: dropped final omegas inert in PennyLane  -- max |grad| 0.00e+00
+[PASS] E_corr_default_2p n=4 L=2: GUARD every trainable parameter has non-zero gradient  -- min over trainable of max|grad| 7.072e-03
+[PASS] E_corr_default_2p n=5 L=3: measurement vector  -- max err 6.11e-16
+[PASS] E_corr_default_2p n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (5, 3, 5, 3)
+[PASS] E_corr_default_2p n=5 L=3: GUARD jacobian finite
+[PASS] E_corr_default_2p n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 2.561e-01
+[PASS] E_corr_default_2p n=5 L=3: full-array jacobian diff (all 225 entries)  -- max|jac_pl - jac_ref| 5.00e-16
+[PASS] E_corr_default_2p n=5 L=3: zero pattern vs D-017  -- PL zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]; ref zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]
+[PASS] E_corr_default_2p n=5 L=3: per-parameter gradients  -- max err 5.00e-16
+[PASS] E_corr_default_2p n=5 L=3: full-readout gradient  -- max err 1.33e-15
+[PASS] E_corr_default_2p n=5 L=3: dropped final omegas inert in PennyLane  -- max |grad| 0.00e+00
+[PASS] E_corr_default_2p n=5 L=3: GUARD every trainable parameter has non-zero gradient  -- min over trainable of max|grad| 3.540e-03
+[PASS] E_corr_default_2p n=6 L=2: measurement vector  -- max err 5.00e-16
+[PASS] E_corr_default_2p n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (6, 2, 6, 3)
+[PASS] E_corr_default_2p n=6 L=2: GUARD jacobian finite
+[PASS] E_corr_default_2p n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 5.796e-01
+[PASS] E_corr_default_2p n=6 L=2: full-array jacobian diff (all 216 entries)  -- max|jac_pl - jac_ref| 5.00e-16
+[PASS] E_corr_default_2p n=6 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]
+[PASS] E_corr_default_2p n=6 L=2: per-parameter gradients  -- max err 5.00e-16
+[PASS] E_corr_default_2p n=6 L=2: full-readout gradient  -- max err 5.83e-16
+[PASS] E_corr_default_2p n=6 L=2: dropped final omegas inert in PennyLane  -- max |grad| 0.00e+00
+[PASS] E_corr_default_2p n=6 L=2: GUARD every trainable parameter has non-zero gradient  -- min over trainable of max|grad| 9.202e-03
+[PASS] F_corr_range1_2p n=4 L=1: measurement vector  -- max err 2.22e-16
+[PASS] F_corr_range1_2p n=4 L=1: GUARD jacobian shape == (4, 1, 4, 3)  -- got (4, 1, 4, 3)
+[PASS] F_corr_range1_2p n=4 L=1: GUARD jacobian finite
+[PASS] F_corr_range1_2p n=4 L=1: GUARD max|jac_pl| > 0  -- max|jac_pl| 9.480e-01
+[PASS] F_corr_range1_2p n=4 L=1: full-array jacobian diff (all 48 entries)  -- max|jac_pl - jac_ref| 4.44e-16
+[PASS] F_corr_range1_2p n=4 L=1: zero pattern vs D-017  -- PL zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]; ref zero groups [(0, 0, 2), (0, 1, 2), (0, 2, 2), (0, 3, 2)]
+[PASS] F_corr_range1_2p n=4 L=1: per-parameter gradients  -- max err 4.44e-16
+[PASS] F_corr_range1_2p n=4 L=1: full-readout gradient  -- max err 5.55e-16
+[PASS] F_corr_range1_2p n=4 L=1: dropped final omegas inert in PennyLane  -- max |grad| 0.00e+00
+[PASS] F_corr_range1_2p n=4 L=1: GUARD every trainable parameter has non-zero gradient  -- min over trainable of max|grad| 9.779e-02
+[PASS] F_corr_range1_2p n=4 L=2: measurement vector  -- max err 2.22e-16
+[PASS] F_corr_range1_2p n=4 L=2: GUARD jacobian shape == (4, 2, 4, 3)  -- got (4, 2, 4, 3)
+[PASS] F_corr_range1_2p n=4 L=2: GUARD jacobian finite
+[PASS] F_corr_range1_2p n=4 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 4.686e-01
+[PASS] F_corr_range1_2p n=4 L=2: full-array jacobian diff (all 96 entries)  -- max|jac_pl - jac_ref| 4.75e-16
+[PASS] F_corr_range1_2p n=4 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]
+[PASS] F_corr_range1_2p n=4 L=2: per-parameter gradients  -- max err 4.75e-16
+[PASS] F_corr_range1_2p n=4 L=2: full-readout gradient  -- max err 6.11e-16
+[PASS] F_corr_range1_2p n=4 L=2: dropped final omegas inert in PennyLane  -- max |grad| 0.00e+00
+[PASS] F_corr_range1_2p n=4 L=2: GUARD every trainable parameter has non-zero gradient  -- min over trainable of max|grad| 1.061e-03
+[PASS] F_corr_range1_2p n=5 L=3: measurement vector  -- max err 4.44e-16
+[PASS] F_corr_range1_2p n=5 L=3: GUARD jacobian shape == (5, 3, 5, 3)  -- got (5, 3, 5, 3)
+[PASS] F_corr_range1_2p n=5 L=3: GUARD jacobian finite
+[PASS] F_corr_range1_2p n=5 L=3: GUARD max|jac_pl| > 0  -- max|jac_pl| 5.092e-01
+[PASS] F_corr_range1_2p n=5 L=3: full-array jacobian diff (all 225 entries)  -- max|jac_pl - jac_ref| 5.55e-16
+[PASS] F_corr_range1_2p n=5 L=3: zero pattern vs D-017  -- PL zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]; ref zero groups [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2), (2, 4, 2)]
+[PASS] F_corr_range1_2p n=5 L=3: per-parameter gradients  -- max err 5.55e-16
+[PASS] F_corr_range1_2p n=5 L=3: full-readout gradient  -- max err 6.38e-16
+[PASS] F_corr_range1_2p n=5 L=3: dropped final omegas inert in PennyLane  -- max |grad| 0.00e+00
+[PASS] F_corr_range1_2p n=5 L=3: GUARD every trainable parameter has non-zero gradient  -- min over trainable of max|grad| 6.285e-03
+[PASS] F_corr_range1_2p n=6 L=2: measurement vector  -- max err 2.22e-16
+[PASS] F_corr_range1_2p n=6 L=2: GUARD jacobian shape == (6, 2, 6, 3)  -- got (6, 2, 6, 3)
+[PASS] F_corr_range1_2p n=6 L=2: GUARD jacobian finite
+[PASS] F_corr_range1_2p n=6 L=2: GUARD max|jac_pl| > 0  -- max|jac_pl| 7.202e-01
+[PASS] F_corr_range1_2p n=6 L=2: full-array jacobian diff (all 216 entries)  -- max|jac_pl - jac_ref| 6.66e-16
+[PASS] F_corr_range1_2p n=6 L=2: zero pattern vs D-017  -- PL zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]; ref zero groups [(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2), (1, 4, 2), (1, 5, 2)]
+[PASS] F_corr_range1_2p n=6 L=2: per-parameter gradients  -- max err 6.66e-16
+[PASS] F_corr_range1_2p n=6 L=2: full-readout gradient  -- max err 1.11e-15
+[PASS] F_corr_range1_2p n=6 L=2: dropped final omegas inert in PennyLane  -- max |grad| 0.00e+00
+[PASS] F_corr_range1_2p n=6 L=2: GUARD every trainable parameter has non-zero gradient  -- min over trainable of max|grad| 6.796e-04
+
+208/208 checks passed
+
+real	0m8.259s
+user	0m8.750s
+sys	0m0.072s

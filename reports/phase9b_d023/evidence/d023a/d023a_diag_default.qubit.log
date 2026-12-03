@@ -1,0 +1,5 @@
+device: default.qubit | config A_hist_default_ring n=4 L=1 (single config, diagnostic only)
+original expr, plain w: (0,)
+np.array wrapper, trainable w: (4, 1, 4, 3) max|.| 0.0
+pnp.stack, trainable w: (4, 1, 4, 3) max|.| 0.6987
+pnp.stack route vs NumPy ref, worst per-param err over 12 params: 4.441e-16  (tol 1e-10; single config, NOT a parity claim)
