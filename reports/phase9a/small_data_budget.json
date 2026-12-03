@@ -1,0 +1,235 @@
+{
+  "quantum_block": {
+    "2": 30,
+    "3": 48,
+    "4": 66
+  },
+  "readout": 7,
+  "ecfp_bits": 2048,
+  "descriptor_count_status": "NOT MEASURED (Phase 3)",
+  "encoder_options": [
+    {
+      "encoder": "A_existing_d_256_64_6",
+      "D": 0,
+      "d": 2048,
+      "encoder_params": 541382,
+      "quantum": 30,
+      "readout": 7,
+      "total": 541419,
+      "per_cmpd_150": 3609.46,
+      "per_cmpd_300": 1804.73
+    },
+    {
+      "encoder": "A_existing_d_256_64_6",
+      "D": 100,
+      "d": 2148,
+      "encoder_params": 566982,
+      "quantum": 30,
+      "readout": 7,
+      "total": 567019,
+      "per_cmpd_150": 3780.1266666666666,
+      "per_cmpd_300": 1890.0633333333333
+    },
+    {
+      "encoder": "A_existing_d_256_64_6",
+      "D": 200,
+      "d": 2248,
+      "encoder_params": 592582,
+      "quantum": 30,
+      "readout": 7,
+      "total": 592619,
+      "per_cmpd_150": 3950.7933333333335,
+      "per_cmpd_300": 1975.3966666666668
+    },
+    {
+      "encoder": "A_existing_d_256_64_6",
+      "D": 210,
+      "d": 2258,
+      "encoder_params": 595142,
+      "quantum": 30,
+      "readout": 7,
+      "total": 595179,
+      "per_cmpd_150": 3967.86,
+      "per_cmpd_300": 1983.93
+    },
+    {
+      "encoder": "B_compact_d_16_6",
+      "D": 0,
+      "d": 2048,
+      "encoder_params": 32886,
+      "quantum": 30,
+      "readout": 7,
+      "total": 32923,
+      "per_cmpd_150": 219.48666666666668,
+      "per_cmpd_300": 109.74333333333334
+    },
+    {
+      "encoder": "B_compact_d_16_6",
+      "D": 100,
+      "d": 2148,
+      "encoder_params": 34486,
+      "quantum": 30,
+      "readout": 7,
+      "total": 34523,
+      "per_cmpd_150": 230.15333333333334,
+      "per_cmpd_300": 115.07666666666667
+    },
+    {
+      "encoder": "B_compact_d_16_6",
+      "D": 200,
+      "d": 2248,
+      "encoder_params": 36086,
+      "quantum": 30,
+      "readout": 7,
+      "total": 36123,
+      "per_cmpd_150": 240.82,
+      "per_cmpd_300": 120.41
+    },
+    {
+      "encoder": "B_compact_d_16_6",
+      "D": 210,
+      "d": 2258,
+      "encoder_params": 36246,
+      "quantum": 30,
+      "readout": 7,
+      "total": 36283,
+      "per_cmpd_150": 241.88666666666666,
+      "per_cmpd_300": 120.94333333333333
+    },
+    {
+      "encoder": "C_direct_d_6",
+      "D": 0,
+      "d": 2048,
+      "encoder_params": 12294,
+      "quantum": 30,
+      "readout": 7,
+      "total": 12331,
+      "per_cmpd_150": 82.20666666666666,
+      "per_cmpd_300": 41.10333333333333
+    },
+    {
+      "encoder": "C_direct_d_6",
+      "D": 100,
+      "d": 2148,
+      "encoder_params": 12894,
+      "quantum": 30,
+      "readout": 7,
+      "total": 12931,
+      "per_cmpd_150": 86.20666666666666,
+      "per_cmpd_300": 43.10333333333333
+    },
+    {
+      "encoder": "C_direct_d_6",
+      "D": 200,
+      "d": 2248,
+      "encoder_params": 13494,
+      "quantum": 30,
+      "readout": 7,
+      "total": 13531,
+      "per_cmpd_150": 90.20666666666666,
+      "per_cmpd_300": 45.10333333333333
+    },
+    {
+      "encoder": "C_direct_d_6",
+      "D": 210,
+      "d": 2258,
+      "encoder_params": 13554,
+      "quantum": 30,
+      "readout": 7,
+      "total": 13591,
+      "per_cmpd_150": 90.60666666666667,
+      "per_cmpd_300": 45.303333333333335
+    },
+    {
+      "encoder": "D_foldlocal_PCA_6",
+      "D": 0,
+      "d": 2048,
+      "encoder_params": 0,
+      "quantum": 30,
+      "readout": 7,
+      "total": 37,
+      "per_cmpd_150": 0.24666666666666667,
+      "per_cmpd_300": 0.12333333333333334
+    },
+    {
+      "encoder": "D_foldlocal_PCA_6",
+      "D": 100,
+      "d": 2148,
+      "encoder_params": 0,
+      "quantum": 30,
+      "readout": 7,
+      "total": 37,
+      "per_cmpd_150": 0.24666666666666667,
+      "per_cmpd_300": 0.12333333333333334
+    },
+    {
+      "encoder": "D_foldlocal_PCA_6",
+      "D": 200,
+      "d": 2248,
+      "encoder_params": 0,
+      "quantum": 30,
+      "readout": 7,
+      "total": 37,
+      "per_cmpd_150": 0.24666666666666667,
+      "per_cmpd_300": 0.12333333333333334
+    },
+    {
+      "encoder": "D_foldlocal_PCA_6",
+      "D": 210,
+      "d": 2258,
+      "encoder_params": 0,
+      "quantum": 30,
+      "readout": 7,
+      "total": 37,
+      "per_cmpd_150": 0.24666666666666667,
+      "per_cmpd_300": 0.12333333333333334
+    }
+  ],
+  "overfitting_assessment": {
+    "A_existing_d_256_64_6": "SEVERE - ~3,900x more parameters than compounds",
+    "B_compact_d_16_6": "HIGH - ~240x more parameters than compounds",
+    "C_direct_d_6": "HIGH - ~90x more parameters than compounds",
+    "D_foldlocal_PCA_6": "LOW - no trainable encoder parameters at all"
+  },
+  "matched_block_spec": {
+    "purpose": "isolate the quantum block; one factor changed",
+    "block_io": "R^6 -> R^6, matching the quantum block's measurement vector",
+    "hidden_activation": "tanh",
+    "hidden_activation_rationale": "Without a nonlinearity, Linear(6,h)+Linear(h,6) collapses to a single rank-h linear map. The quantum block is strongly nonlinear in its parameters, so a purely linear control would be an unfair and uninformative comparison. tanh is chosen over ReLU because its output range matches the quantum arm.",
+    "output_activation": "tanh",
+    "output_activation_rationale": "The quantum arm emits <Z_q> in [-1,1] exactly. The classical block must share that range so the downstream Linear(6,1) readout sees inputs on the same scale; otherwise the readout's effective learning rate differs between arms and the comparison is confounded.",
+    "initialization": "Xavier/Glorot uniform on both Linear layers, bias zero",
+    "initialization_rationale": "The quantum arm uses 0.01*randn, which is specific to rotation angles and has no classical analogue. Matching the NUMBER rather than the DISTRIBUTION would be arbitrary. Glorot is the standard default for tanh layers. This asymmetry must be stated as a known limitation, and an initialization-scale sensitivity check should accompany the result.",
+    "shared_readout": "YES - the identical Linear(6,1) with bias, same init seed",
+    "shared_encoder": "YES - identical architecture, identical init seed per fold",
+    "training_identical": "same optimizer, LR schedule, batch size, batch order, early-stopping criterion, max epochs, loss (Huber)",
+    "separate_lr_note": "The hybrid arm uses separate classical (1e-3) and quantum (5e-3) learning rates. The classical control's block should get the SAME 5e-3 that the quantum block receives, so the only difference is the block itself.",
+    "fold_and_seed_pairing": "Identical Bemis-Murcko scaffold folds (Phase 4) for both arms. For fold f and repeat r, both arms use seed H(f, r): the same encoder init, the same readout init, the same shuffling order. Arms differ only in the block and its own parameter init.",
+    "reporting": "paired per-fold differences with a paired test over folds, acknowledging that CV folds are correlated (Phase 9 rule).",
+    "status": "PROPOSED PROTOCOL - not a validated experiment"
+  },
+  "matched_block_exact_counts": {
+    "2": [
+      [
+        2,
+        false,
+        true
+      ]
+    ],
+    "3": [
+      [
+        4,
+        false,
+        false
+      ]
+    ],
+    "4": [
+      [
+        5,
+        false,
+        true
+      ]
+    ]
+  },
+  "status": "AUDIT ONLY - no encoder selected, nothing implemented"
+}

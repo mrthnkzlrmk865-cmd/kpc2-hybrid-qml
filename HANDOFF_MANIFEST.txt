@@ -1,0 +1,198 @@
+==============================================================================
+KPC-2 HYBRID QUANTUM-CLASSICAL PROJECT - HANDOFF MANIFEST
+==============================================================================
+
+Archive file          : kpc2-hybrid-qml-handoff-20261202.zip
+Archive created (UTC) : 2026-12-02T12:42:34Z
+Archive created (local, Europe/Istanbul UTC+03:00) : 2026-12-02 18:42:34
+Packaged by           : CPython 3.13.18 on Linux x86_64
+Archive top-level dir : kpc2-hybrid-qml/
+
+------------------------------------------------------------------------------
+SOURCE AND GIT STATE AT PACKAGING TIME
+------------------------------------------------------------------------------
+Original repository root : /home/claude/kpc2-hybrid-qml
+Branch                   : main
+HEAD                     : HEAD
+Commits                  : 0
+Git-tracked files        : 0
+Git remotes              : 0
+
+IMPORTANT - READ THIS BEFORE CITING ANY FILE IN THIS ARCHIVE:
+
+  This archive contains a WORKTREE WITH NO COMMITS AND NO REMOTE.
+  Every file here is an EXISTING WORKTREE ARTIFACT. None of them is
+  Git-committed, Git-tracked, or recoverable from any Git history,
+  because no history exists. The .git/ directory was deliberately
+  EXCLUDED: it holds an empty repository with an unborn HEAD, so there
+  is nothing to transfer.
+
+  Do not describe these files as 'committed artifacts'. The project's
+  own terminology decision D-035 covers this point.
+
+  If you want version control on the target machine, run `git init`
+  there and make the first commit yourself. Instructions are in
+  docs/LOCAL_EXECUTION_GUIDE.md section 0.1.
+
+------------------------------------------------------------------------------
+CONTENTS SUMMARY
+------------------------------------------------------------------------------
+Included files : 65
+Total bytes    : 2,985,372 (2.85 MiB uncompressed)
+Excluded files : 18
+
+Directory breakdown (included files only):
+  (root)                      4 files        11,718 bytes
+  data                        3 files             0 bytes
+  docs                        5 files        82,874 bytes
+  logs                        1 files             0 bytes
+  reports                    25 files     2,693,144 bytes
+  scripts                    17 files       139,998 bytes
+  src                        10 files        57,638 bytes
+
+NOTE ON config/ :
+  The directory config/ does NOT exist and is therefore not in this
+  archive. It is created by scripts/01_discover_targets.py, which needs
+  network access to www.ebi.ac.uk and has never been run (decision
+  D-031). config/targets_confirmed.json must be produced on the target
+  machine by following docs/LOCAL_EXECUTION_GUIDE.md section 4.2.
+  This is an expected absence, not an omission.
+
+------------------------------------------------------------------------------
+EXCLUDED PATHS AND REASONS
+------------------------------------------------------------------------------
+Rules applied:
+  __pycache__/             Python bytecode cache - regenerated automatically; CPython 3.13 .pyc files are useless on the target 3.11 env
+  .pytest_cache/           pytest cache - regenerated automatically
+  *.pyc                    compiled bytecode - regenerated automatically
+  .venv/                   machine-specific virtual environment - must not be transferred
+  venv/                    machine-specific virtual environment - must not be transferred
+  *.egg-info/              build metadata - regenerated automatically
+  .ipynb_checkpoints/      notebook autosave cache
+  .git/                    Git internals - the worktree has no commits, so there is no history to transfer; excluded deliberately and reported
+
+Actual files excluded (18):
+  EXCLUDED  scripts/__pycache__/00_preflight.cpython-313.pyc
+  EXCLUDED  scripts/__pycache__/01_discover_targets.cpython-313.pyc
+  EXCLUDED  scripts/__pycache__/02_fetch_activities.cpython-313.pyc
+  EXCLUDED  scripts/__pycache__/08_gradient_variance.cpython-313.pyc
+  EXCLUDED  scripts/__pycache__/08b_full_readout_diagnostics.cpython-313.pyc
+  EXCLUDED  scripts/__pycache__/test_filters.cpython-313.pyc
+  EXCLUDED  scripts/__pycache__/test_numpy_sim.cpython-313.pyc
+  EXCLUDED  scripts/__pycache__/test_pennylane_parity.cpython-313.pyc
+  EXCLUDED  src/__pycache__/__init__.cpython-313.pyc
+  EXCLUDED  src/chembl/__pycache__/__init__.cpython-313.pyc
+  EXCLUDED  src/chembl/__pycache__/client.cpython-313.pyc
+  EXCLUDED  src/preprocess/__pycache__/__init__.cpython-313.pyc
+  EXCLUDED  src/preprocess/__pycache__/filters.cpython-313.pyc
+  EXCLUDED  src/preprocess/__pycache__/standardize.cpython-313.pyc
+  EXCLUDED  src/quantum/__pycache__/__init__.cpython-313.pyc
+  EXCLUDED  src/quantum/__pycache__/numpy_sim.cpython-313.pyc
+  EXCLUDED  src/quantum/__pycache__/pennylane_circuit.cpython-313.pyc
+  EXCLUDED  src/quantum/__pycache__/reference_circuit.cpython-313.pyc
+
+  All of the above are CPython bytecode caches. No scientific data,
+  report, CSV, NPZ, JSON, provenance sidecar, figure, script or
+  source file was excluded. No file was omitted for being large:
+  the largest included file is
+    reports/phase9a/phase9a_raw_gradients.npz (1,601,917 bytes) - included in full.
+
+------------------------------------------------------------------------------
+FILE INVENTORY - relative path, size in bytes, SHA-256
+------------------------------------------------------------------------------
+Paths are relative to the archive's top-level directory 'kpc2-hybrid-qml/'.
+
+        SIZE  SHA-256                                                           PATH
+         871  3df2dfe776ad321f1edbcae1930813cc45e2d17cf6d4bae79420b31cada4fa8a  .gitignore
+        7817  c01d666aa84167766f8da64d14367f511163f62b12849f6975bc214913380ed9  README.md
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  data/interim/.gitkeep
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  data/processed/.gitkeep
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  data/raw/.gitkeep
+        5915  313c7c125fe5ca71123f0076e811b414ee624029b9c9bfd10d58d6eb790e572b  docs/DATA_DICTIONARY.md
+       10532  89117d2c8987e375597f58449186797b85b5b50b2f4cce1d566aadac334dafbf  docs/LOCAL_EXECUTION_GUIDE.md
+       12303  83fb71e915916d9dc63e592541c923b5c2da60271d900b3be28791621b38861b  docs/PROJECT_PLAN.md
+       18610  f454efab1220b588b4f7ca71aff6c5ffcdc6f3830c2ba0b937391abd980118da  docs/RESEARCH_LOG.md
+       35514  00e77ead5dbd03fd5fb5e2731a5845b0cb6ddda18418cb94533dfd534154b4df  docs/SCIENTIFIC_DECISIONS.md
+        1918  604f039ecb27911de93d5f2e4f2c460dc64bd4e7674014cb4d7a682ea6cfa56b  environment.yml
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  logs/.gitkeep
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  reports/.gitkeep
+        6182  b4614bed48626f7ac6eea0ed3b39919b85b7a1ba1f6365d183085a712c6bfb16  reports/data_feasibility_report.md
+      337880  2643ee43f706c8ccecceb6217feaf18f981150d12cff39204427c08bae2d4681  reports/figures/gradient_diagnostics_summary.png
+      126642  291761380edf0d46ebecd0329810c7f4c96a50f7f5513122539d06898b6fdb2c  reports/figures/gradient_variance.png
+      421950  8dc6bec9aa37e7bb0d17a8c560dad077e3296da73353b2b08c14381b79583ee0  reports/figures/phase8b_gradient_variance.png
+       10091  35c38b1a9d502fc68ecab708c96db9c64a3b832d62954f8fe397ab60510a6ac4  reports/gradient_diagnostics.md
+       11146  60b905adae1b0c66ac002bd4808aa62c1cf82bbd61580854546fe782560a4571  reports/gradient_variance.csv
+         664  e5a11d0d8fa2fe92757c98f24b6469affdca5947f0e176f4add8f7a07105a46a  reports/gradient_variance_provenance.json
+       18029  454f16ba068fb13b5810b98c3e322ba75a5e7339b4d70aaff31c58d946470475  reports/phase8b_architecture_audit.md
+       45948  560e7f082bc0a1c8e15927475fe6d150518c9ca6974eeafa64a40619b2b8fa91  reports/phase8b_full_readout_diagnostics.csv
+        1941  4de85c1ba0d029a9c0b976adea205dd0521f4ca36d478632307d1bbe70919fc3  reports/phase8b_full_readout_provenance.json
+       16927  77f12332fd17897d257a9a21963ace0ba2c1a430749d90d50bc83a238727fc75  reports/phase8b_parameter_census.csv
+        6658  652b21df31f236573041e821798f6e9a0beb90d464260fb817b9c77841f9d1c2  reports/phase9a/LOCAL_EXECUTION_GUIDE.phase9a_superseded.md
+        2492  8b87fb3fa03837823aa9666a7cb8da242ad7d80e2295a33a0b9dcd137abe9bee  reports/phase9a/parameter_accounting.json
+        1306  9a7f906e2ece823b0a82d8145f205f458b66631cc5633a40905367f24bd99842  reports/phase9a/pennylane_source_parity.json
+        2375  48cb54ee12a51a4c540f8af73d0c03dab170eef73ad2aa719ce917ebf66c64b4  reports/phase9a/phase8b_claim_audit.json
+        4797  51a64fec700c06ab806bba29c71d34eaae4ea7dda3fddf345fafc2a769ca12f0  reports/phase9a/phase9a_multiple_testing_provenance.json
+       22569  5b17296453e5f41aa458c2f27c657cf21617f1a2371861f7d97c5285d76304ce  reports/phase9a/phase9a_multiple_testing_scope_audit.csv
+       14733  529495a822815eb861bcf22c0fbc9614d4ba680e121b7db601b52cf0f36688d4  reports/phase9a/phase9a_paired_final_ring.csv
+         892  4afb7350f09e560300aec28cf00e22fd44ee6020cf47cef0ee57b781ed912269  reports/phase9a/phase9a_paired_provenance.json
+     1601917  be1b956683d5a014f5d4f650887da62445c563d3d0fa153c7eca0f78e29a8ef4  reports/phase9a/phase9a_raw_gradients.npz
+       17760  bc3eb04c293602c4428a637d6eb9ac1e0810779b40d3b80a3c6e819e304da608  reports/phase9a/phase9a_readiness_audit.md
+        7266  181dd12324cf1bb7d93e5434d1e229286f7f1a841f363f25da8d036f3d488641  reports/phase9a/small_data_budget.json
+       12562  cae1cbd2d335a34d5de6015abdc27e9521b2c5a26479c344c5ddab84292ea507  reports/phase9a_audit_note.md
+         417  1dc3512fd861005f65f0d8116a54e7e237f6040eba142f2ee7e04d97cc6a3d35  reports/preflight.json
+        1112  1e0c460b84064d47abc983f4c81733631bbaabf719ea4a1e723fa75d4c03f332  requirements.txt
+        6459  5b8e90703ab456d8efbd8ba632d65fd26e2984f9542aa437faaa67285b4c01da  scripts/00_preflight.py
+        6029  12c5dd52dae0e401d35f1a69232566a46cc1b0e9385c21c36bb00f7d0b5ae0b3  scripts/01_discover_targets.py
+        6540  50f9f92fa010f814af80f95c07d77d8dacb9ae37ef6708b96f910b39a121d067  scripts/02_fetch_activities.py
+        9131  50e37e7fa72cce7a98ab99c7867eadd2fd6ce498c92dfe1e61f2504064e07b16  scripts/08_gradient_variance.py
+       13001  d6415dc6403241017b2d31807a49938e6d93b8adff54b95bf5c0a54649cc22a5  scripts/08b_full_readout_diagnostics.py
+        6601  acba432bc8ca9d5fb8dee1064cb765f39cf0e4ba25b6bfb233bdde0819a4d6bf  scripts/09_plot_gradient_figures.py
+        8021  66263040c3f448f0d743a7db8267b522ca60d16a2d9e3a43e30087c7fd1e5e96  scripts/10_plot_phase8b_figures.py
+       10123  630e3d3bc32408fd78f1dd00dcf7d284ecf778aabe4bfb19fbd9e315228b5f7b  scripts/11_audit_phase8b.py
+        8631  3a21698812424f6ef5d90ef302b24349eb11e23c976e660520ea7d1e996461cd  scripts/12_paired_reanalysis.py
+        8818  561f2c7ff62b7fee205e423bfc51431dbe615f929457b885244f589f144cfaa2  scripts/13_architecture_accounting.py
+        8654  2ca4561e86c278bd0b7cc5c8ff2591102089401c46e30bf7577eb8c35e1c6b82  scripts/14_pennylane_source_parity.py
+        8898  c1dc1099ac6c3f6c78f03a5b603e528d14fed045a2d2157dad4c0f400754a03e  scripts/15_multiple_testing_scope.py
+       10123  d49c71fe8124591623fee7c6fc0f3168e2546ea7283403c8ae01d15c8cff438e  scripts/16_small_data_budget.py
+        6133  13c8a4f5df676c21ab64ddbfbce4e6b7339984c3decbd9b3c2c3a62f62d65a0e  scripts/test_filters.py
+        5671  4f6fa71e937f09e2f846b1b54b127ed57458b084cd95aafa6bd6ef222a9bc2ab  scripts/test_numpy_sim.py
+        3887  d39ae7ffe1489b1f766d321c504f61238bd8abdbbc6a681256d3e4de47146491  scripts/test_pennylane_parity.py
+       13278  09d9d64e5ab7d82faef5699434a5e61d39bc11a63902caeb7213f3d3bab75a79  scripts/test_reference_circuit.py
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  src/__init__.py
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  src/chembl/__init__.py
+       10337  a3b90f32925f6a49f07def68238a2a17ab14ca58fa0bdc3352775a90deff552d  src/chembl/client.py
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  src/preprocess/__init__.py
+        7916  d6d63799d6b595ff6fec257ea60d1fde66f3a812fedec89386fb3921baed778c  src/preprocess/filters.py
+        8855  3c7b405cbe7dbf51184b09797570880a63dd8909b26a0ab10e7dd83c646e811c  src/preprocess/standardize.py
+           0  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  src/quantum/__init__.py
+       11615  f8fb9f9e94e28c5964e67984eaf9c6da104e4f0259d8caed4711289d6d9e923b  src/quantum/numpy_sim.py
+        4649  a0100fa8ab14f473f3884e8270524c5851094b7a351f2e0adb0c6595e3528ece  src/quantum/pennylane_circuit.py
+       14266  e7ed9d6466d498751c332fdf6c70093ae6ee43c1cd254d9b3ba6de726775b4e2  src/quantum/reference_circuit.py
+
+------------------------------------------------------------------------------
+SELF-REFERENCE NOTE
+------------------------------------------------------------------------------
+  HANDOFF_MANIFEST.txt cannot list its own SHA-256, since hashing it would
+  change it. Its checksum is reported separately in the packaging
+  session output and can be recomputed on the target machine with:
+    Get-FileHash .\kpc2-hybrid-qml\HANDOFF_MANIFEST.txt -Algorithm SHA256
+
+------------------------------------------------------------------------------
+VERIFYING THIS ARCHIVE ON WINDOWS (PowerShell)
+------------------------------------------------------------------------------
+  # from the directory that contains the extracted folder
+  Get-Content .\kpc2-hybrid-qml\HANDOFF_MANIFEST.txt |
+    Select-String -Pattern '^\s+\d+\s+[0-9a-f]{64}\s+' |
+    ForEach-Object {
+      $p = $_.Line -split '\s+', 4
+      $f = Join-Path '.\kpc2-hybrid-qml' $p[3]
+      if (Test-Path $f) {
+        $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+        if ($h -ne $p[2]) { Write-Host "MISMATCH $($p[3])" }
+      } else { Write-Host "MISSING  $($p[3])" }
+    }
+  # no output means every file verified
+
+==============================================================================
+END OF MANIFEST
+==============================================================================

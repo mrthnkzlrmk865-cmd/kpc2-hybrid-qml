@@ -1,0 +1,42 @@
+{
+  "verdicts": [
+    {
+      "claim": "1. Phase 8 proxy dead at depth 1; full readout alive",
+      "status": "VERIFIED",
+      "detail": "n=4: proxy 8.09e-33 -> full 4.14e-02 (5.1e+30x)\nn=6: proxy 4.12e-33 -> full 2.33e-02 (5.6e+30x)\nn=8: proxy 4.65e-33 -> full 5.04e-02 (1.1e+31x)\nn=10: proxy 3.06e-33 -> full 1.83e-02 (6.0e+30x)"
+    },
+    {
+      "claim": "2. inactive == n_qubits for 3-param, 0 for 2-param; strict==soft",
+      "status": "VERIFIED",
+      "detail": "108 census rows, 0 mismatches; strict==soft in all rows: True\n=> inactive params are EXACTLY zero, not merely small"
+    },
+    {
+      "claim": "3. parameter count 72 -> 66 (n=6, depth=4)",
+      "status": "VERIFIED",
+      "detail": "recomputed from circuit objects: 3-param=72, 2-param=66; CSV agrees: {66}\nformula 3n(L-1)+2n = 66"
+    },
+    {
+      "claim": "4. final-ring ablation: 14/32 beyond threshold, all same direction",
+      "status": "VERIFIED",
+      "detail": "recomputed: 14/32 outside [0.78, 1.28], 14 of them 'corrected higher'\ndepth 1: 5 cases, median 2.75x\ndepth 2: 7 cases, median 4.53x\ndepth 4: 2 cases, median 2.77x\nmax ratio 10.79x"
+    },
+    {
+      "claim": "5. small-angle init: median 2.7-3.3x, max ~8x",
+      "status": "VERIFIED",
+      "detail": "recomputed medians 2.69x - 3.33x; global max 8.06x\nA_hist_default_ring      median 2.93x  min 0.99x  max 6.98x\nB_hist_range1_ring       median 2.69x  min 1.10x  max 3.84x\nC_corr_default_3p        median 2.72x  min 1.23x  max 8.06x\nD_corr_range1_3p         median 3.18x  min 1.16x  max 5.84x\nE_corr_default_2p        median 2.69x  min 1.11x  max 7.64x\nF_corr_range1_2p         median 3.33x  min 1.21x  max 5.63x"
+    },
+    {
+      "claim": "6. readout-head variability: median CV ~0.52, max spread ~43x",
+      "status": "VERIFIED",
+      "detail": "recomputed over 144 conditions (depth>=2):\nCV median 0.518, p90 0.817, max 1.114\nmax/min variance spread: median 5.7x, max 43.4x"
+    },
+    {
+      "claim": "7. uncertainty model: N=200 -> ~1.28x noise band",
+      "status": "VERIFIED (arithmetic)",
+      "detail": "N=200; RSE(Var)=sqrt(2/(N-1))=0.1003; RSE(ratio)=0.1418; 1+2*RSE=1.284\nBUT this assumes (a) Gaussian gradient samples and (b) INDEPENDENT estimates.\nBoth are examined below."
+    }
+  ],
+  "n_contrasts": 32,
+  "paired": false,
+  "bootstrap_possible_from_committed_artifacts": false
+}

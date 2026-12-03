@@ -1,0 +1,183 @@
+{
+  "script": "scripts/15_multiple_testing_scope.py",
+  "script_sha256": "c1dc1099ac6c3f6c78f03a5b603e528d14fed045a2d2157dad4c0f400754a03e",
+  "generated_utc": "2026-12-01T20:58:43Z",
+  "inputs": {
+    "phase9a_paired_final_ring.csv": "529495a822815eb861bcf22c0fbc9614d4ba680e121b7db601b52cf0f36688d4",
+    "phase9a_raw_gradients.npz": "be1b956683d5a014f5d4f650887da62445c563d3d0fa153c7eca0f78e29a8ef4"
+  },
+  "p_boot_reverified_from_raw_npz": {
+    "max_abs_diff": 0.0
+  },
+  "families": {
+    "primary_small_angle": {
+      "m": 32,
+      "bh_sig": 21,
+      "bh_up": 17,
+      "bh_down": 4,
+      "by_sig": 21,
+      "by_up": 17,
+      "by_down": 4,
+      "c_m": 4.05849519543652
+    },
+    "secondary_uniform": {
+      "m": 32,
+      "bh_sig": 18,
+      "bh_up": 15,
+      "bh_down": 3,
+      "by_sig": 16,
+      "by_up": 14,
+      "by_down": 2,
+      "c_m": 4.05849519543652
+    },
+    "sensitivity_combined": {
+      "m": 64,
+      "bh_sig": 39,
+      "bh_up": 32,
+      "bh_down": 7,
+      "by_sig": 37,
+      "by_up": 31,
+      "by_down": 6,
+      "c_m": 4.743890903705769
+    }
+  },
+  "primary_family": "primary_small_angle",
+  "primary_family_rationale": "D-022/D-029 recommend 0.01*randn initialization, so the small-angle contrasts are the evidence base for the recommended architecture. Phase 9A adjusted only the uniform family.",
+  "bh_alpha": 0.05,
+  "by_note": "Benjamini-Yekutieli valid under arbitrary dependence; readout heads are shared across conditions with the same n_qubits, which induces dependence.",
+  "n6_operating_point": [
+    {
+      "depth": 1,
+      "init": "small_angle_0.01",
+      "schedule": "fixed_1",
+      "ratio": 0.4701340488441725,
+      "p_bh": 0.00044444444444444447,
+      "verdict": "LOWER"
+    },
+    {
+      "depth": 1,
+      "init": "small_angle_0.01",
+      "schedule": "pennylane_default",
+      "ratio": 0.41622693477223816,
+      "p_bh": 0.00044444444444444447,
+      "verdict": "LOWER"
+    },
+    {
+      "depth": 1,
+      "init": "uniform_0_2pi",
+      "schedule": "fixed_1",
+      "ratio": 0.688226377492226,
+      "p_bh": 0.006399999999999769,
+      "verdict": "LOWER"
+    },
+    {
+      "depth": 1,
+      "init": "uniform_0_2pi",
+      "schedule": "pennylane_default",
+      "ratio": 0.7165782095290807,
+      "p_bh": 0.009999999999999787,
+      "verdict": "LOWER"
+    },
+    {
+      "depth": 2,
+      "init": "small_angle_0.01",
+      "schedule": "fixed_1",
+      "ratio": 4.158434012142675,
+      "p_bh": 0.00044444444444444447,
+      "verdict": "HIGHER"
+    },
+    {
+      "depth": 2,
+      "init": "small_angle_0.01",
+      "schedule": "pennylane_default",
+      "ratio": 4.115373024575839,
+      "p_bh": 0.00044444444444444447,
+      "verdict": "HIGHER"
+    },
+    {
+      "depth": 2,
+      "init": "uniform_0_2pi",
+      "schedule": "fixed_1",
+      "ratio": 1.9544172234902848,
+      "p_bh": 0.0006153846153846154,
+      "verdict": "HIGHER"
+    },
+    {
+      "depth": 2,
+      "init": "uniform_0_2pi",
+      "schedule": "pennylane_default",
+      "ratio": 4.710093668036805,
+      "p_bh": 0.0006153846153846154,
+      "verdict": "HIGHER"
+    },
+    {
+      "depth": 4,
+      "init": "small_angle_0.01",
+      "schedule": "fixed_1",
+      "ratio": 1.4538975502526097,
+      "p_bh": 0.0008421052631578948,
+      "verdict": "HIGHER"
+    },
+    {
+      "depth": 4,
+      "init": "small_angle_0.01",
+      "schedule": "pennylane_default",
+      "ratio": 0.9462952612420852,
+      "p_bh": 0.7333333333333333,
+      "verdict": "ns"
+    },
+    {
+      "depth": 4,
+      "init": "uniform_0_2pi",
+      "schedule": "fixed_1",
+      "ratio": 1.073052614027645,
+      "p_bh": 0.448,
+      "verdict": "ns"
+    },
+    {
+      "depth": 4,
+      "init": "uniform_0_2pi",
+      "schedule": "pennylane_default",
+      "ratio": 0.7361493104306324,
+      "p_bh": 0.014117647058823646,
+      "verdict": "LOWER"
+    },
+    {
+      "depth": 8,
+      "init": "small_angle_0.01",
+      "schedule": "fixed_1",
+      "ratio": 1.066614347171758,
+      "p_bh": 0.56192,
+      "verdict": "ns"
+    },
+    {
+      "depth": 8,
+      "init": "small_angle_0.01",
+      "schedule": "pennylane_default",
+      "ratio": 1.1543279772139226,
+      "p_bh": 0.06472727272727273,
+      "verdict": "ns"
+    },
+    {
+      "depth": 8,
+      "init": "uniform_0_2pi",
+      "schedule": "fixed_1",
+      "ratio": 1.0448845571804504,
+      "p_bh": 0.6468571428571428,
+      "verdict": "ns"
+    },
+    {
+      "depth": 8,
+      "init": "uniform_0_2pi",
+      "schedule": "pennylane_default",
+      "ratio": 0.9192330314239033,
+      "p_bh": 0.30260869565217396,
+      "verdict": "ns"
+    }
+  ],
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "output_sha256": {
+    "phase9a_multiple_testing_scope_audit.csv": "5b17296453e5f41aa458c2f27c657cf21617f1a2371861f7d97c5285d76304ce"
+  }
+}

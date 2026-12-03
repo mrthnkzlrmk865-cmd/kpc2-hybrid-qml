@@ -1,0 +1,183 @@
+{
+  "candidate": {
+    "n_qubits": 6,
+    "n_layers": 4,
+    "data_reuploading": true,
+    "schedule_name": "fixed_1",
+    "ranges": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "entangle_final_layer": false,
+    "final_rot": "rz_ry",
+    "n_trainable": 66,
+    "n_weight_slots": 72
+  },
+  "cnot_schedule_by_layer": [
+    [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    []
+  ],
+  "distinct_undirected_pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "wraparound_edge_present": true,
+  "nearest_neighbour_on_linear_chain": false,
+  "hardware_compatibility": "UNVERIFIED - no backend selected, no transpilation",
+  "encoder_spec": {
+    "ecfp_bits": 2048,
+    "hidden": [
+      256,
+      64
+    ],
+    "descriptor_count": "NOT MEASURED (Phase 3)"
+  },
+  "accounting": [
+    {
+      "D": 0,
+      "d": 2048,
+      "encoder": 541382,
+      "quantum": 66,
+      "readout": 7,
+      "total": 541455,
+      "quantum_pct": 0.012189378618721778
+    },
+    {
+      "D": 100,
+      "d": 2148,
+      "encoder": 566982,
+      "quantum": 66,
+      "readout": 7,
+      "total": 567055,
+      "quantum_pct": 0.011639082628669176
+    },
+    {
+      "D": 200,
+      "d": 2248,
+      "encoder": 592582,
+      "quantum": 66,
+      "readout": 7,
+      "total": 592655,
+      "quantum_pct": 0.011136327205541167
+    },
+    {
+      "D": 210,
+      "d": 2258,
+      "encoder": 595142,
+      "quantum": 66,
+      "readout": 7,
+      "total": 595215,
+      "quantum_pct": 0.011088430231092966
+    }
+  ],
+  "recommended_primary_protocol": "matched-block",
+  "matched_classical_block_exact": [
+    {
+      "hidden": 5,
+      "bias_in": false,
+      "bias_out": true,
+      "params": 66
+    }
+  ]
+}

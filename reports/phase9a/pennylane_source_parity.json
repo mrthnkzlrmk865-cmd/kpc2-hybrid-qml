@@ -1,0 +1,86 @@
+{
+  "pennylane_installed": false,
+  "checks_passed": 6,
+  "checks_total": 6,
+  "max_statevector_error": 0.0,
+  "schedules": {
+    "A_hist_default_ring": {
+      "emitted_ranges": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "spec_ranges": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "B_hist_range1_ring": {
+      "emitted_ranges": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "spec_ranges": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "C_corr_default_3p": {
+      "emitted_ranges": [
+        1,
+        2,
+        3
+      ],
+      "spec_ranges": [
+        1,
+        2,
+        3
+      ]
+    },
+    "D_corr_range1_3p": {
+      "emitted_ranges": [
+        1,
+        1,
+        1
+      ],
+      "spec_ranges": [
+        1,
+        1,
+        1
+      ]
+    },
+    "E_corr_default_2p": {
+      "emitted_ranges": [
+        1,
+        2,
+        3
+      ],
+      "spec_ranges": [
+        1,
+        2,
+        3
+      ]
+    },
+    "F_corr_range1_2p": {
+      "emitted_ranges": [
+        1,
+        1,
+        1
+      ],
+      "spec_ranges": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "establishes": "PennyLane module emits the intended gate sequence",
+  "does_not_establish": "numerical parity with PennyLane; D-023 stays OPEN"
+}

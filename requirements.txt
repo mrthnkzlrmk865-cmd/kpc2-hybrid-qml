@@ -1,0 +1,42 @@
+# Fallback for pip-only environments. environment.yml (conda-forge) is
+# PREFERRED, because RDKit is not reliably installable from PyPI on every
+# platform. If `pip install rdkit` fails here, use conda.
+#
+# Bounds are a starting point, not a reproducible record. After the
+# environment first builds, replace this file with `pip freeze` output.
+#
+# Target interpreter: Python 3.11 (see docs/SCIENTIFIC_DECISIONS.md D-002).
+
+# --- core (Phases 1-5, 8-9) ---
+numpy>=1.26,<3
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.3
+requests>=2.31
+matplotlib>=3.8
+seaborn>=0.13
+tqdm>=4.66
+statsmodels>=0.14
+
+# --- cheminformatics (Phases 2-4) ---
+rdkit>=2024.3.1
+
+# --- classical baselines (Phase 5) ---
+lightgbm>=4.0
+# xgboost>=2.0        # alternative to lightgbm; one is enough
+
+# --- hybrid model (Phases 6-7) ---
+# CPU build is sufficient: 4-10 qubit statevector simulation is not GPU-bound.
+torch>=2.2
+pennylane>=0.35
+pennylane-lightning>=0.35
+
+# --- Phase 11, optional: only with IBM Quantum access ---
+# qiskit>=1.0
+# qiskit-ibm-runtime>=0.20
+
+# --- Phase 12, optional ---
+# selfies>=2.1
+
+# --- development ---
+pytest>=7.4

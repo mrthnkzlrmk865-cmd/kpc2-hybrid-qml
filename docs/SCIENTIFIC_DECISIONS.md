@@ -1,0 +1,943 @@
+# Scientific decisions log
+
+Every entry is tagged with an epistemic status. The four statuses are used
+consistently across this repository:
+
+| Status | Meaning |
+|---|---|
+| **CONFIRMED** | Verified by an execution in this repository, with an artifact on disk to back it up. |
+| **ASSUMPTION** | A working choice adopted to make progress. Defensible, but not verified here. |
+| **UNVERIFIED** | A claim from the roadmap or the literature that this project has not yet tested. |
+| **OPEN** | Requires evidence that does not yet exist. Blocks a downstream decision. |
+
+Nothing in this file may be upgraded to CONFIRMED without a committed artifact
+(script output, CSV, JSON provenance file) produced by a real run.
+
+---
+
+## D-001 — Session environment cannot retrieve ChEMBL data
+**Status: CONFIRMED** (2026-12-01, `reports/preflight.json`)
+
+The scaffolding session had no route to `www.ebi.ac.uk`. The egress proxy
+answered `HTTP 403 connect_rejected`, which is a policy refusal, not a
+transient fault. `pypi.org` failed DNS resolution, so dependencies could not
+be installed either.
+
+Consequence: **Phase 1 was not executed.** No ChEMBL target ID, record count,
+or dataset size appears anywhere in this repository as fact. The retrieval
+code is written and reviewable, but unrun.
+
+This is deliberately recorded rather than worked around. The alternative —
+inventing plausible target IDs and counts — would have produced a repository
+that looks complete and is scientifically worthless.
+
+**Action required:** run `scripts/00_preflight.py`, then `01`, `02`, `03` in an
+environment with network access, and commit the resulting
+`data/raw/**` JSON plus `.provenance.json` sidecars.
+
+---
+
+## D-002 — Target Python 3.11, not 3.13
+**Status: ASSUMPTION**
+
+The scaffolding session ran Python 3.13.18. RDKit, PyTorch and PennyLane wheel
+availability is most consistent on 3.11, so `environment.yml` pins 3.11.
+
+Revisit if all three install cleanly on a newer interpreter. The only cost of
+being wrong is an unnecessarily old interpreter.
+
+---
+
+## D-003 — KPC-2 primary, NDM-1 as external transfer evaluation
+**Status: ASSUMPTION** (the rationale is sound; the data to support it is OPEN)
+
+KPC-2 (class A serine carbapenemase) is the primary target; NDM-1 (class B
+metallo-beta-lactamase) is held out as an external generalization test and is
+**not** mixed into KPC-2 training data.
+
+Rationale: the two enzymes use different catalytic mechanisms (serine
+nucleophile vs. a di-zinc centre), so a model trained on one has no mechanistic
+reason to transfer to the other. Testing that is a result either way. NDM-1
+additionally has no clinically approved inhibitor, which motivates the
+secondary analysis.
+
+**What is NOT established:** whether either target has enough usable data.
+That is D-005, and it is OPEN.
+
+---
+
+## D-004 — Class A pooling is a contingency, not a plan
+**Status: UNVERIFIED**
+
+If KPC-2 yields fewer than 300 usable unique compounds, the contingency is to
+pool class A serine beta-lactamases (TEM-1, SHV-1, CTX-M-15, KPC-2) with
+**target identity as an explicit input feature**.
+
+Constraints that apply if this path is taken:
+- The pooled dataset must never be described as KPC-2-specific activity.
+- Per-target assay metadata must be preserved.
+- The primary research question must not be silently rewritten; a change of
+  dataset is a change of claim and must be stated in the report and the
+  abstract.
+- Report per-target performance separately, not only the pooled metric.
+
+Pooling to inflate sample size, without the feature and without the caveat,
+is the failure mode this entry exists to prevent.
+
+---
+
+## D-005 — Is there enough KPC-2 data?
+**Status: OPEN** — blocks Phases 3-12
+
+The 300-compound threshold from the roadmap is a reasonable heuristic for
+fitting a small neural model with 5-fold scaffold cross-validation, but it is
+a heuristic, not a derived number. It should be treated as a decision
+trigger, not as a guarantee that 300 compounds suffice.
+
+Decision rule, to be applied once the retrieval runs:
+
+| Unique usable KPC-2 compounds | Action |
+|---|---|
+| >= 300 | Proceed with single-target KPC-2 (D-003). |
+| 150-299 | Proceed, but reduce model capacity, widen cross-validation repeats, and state the limitation prominently. Consider D-004. |
+| < 150 | Single-target modelling is not defensible. Take D-004 or reframe the project around the Phase 8 diagnostics, which do not need the dataset. |
+
+---
+
+## D-006 — IC50 and Ki are kept separate
+**Status: ASSUMPTION** (methodological, and firm)
+
+`pIC50` and `pKi` go into separate files and separate models. IC50 depends on
+assay conditions, including substrate concentration; Ki is a thermodynamic
+binding constant. They are related but not interchangeable, and pooling them
+would make the regression target a mixture of two quantities.
+
+Primary model: pIC50. Secondary analysis: pKi, only if there is enough data.
+Neither is relabelled as the other.
+
+---
+
+## D-007 — No filter is applied on an assumed field name
+**Status: CONFIRMED** (code-level, `scripts/test_filters.py`, 20/20 checks)
+
+The roadmap proposes filtering on `assay_confidence_score`. That field may not
+exist on the ChEMBL `activity` endpoint. `scripts/02_fetch_activities.py`
+probes the live schema first and writes the observed field names to
+`reports/activity_schema_*.json`, including an explicit check for whether the
+assumed field exists.
+
+`src/preprocess/filters.py` **records a skipped filter as a log entry** when
+the requested confidence field is absent, rather than silently proceeding as
+if the data had been quality-filtered. This behaviour is covered by a test.
+
+---
+
+## D-008 — Stereochemistry is preserved during standardization
+**Status: ASSUMPTION**
+
+Duplicate grouping uses isomeric canonical SMILES, so stereoisomers remain
+distinct compounds. A stereo-insensitive key is computed alongside
+(`std_smiles_no_stereo`) but is only for a documented ablation.
+
+Rationale: enantiomers can differ by orders of magnitude in potency. Merging
+them by default destroys real signal and corrupts the regression target.
+
+---
+
+## D-009 — Large measurement disagreements are flagged, not auto-dropped
+**Status: ASSUMPTION**
+
+`aggregate_duplicates` returns a `flagged` frame for structures whose repeated
+measurements span more than 1 log unit. These are **not** removed
+automatically.
+
+Rationale: a >1 log spread can mean a transcription error, or it can mean two
+legitimately different assay conditions. The roadmap requires assay
+comparability be considered first. The spread, contributing assay IDs and
+document IDs are all preserved so the decision can be made with evidence.
+
+---
+
+## D-010 — Measuring ⟨Z₀⟩ after a full CNOT ring makes the observable global
+**Status: CONFIRMED** (2026-12-01, `reports/gradient_diagnostics.md`)
+
+This is the session's main scientific finding, and it **corrects** the
+roadmap's reasoning about barren-plateau mitigation.
+
+The proposed ansatz applies, in every layer, a full ring of CNOTs
+`CNOT(q, (q+r) mod n)` for all q. Propagating `Z₀` back through one range-1
+ring in the Heisenberg picture gives `Z₁Z₂…Z_{n-1}` — an (n−1)-body operator
+with **no support on qubit 0**.
+
+Two measured consequences:
+
+1. **At depth 1, the layer-0 qubit-0 parameters have exactly zero gradient.**
+   Measured variance ~1e-32 (floating-point noise) across 200 random
+   initializations, for n = 4, 6, 8, 10 and both initialization schemes.
+   Verified three independent ways: perturbing `weights[0,0,:]` leaves the cost
+   unchanged to 2e-16; `⟨Z₀⟩` after the ring equals `⟨Z₁Z₂Z₃⟩` before it to
+   7e-17; parameters on qubits 1-3 have normal nonzero gradients.
+2. **The "use a local observable" mitigation does not apply to this ansatz.**
+   At matched (n, depth ≥ 2), local and global observables show gradient
+   variances within a factor of ~0.3-1.3 of each other, and identical
+   exponential decay in qubit count. The entangling rings have already
+   delocalized the observable.
+
+Consequence for the architecture: the local-observable choice must be
+justified by something other than barren-plateau mitigation, and the depth-1
+configuration must not be used with a local readout.
+
+Scope limits: measured at initialization only, for this ansatz, 4-10 qubits,
+depth ≤ 16, noiseless, on `⟨Z₀⟩` as a proxy for the full readout. It says
+nothing about behaviour at 50 qubits.
+
+---
+
+## D-011 — Omitting the final layer's CNOT ring fixes the dead parameter
+**Status: CONFIRMED** (2026-12-01, `reports/gradient_diagnostics.md`)
+
+Setting the last layer's range to a multiple of n (i.e. no CNOTs in the final
+layer) restores the depth-1 gradient from ~1e-32 to ~3e-1 for n = 4, 6, 8.
+
+It does **not** restore a local-vs-global separation at depth 4: both still
+decay ~4x per two added qubits. Earlier rings delocalize the observable
+regardless of the last one.
+
+Recommended default: rotations in the final layer, no entangling gates after
+them. This is cheap, removes a class of untrainable parameters, and costs
+nothing in expressivity that the preceding layers do not already provide.
+
+---
+
+## D-012 — Gradient variance decays exponentially in qubit count already at 4-10 qubits
+**Status: CONFIRMED** (2026-12-01, `reports/gradient_variance.csv`)
+
+Measured decay is a factor of ~4.0 per two added qubits at depth 4, i.e.
+Var ∝ 2^−n, consistent across both observables and both initializations.
+
+This qualifies a common and comfortable claim — that barren plateaus are
+"only a large-qubit problem". The *scaling* is already exponential at this
+size. What makes 4-6 qubits workable is the *absolute* magnitude
+(Var ~1e-2 at n = 4-6), not the absence of concentration.
+
+Depth dependence saturates beyond ~2-4 layers; qubit count, not depth, drives
+the decay in the tested range.
+
+---
+
+## D-013 — Small-angle initialization measurably helps
+**Status: CONFIRMED** (2026-12-01, `reports/gradient_variance.csv`)
+
+`0.01 * randn` initialization gives 2x-35x larger gradient variance than
+`U(0, 2π)`, with the largest benefit at low depth and high qubit count
+(35x at n = 10, depth 2).
+
+This supports the roadmap's suggestion, which was listed there as something
+to investigate rather than as an established fact. It is now measured for this
+ansatz. It remains unverified whether the larger initial gradient translates
+into better final predictive performance — that needs the dataset.
+
+---
+
+## D-014 — The numpy simulator is a validated reference, not the training backend
+**Status: CONFIRMED** (`scripts/test_numpy_sim.py`, 10/10 checks)
+
+`src/quantum/numpy_sim.py` is validated against closed-form values: RY
+expectation `cos θ`, norm preservation, the CNOT truth table, Bell-state
+correlations, product-state factorization, the `Rot` gate convention,
+parameter-shift against finite differences, and a zero-weight circuit reducing
+to pure angle encoding.
+
+Its role is (a) to run dataset-independent diagnostics without PennyLane, and
+(b) to cross-check the PennyLane circuit once installed. Two independent
+implementations agreeing is the cheapest available defence against a silent
+circuit bug. Training stays in PennyLane + PyTorch, which have autodiff.
+
+---
+
+## D-015 — No quantum advantage claim is in scope
+**Status: ASSUMPTION** (positioning)
+
+The defensible claim is about performance per trainable parameter and
+behaviour in the low-data regime, tested against a parameter-matched classical
+MLP on identical scaffold folds. "Quantum advantage" and "quantum supremacy"
+are not claims this project can support and must not appear in the report.
+
+A null result is a valid outcome and must be reported as one.
+
+---
+
+# Phase 8B additions (2026-12-01)
+
+Entries D-001 to D-015 above are PRESERVED AS WRITTEN. Where Phase 8B changed
+a conclusion, a new entry below states exactly what changed and supersedes the
+old one; the old entry is not edited.
+
+---
+
+## D-016 — The Phase 8 "structurally untrainable parameter" was a proxy artifact
+**Status: CONFIRMED** (2026-12-01, `reports/phase8b_architecture_audit.md` §4)
+**Supersedes the architectural conclusion of D-010.**
+
+D-010 reported that the layer-0 qubit-0 parameters have exactly zero gradient
+at depth 1, and treated this as a defect of the proposed architecture. The
+measurement was correct; its scope was not. It was taken on `⟨Z₀⟩` alone,
+while the architecture measures every qubit and combines them with
+`Linear(n_qubits, 1)`.
+
+Under the full readout that parameter is alive: head-averaged gradient
+variance 1.8e-2 to 1.4e-1 at depth 1 (n = 4–10), against ~1e-32 for the proxy.
+Only `⟨Z₀⟩` loses dependence on it; `⟨Z₁⟩` carries a gradient of −0.42 at
+n = 4.
+
+**What stands from D-010:** the Heisenberg derivation, and the observation
+that `⟨Z₀⟩` after a full range-1 ring equals `⟨Z₁…Z_{n−1}⟩`.
+**What does not:** that the architecture contains an untrainable parameter
+group. It does not, and never did.
+
+**Lesson recorded deliberately:** a diagnostic measured on a proxy for the
+real objective can produce a confident, mechanistically explained, entirely
+real finding about something the model does not do.
+
+---
+
+## D-017 — The final layer's RZ(ω) is exactly unobservable, in every CNOT variant
+**Status: CONFIRMED** (`scripts/test_reference_circuit.py`, 28/28;
+`reports/phase8b_parameter_census.csv`)
+
+Stronger than the Phase 8B brief hypothesized. The brief expected this only
+when no entangling gates follow the final rotation layer. In fact it holds
+with or without a final ring.
+
+Reason: CNOT is Clifford and maps Z-type Paulis to Z-type Paulis
+(`Z_t → Z_c Z_t`, `Z_c → Z_c`), so an all-Z measurement back-propagated
+through any CNOT network stays diagonal; `RZ(ω)` is diagonal; diagonal
+operators commute.
+
+Evidence: full measurement vector invariant to 5.6e-16 under perturbation;
+parameter-shift gradients 2.8e-16; strict (1e-13) and soft (1e-8) thresholds
+give identical inactive counts, so the parameters are exactly zero rather than
+small; `ω` in non-final layers remains observable (|g| ≈ 0.33).
+
+Cost: `n` of `3nL` parameters — 8.3% at n=6/depth 4, 33% at depth 1.
+
+---
+
+## D-018 — Adopt the two-parameter final rotation layer
+**Status: CONFIRMED** (expressivity), **ASSUMPTION** (that it is the right default)
+
+Final layer applies `RZ(φ)` then `RY(θ)`, with no trailing `RZ(ω)`.
+
+Expressivity cost is **exactly zero**, not merely small: since the measured
+output does not depend on final `ω`, the two-parameter layer realizes the same
+function class. Verified directly, `max |z_3param − z_2param| = 4.4e-16`.
+
+Gradient behaviour is unchanged, as it must be: over 32 matched conditions
+Var(2-param)/Var(3-param) had median 0.967, 1/32 outside the noise band.
+
+The decisive argument is bookkeeping, not performance: **Phase 5's
+parameter-matched classical control is only fair if the quantum parameter
+count is honest.** Counting `n` inert parameters would have handed the hybrid
+model a free capacity advantage in the central comparison of the project.
+
+---
+
+## D-019 — Keep removing the final entangling ring, on new grounds
+**Status: CONFIRMED** (`reports/phase8b_architecture_audit.md` §6)
+**Replaces the justification in D-011; keeps its recommendation.**
+
+D-011 recommended omitting the final ring to fix the dead parameter. That
+justification is void (D-016). The recommendation survives on different
+evidence: removing the ring **raises** gradient variance — 14 of 32 matched
+conditions beyond the noise band, all in the same direction, median 2.8× at
+depth 1, 4.5× at depth 2, 2.8× at depth 4, nothing at depth 8. Largest effect
+10.8× (n = 8, depth 2).
+
+The project's intended depth is 2–4, the regime where the effect is largest.
+Secondary, unmeasured here: `n` fewer two-qubit gates on hardware.
+
+Also recorded: D-011's experiment disabled entanglement with `ranges=[n]`,
+which **PennyLane rejects** (`r % n_wires == 0`). That configuration was not
+expressible in PennyLane. `ReferenceCircuit` now enforces PennyLane's rule and
+uses an explicit `entangle_final_layer` flag.
+
+---
+
+## D-020 — Small-angle initialization: direction confirmed, magnitude corrected
+**Status: CONFIRMED** (`reports/phase8b_architecture_audit.md` §9)
+**Qualifies D-013.**
+
+Under the full readout, small-angle initialization gives a median 2.7–3.3×
+larger gradient variance across architectures (max ≈ 8×). D-013's proxy
+measurement reported 2–35×; the 35× figure was a proxy artifact.
+
+Direction stands, recommendation stands, the headline range does not.
+Still untested: whether larger initial gradients improve final accuracy.
+
+---
+
+## D-021 — Diagnostics must not rest on a single readout head
+**Status: CONFIRMED** (`reports/phase8b_architecture_audit.md` §8)
+
+Across 8 independently drawn readout heads at the same condition, the
+coefficient of variation of the gradient variance had median 0.52 and the
+worst case spanned **43×** between heads.
+
+Any future readout-level diagnostic must average over several heads and
+report the spread, or use the readout-independent `‖dz/dθ‖₂`. Both are
+implemented in `scripts/08b_full_readout_diagnostics.py`.
+
+---
+
+## D-022 — Recommended Phase 9 ansatz
+**Status: ASSUMPTION** (every component is evidence-based; the combination is untested as a whole)
+
+Architecture **F** (`F_corr_range1_2p`): 6 qubits (4 as comparison), depth
+2–4, RY angle encoding re-uploaded every layer, fixed range-1 CNOT ring
+omitted after the final rotation layer, full `Rot` in earlier layers,
+`RZ(φ)·RY(θ)` in the final layer, `⟨Z_q⟩` on every qubit into
+`Linear(n_qubits, 1)`, `0.01·randn` initialization.
+
+At n = 6, depth 4: **66** trainable quantum parameters, none structurally
+inert. This is the number to match in Phase 5.
+
+The fixed range-1 choice is an ASSUMPTION on hardware-connectivity grounds:
+it is not separable from the default schedule at n = 6 within the noise band.
+Architectures D and F showed slower concentration at n = 8–10 (2.8–3.2× vs
+4.6–5.3× per two qubits), but four qubit counts cannot distinguish a real
+property of the schedule from sampling noise.
+
+---
+
+## D-023 — PennyLane cross-validation remains BLOCKED
+**Status: OPEN** — blocks the claim that the reference circuit is verified
+
+`src/quantum/pennylane_circuit.py` implements the corrected circuit from
+elementary operations with identical gate and parameter ordering. It has
+**never been executed**: PennyLane is not installed and PyPI is unreachable.
+
+`scripts/test_pennylane_parity.py` compares measurement vectors, per-parameter
+gradients and full-readout gradients at tolerance 1e-10, and currently exits
+with code 77 (BLOCKED).
+
+Until it reports PASS, **no document in this repository may state that the
+NumPy reference has been cross-validated against PennyLane.** Phase 8's
+D-014 described that cross-check as the intended role of the simulator; it
+remains intended, not done.
+
+---
+
+# Phase 9A additions (2026-12-01)
+
+D-001 to D-023 above are PRESERVED AS WRITTEN. Phase 9A was a verification and
+feasibility phase: no training, no retrieval, no generation. Where it changed
+a conclusion, a new entry states exactly what changed.
+
+---
+
+## D-024 — The Phase 8B experiment is not reproducible
+**Status: CONFIRMED** (`reports/phase9a_audit_note.md` C-1)
+
+`scripts/08b_full_readout_diagnostics.py` seeds its generators from Python's
+`hash()` of strings, which is salted per process. Measured across four fresh
+interpreters, `abs(hash('A_hist_default_ring')) % 100003` gave 44447, 88118,
+96325, 72299.
+
+The committed `phase8b_full_readout_diagnostics.csv` therefore **cannot be
+regenerated**, even though its provenance records a seed. The readout heads
+(seeded without strings) were unaffected.
+
+The script and artifacts are deliberately left untouched so the record stays
+honest. Phase 9A scripts use `zlib.crc32`, which is process-stable. Anyone
+re-running the original must set `PYTHONHASHSEED=0`, and will still not
+recover the committed numbers.
+
+**All seven Phase 8B headline claims were independently recomputed from the
+committed artifacts and are arithmetically correct** (`scripts/11_audit_phase8b.py`).
+The defect is reproducibility, not accuracy.
+
+---
+
+## D-025 — The final-ring benefit is depth-dependent and NOT universal
+**Status: CONFIRMED** (`reports/phase9a/phase9a_paired_final_ring.csv`)
+**Amends D-019, which claimed all 14 significant contrasts went one way.**
+
+Phase 9A re-ran the contrast with a different seed, a paired design (both
+architectures on identical draws), 4000-resample bootstrap CIs, and
+Benjamini–Hochberg FDR at α=0.05:
+
+| | Phase 8B | Phase 9A |
+|---|---|---|
+| significant | 14/32 | 18/32 |
+| corrected higher | 14 | 15 |
+| **corrected lower** | **0** | **3** |
+
+The three reversals all have CIs excluding 1: fixed range-1 n=6 depth 1
+(0.69, [0.56, 0.87]); default n=6 depth 1 (0.72, [0.57, 0.91]); default n=6
+depth 4 (0.74, [0.59, 0.92]).
+
+**Survives:** the depth tendency — median 2.46× at depth 1–2 versus 1.07× at
+depth 4–8, nothing significant at depth 8.
+**Does not survive:** that removing the final ring always helps.
+
+Incidental: pairing gained almost nothing (median correlation 0.014 between
+the two architectures on identical draws), so Phase 8B's unpaired design was
+not the main weakness — D-024 was.
+
+---
+
+## D-026 — The "hardware-friendly / nearest-neighbour" claim is withdrawn
+**Status: UNVERIFIED** (was stated as a rationale in D-022)
+
+Inspecting the emitted gate list rather than the prose: the candidate at
+n=6, depth 4 emits 18 CNOTs over 6 distinct undirected pairs, of which
+**only 5 of 6 are nearest-neighbour on a linear chain**. The wraparound
+`(0,5)` spans distance n−1 and needs SWAPs on a linear device, routing on
+heavy-hex.
+
+The circuit is nearest-neighbour on a **ring** topology only. Hardware
+compatibility stays UNVERIFIED until a real backend coupling map is selected
+and the circuit transpiled. No backend was selected in this phase, by design.
+
+D-022's choice of the fixed range-1 schedule rested partly on this argument.
+With the argument withdrawn and the schedules statistically inseparable at
+n=6, that choice is now weakly supported and remains an ASSUMPTION.
+
+---
+
+## D-027 — "66 parameters" is the quantum block, not the hybrid model
+**Status: CONFIRMED** (`reports/phase9a/parameter_accounting.json`)
+
+| component | parameters (n=6, depth 4, D=200 descriptors) |
+|---|---|
+| A — quantum circuit | 66 |
+| B — readout `Linear(6,1)` with bias | 7 |
+| C — classical encoder | 592,582 |
+| **D — total** | **592,655** |
+
+The quantum block is **0.011%** of the trainable parameters. The descriptor
+count D is not yet measured (Phase 3 requires measuring it); the share is
+0.0111–0.0122% across plausible D.
+
+**66 must never be presented as the hybrid model's parameter count.**
+Swapping the quantum block for a classical block of equal size changes the
+end-to-end total by about one part in nine thousand.
+
+---
+
+## D-028 — Matched-block is the primary comparison protocol
+**Status: ASSUMPTION** (methodological choice, to be revisited if the encoder shrinks)
+**Refines D-018 and the Phase 5 plan.**
+
+**Primary — matched-block.** Freeze an identical encoder and readout in both
+arms; replace only the quantum block with a classical block of matched
+parameter count. The quantum block maps ℝ⁶→ℝ⁶, so the replacement must too.
+An exact 66-parameter match exists:
+`Linear(6,5,bias=False) + Linear(5,6,bias=True)` = 30 + 36 = 66.
+
+**Supplementary — end-to-end.** Report total-parameter comparison against
+Random Forest / LightGBM on the same features and scaffold folds, framed as
+"is the pipeline competitive?", never as evidence about the quantum block.
+
+Rationale: at ~0.011% of the budget (D-027), end-to-end matching has almost
+no power to detect a quantum-block effect and permits a confound, since a
+classical arm can reallocate budget into a larger encoder. Both protocols use
+the identical Phase 4 folds.
+
+---
+
+## D-029 — D-022 amended: depth 2 supported, depth 4 not
+**Status: ASSUMPTION** (D-022 stays ASSUMPTION until trained end-to-end)
+
+At the proposed operating point n=6, the paired re-analysis gives:
+
+| schedule | depth 1 | depth 2 | depth 4 | depth 8 |
+|---|---|---|---|---|
+| fixed range 1 | 0.69 **worse** | 1.95 better | 1.07 ns | 1.04 ns |
+| default | 0.72 **worse** | 4.71 better | 0.74 **worse** | 0.92 ns |
+
+Removing the final ring is clearly beneficial at **depth 2** and null or
+adverse at depth 4. D-022's "depth 2–4" is therefore supported at depth 2 and
+**not supported at depth 4**.
+
+**Amended recommendation:** depth 2 as the default, depth 3–4 only as an
+explicitly labelled ablation. Everything else in D-022 is unchanged.
+
+Per the Phase 9A brief, D-022 remains **ASSUMPTION** until the complete
+architecture has been tested as a trainable hybrid model.
+
+---
+
+## D-030 — PennyLane gate-sequence parity verified; numerical parity still not
+**Status: CONFIRMED** (gate sequence) / **D-023 remains OPEN** (numerics)
+
+`scripts/14_pennylane_source_parity.py` substitutes a recording shim for
+`qml`, captures the gate list `pennylane_circuit.apply_circuit` emits, and
+replays it through the validated NumPy primitives. The replayed statevector
+matches `ReferenceCircuit.state()` with **maximum error 0.00e+00** across all
+six architectures and four (n, depth) settings. 6/6 checks pass, covering the
+final-layer rotation convention, the `entangle_final_layer` flag, the emitted
+CNOT ranges, re-uploading, and `(φ, θ, ω)` parameter ordering.
+
+**Establishes:** the PennyLane module builds the intended circuit — control
+flow, gate order, wire assignment and parameter ordering are correct.
+**Does not establish:** that PennyLane's own RY/RZ/Rot/CNOT and `qml.jacobian`
+agree numerically with ours.
+
+D-023 stays OPEN. `scripts/test_pennylane_parity.py` exits 77. No document
+may claim the reference has been cross-validated against PennyLane.
+
+---
+
+## D-031 — D-005 remains OPEN; no data exists
+**Status: OPEN** (unchanged, restated after re-verification)
+
+Preflight re-run once in Phase 9A: `www.ebi.ac.uk` refused by egress policy,
+`pypi.org` DNS failure, `rdkit`/`torch`/`pennylane` absent. Not retried.
+
+`data/raw`, `data/interim`, `data/processed` contain only `.gitkeep`.
+`config/targets_confirmed.json` does not exist, so `02_fetch_activities.py`
+would refuse to run — the intended behaviour.
+
+No target ID, record count, compound count or activity value exists anywhere
+in this repository. D-005 cannot be applied until real cleaned counts exist.
+`docs/LOCAL_EXECUTION_GUIDE.md` gives the exact commands.
+
+---
+
+# Phase 9A.1 additions (2026-12-02)
+
+D-001 to D-031 are PRESERVED AS WRITTEN. Phase 9A.1 was an audit and
+research-design phase: no training, no retrieval, no generation.
+
+---
+
+## D-032 — The primary test family is small-angle, not uniform
+**Status: CONFIRMED** (`reports/phase9a/phase9a_multiple_testing_scope_audit.csv`)
+**Corrects the scope of D-025.**
+
+`scripts/12_paired_reanalysis.py` applied BH to `init == "uniform_0_2pi"` only,
+because Phase 8B's "14/32" headline was made there. But D-022/D-029 recommend
+`0.01·randn` initialization, so the **small-angle** family is the evidence base
+for the recommended architecture. Reporting the uniform result as the evidence
+for it was a scope error.
+
+Recomputed (α = 0.05), with every `p_boot` first re-derived from the raw NPZ
+(max difference 0.000e+00):
+
+| family | m | BH sig | >1 | <1 | BY sig | >1 | <1 |
+|---|---|---|---|---|---|---|---|
+| **primary — small-angle** | 32 | **21** | 17 | 4 | 21 | 17 | 4 |
+| secondary — uniform | 32 | 18 | 15 | 3 | 16 | 14 | 2 |
+| sensitivity — combined | 64 | 39 | 32 | 7 | 37 | 31 | 6 |
+
+Benjamini–Yekutieli is reported because the 8 readout heads are shared across
+all conditions at a given qubit count, inducing dependence. BY leaves the
+primary family unchanged (21) and trims the others slightly. **The primary
+conclusion is robust to the dependence correction.**
+
+Original CSV values are preserved; adjustments are in a new file.
+
+---
+
+## D-033 — Phase 9A bootstrap evidence independently verified
+**Status: CONFIRMED** (`reports/phase9a/phase9a_readiness_audit.md` §2)
+
+Audited from `phase9a_raw_gradients.npz`, not from the aggregate CSV:
+128 arrays of shape (200, 8) → 200 initializations × 8 readout heads, both arms
+present for all 64 conditions. `var_hist`, `var_corr`, `ratio`, both CI
+endpoints and `p_boot` all re-derived with **max difference 0.000e+00**;
+4000 bootstrap replicates confirmed; 0/64 inconsistencies between the CIs and
+the reported flags or p-values.
+
+**Pairing verified end-to-end** by regenerating two conditions from scratch
+through the declared `zlib.crc32` seed recipe — re-deriving weights, features
+and both arms — reproducing the stored arrays exactly. Both arms consume the
+identical `W[i], X[i]`.
+
+Resampling unit: the initialization. Readout heads are a fixed effect, not
+resampled, because they are shared across conditions.
+
+Nothing in the bootstrap evidence was unverifiable.
+
+---
+
+## D-034 — `paired_corr_head0` reconciled: same statistic, different subsets
+**Status: CONFIRMED**
+
+| subset | median | range |
+|---|---|---|
+| uniform only (what Phase 9A quoted) | +0.014 | [−0.318, +0.138] |
+| all 64 rows (independent review) | +0.041 | [−0.799, +0.894] |
+| small-angle only | +0.119 | [−0.799, +0.894] |
+
+Neither value is wrong and neither is changed. The Phase 9A report filtered to
+uniform before summarizing and did not say so.
+
+**Definition:** Pearson correlation across the 200 paired initializations of
+the scalar readout gradient `d(w₀·z)/dθ₍₀,₀,₁₎`, using **readout head 0 only**,
+between the two arms, within one `(schedule, n, depth, init)` condition.
+
+A less noisy supplementary statistic (mean correlation over all 8 heads) is
+added as `paired_corr_mean_all_heads`: median +0.028 overall, range
+[−0.089, +0.404]. The conclusion is unchanged under either — pairing bought
+little.
+
+---
+
+## D-035 — Terminology: existing worktree artifacts, not committed artifacts
+**Status: CONFIRMED** (verified: 0 commits, 0 tracked files, 0 remotes)
+
+Phase 8/8B/9A documents repeatedly say "the committed CSV". No commit exists.
+The correct term is **existing worktree artifact**.
+
+Historical documents are **not edited**. The full erratum list is in
+`reports/phase9a/phase9a_readiness_audit.md` §4.4.
+
+Where `docs/PROJECT_PLAN.md` and this file use "a committed artifact" as an
+*evidential standard*, the standard itself is unaffected: it means a real
+artifact on disk produced by a real run, not a git object.
+
+---
+
+## D-036 — `python -I` ignores `PYTHONHASHSEED`; the Phase 9A guide was wrong
+**Status: CONFIRMED** (demonstrated empirically)
+
+`docs/LOCAL_EXECUTION_GUIDE.md` instructed
+`PYTHONHASHSEED=0 python -I scripts/test_pennylane_parity.py`. Isolated mode
+implies `-E`, which discards all `PYTHON*` variables. Measured: under `-I` the
+hash varied across three runs; without `-I` it was stable.
+
+Doubly wrong — the parity test needs no pinned seed, and `-I` would have
+discarded it anyway. Corrected in the rewritten guide, which also states that
+pinning the seed on a non-isolated run yields a **deterministic new run, not a
+recovery of the historical Phase 8B numbers** (D-024).
+
+The superseded guide is kept at
+`reports/phase9a/LOCAL_EXECUTION_GUIDE.phase9a_superseded.md`.
+
+---
+
+## D-037 — Encoder size is an unresolved risk for a 150–300 compound dataset
+**Status: OPEN** — blocks Phase 5/6 design, not Phase 9B auditing
+
+At n=6, depth 2 (quantum block 30, readout 7), with `d = 2048 + D`:
+
+| encoder | total (D=200) | params/compound @150 | quantum share |
+|---|---|---|---|
+| **A** `d→256→64→6` (current spec) | 592,619 | ~3,951 | 0.0051% |
+| **B** `d→16→6` | 36,123 | ~241 | 0.083% |
+| **C** `d→6` | 13,531 | ~90 | 0.222% |
+| **D** fold-local PCA→6 | 37 | ~0.25 | **81.1%** |
+
+Option A is a textbook over-parameterized regime if D-005 returns 150–300
+compounds. Options C and D keep the block under test a meaningful fraction of
+what is trained; A does not. Option D adds no trainable parameters and no
+leakage **provided PCA is refitted inside every training fold**, but is
+unsupervised and changes the research question.
+
+**No encoder is selected.** D-005 is OPEN and the descriptor count D is
+unmeasured (Phase 3). This entry exists so the choice is made deliberately
+rather than inherited.
+
+---
+
+## D-038 — Matched-block control specified; the 66-parameter figure is depth-4
+**Status: ASSUMPTION** (proposed protocol, not validated)
+**Completes D-028.**
+
+The proposed `Linear(6,5,bias=False)+Linear(5,6,bias=True)` = 66 is confirmed
+exact — **but 66 is the depth-4 block size.** At the D-029 default of depth 2
+the quantum block has **30** parameters, so that control would over-size the
+classical arm by 2.2×.
+
+| depth | quantum | exact classical match |
+|---|---|---|
+| **2 (default)** | **30** | `Linear(6,2,bias=False)+Linear(2,6,bias=True)` |
+| 3 | 48 | `Linear(6,4,bias=False)+Linear(4,6,bias=False)` |
+| 4 | 66 | `Linear(6,5,bias=False)+Linear(5,6,bias=True)` |
+
+Required, and previously unspecified:
+- **Hidden activation `tanh`** — without a nonlinearity the block is a rank-h
+  *linear* map, an unfair control for a block that is strongly nonlinear in its
+  parameters.
+- **Output activation `tanh`** — the quantum arm emits ⟨Z_q⟩ ∈ [−1,1]; the
+  control must match that range or the shared readout sees different scales.
+- Shared readout and encoder, identical init seeds per fold; block learning
+  rate 5e-3 (what the quantum block gets); identical optimizer, schedule, batch
+  order, early stopping and loss; identical scaffold folds with paired seeds.
+- **Known asymmetry:** the quantum arm initializes `0.01·randn` (specific to
+  rotation angles); the control uses Glorot. Report it and run an
+  initialization-scale sensitivity check.
+
+---
+
+## D-039 — The final-ring claim is depth-dependent in both initializations
+**Status: CONFIRMED** — **narrows D-025 and D-029**
+
+At n = 6, each contrast judged within its own BH family:
+
+| depth | effect of omitting the final ring | cells |
+|---|---|---|
+| **1** | **REDUCES** variance | all 4 significant: small-angle 0.47 / 0.42, uniform 0.69 / 0.72 |
+| **2** | **INCREASES** variance | all 4 significant: small-angle 4.16 / 4.12, uniform 1.95 / 4.71 |
+| 4 | schedule- and init-dependent | 1.45 (higher), 0.95 (ns), 1.07 (ns), 0.74 (lower) |
+| 8 | no consistent effect | all ns, 0.92–1.15 |
+
+Depth 2 remains the provisional default, now supported by **both**
+initializations rather than uniform alone.
+
+**The final ring must not be described as something to omit unconditionally.**
+At depth 1 omission is actively harmful; at depth 4 the sign flips with
+schedule and initialization.
+
+---
+
+## D-040 — Phase 9B readiness
+**Status: CONFIRMED** (for the audit preconditions) / **two gates remain OPEN**
+
+Met: statistical scope unambiguous (D-032); bootstrap evidence verified
+(D-033); correlation discrepancy resolved (D-034); model-size risk documented
+(D-037); matched-block control specified (D-038); execution instructions
+usable on the user's Windows machine (D-036).
+
+Still OPEN and blocking substantive work:
+- **D-023** — PennyLane numerical parity. Not installed; test exits 77.
+- **D-005** — ChEMBL sufficiency. No data exists.
+
+Both are user-side environment tasks, not research tasks. A further audit
+phase would add documentation without adding evidence.
+
+---
+
+# D-023 verification additions (2026-12-02)
+
+D-001 to D-040 are PRESERVED AS WRITTEN. This section records the D-023
+verification work (sub-steps D-023A to D-023D). No training, no retrieval, no
+feature extraction, no generation took place, and no other gate was evaluated.
+
+---
+
+## D-041 — D-023 numerical parity: technically verified, formally still OPEN
+**Status: OPEN** (formal) — **technical test classification: PASS WITH CAVEATS**
+
+The two labels are deliberately separate. The technical result comes from
+real executions. The formal status stays OPEN because the evidence is not yet
+in a location that meets this file's standard for CONFIRMED (an artifact on
+disk in this repository, D-035): every log, diff and report below lives in
+the session scratchpad, outside the project tree.
+
+**Environment** (isolated pip venv, not conda; versions from
+`scratchpad/kpc2_py311_freeze.txt` and `scratchpad/testlogs/env_verify_py311.log`):
+Python 3.11.18, NumPy 2.4.6, SciPy 1.17.1, PennyLane 0.45.1,
+PennyLane-Lightning 0.45.0. Torch and RDKit not installed. The parity test
+needs neither, nor ChEMBL or network access to www.ebi.ac.uk.
+
+### What was done
+
+- **D-023A — harness defect found.** The first run of the original
+  `scripts/test_pennylane_parity.py` exited **1**, not 0 and not 77: one
+  measurement-vector check passed (max err 1.11e-16), then `IndexError` at
+  the Jacobian indexing. Cause, established by controlled experiments: the
+  weights `w` were a plain NumPy array with no `requires_grad`, so PennyLane's
+  autograd layer found no trainable argument and returned an empty `(0,)`
+  Jacobian; and the plain `np.array(...)` wrapper around the QNode output
+  breaks autograd tracing even when `w` is trainable, giving a correctly
+  shaped but **silently all-zero** Jacobian. Same behaviour on
+  `lightning.qubit` and `default.qubit`. A defect of the test harness, not
+  evidence about the circuit.
+- **D-023B — minimal correction in a separate copy.** A trainable
+  `pennylane.numpy` copy of the same weights and `pnp.stack` over the QNode
+  output. Guards added: Jacobian shape `(n, L, n, 3)`, finiteness, non-zero,
+  full-array match against the reference over every weight slot, and a
+  per-(layer, qubit, parameter) zero pattern that must equal D-017's
+  prediction `{(L−1, q, 2)}` in both implementations. Full matrix of 6
+  architectures × 4 `(n, L)` settings = 24 configurations, 208 checks:
+  **208/208, exit 0**, twice, on `lightning.qubit`.
+- **D-023C — correction transferred to the canonical test** in the session
+  working copy `run_copy/scripts/test_pennylane_parity.py` (+58/−1 lines;
+  the single removed line is the defective Jacobian expression). Circuits,
+  inputs, RNG seed and draw order, reference mathematics and `TOL = 1e-10`
+  unchanged. `lightning.qubit`: **208/208, exit 0** in three runs. A negative
+  control re-inserting each D-023A defect into a scratch copy made the test
+  fail (24/208 and 72/208, exit 1), with every Jacobian-dependent check
+  reported FAIL / NOT EVALUABLE and none silently skipped.
+- **D-023D — independent device.** A copy of the canonical test differing
+  only in device selection (`device_name="default.qubit"`) ran the same 24
+  configurations twice: **208/208, exit 0** both times.
+
+### Results
+
+- Each device agrees with **its own** NumPy reference to at most
+  **1.33e-15** (readout gradient), against a tolerance of **1e-10**.
+  Measurement vectors, full Jacobians and per-parameter gradients: at most
+  7.77e-16 on both devices.
+- D-017 zero pattern: 24/24 on both devices, with identical zero-group sets.
+  `rz_ry` dropped final ω: `max|grad| = 0` in 8/8 on both devices. Every
+  trainable parameter has non-zero gradient: minimum 6.796e-04 on both.
+- Check names and PASS/FAIL verdicts identical across devices. The two
+  devices are not bitwise identical to each other (ULP-level differences in
+  74 of 208 detail lines); bitwise agreement between devices was not
+  required.
+
+### Reproducibility note
+
+`default.qubit` reproduced bitwise across runs with no setting. Under its
+default multithreading, `lightning.qubit` varies at ULP level (~1e-16)
+between runs and between calls, because of OpenMP reduction order; verdicts
+are unaffected. **With `OMP_NUM_THREADS=1`, `lightning.qubit` is bitwise
+reproducible** (two canonical runs byte-identical). Record and use that
+setting whenever bitwise reproduction is needed.
+
+### Effect on earlier entries (which are not edited)
+
+- **D-023**: its precondition — "until `scripts/test_pennylane_parity.py`
+  reports PASS" — is met technically in `run_copy`, but only after correcting
+  that script. As written, the test in the archive and in the user's local
+  project still contains the defective expression and **exits 1** whenever
+  PennyLane is installed. D-023's rule against claiming cross-validation
+  therefore still governs repository documents until formal closure.
+- **D-030**: "numerical parity still not" is superseded technically: the
+  numerics now agree, on two devices. D-030's own gate-sequence finding is
+  unchanged.
+- **D-040**: the description "Not installed; test exits 77" no longer
+  describes this environment. The D-023 gate remains OPEN, for the reason
+  stated above, not for a missing dependency. D-040's D-005 line is
+  unaffected.
+
+### Open caveats
+
+1. One random `(x, w, ro)` point per configuration (24 points in all). This
+   is parity at the sampled points, not a proof of general equivalence.
+2. Both devices were compared using the same `parameter-shift`
+   differentiation rule. The rule itself is checked against finite
+   differences separately, in `scripts/test_numpy_sim.py`.
+3. The test environment is an isolated pip venv, not conda. **The full
+   project environment of `environment.yml` has not been built or verified
+   through conda; no such claim is made.**
+4. The results hold for the tested version set: Python 3.11.18,
+   NumPy 2.4.6, SciPy 1.17.1, PennyLane 0.45.1, PennyLane-Lightning 0.45.0.
+   PennyLane 0.45.1 is far above `environment.yml`'s `>=0.35` lower bound.
+5. The corrected test exists only in the session working copy `run_copy`. It
+   has not been transferred to the user's local project or the archive.
+6. The evidence does not yet meet the repository artifact standard: it is in
+   the session scratchpad, not in the project tree.
+7. Other project documents still carry the old BLOCKED / exit-77 wording:
+   `README.md`, `docs/PROJECT_PLAN.md`, `docs/LOCAL_EXECUTION_GUIDE.md`, and
+   the docstring of `src/quantum/pennylane_circuit.py` ("never executed").
+   They were deliberately not changed in this step.
+
+### Evidence (session scratchpad)
+
+| Step | Location |
+|---|---|
+| D-023A | `diag/d023a.py`, `diag/d023a2.py`, `testlogs/d023a_diag_*.log`, `testlogs/pl_parity_py311.{log,exitcode}`, `testlogs/env_verify_py311.log` |
+| D-023B | `d023b/` — `D023B_REPORT.md`, corrected copy, `D023B_changes.diff`, `run{1,2}.log`, `results_run{1,2}.json`, `supp_omp1_run{1,2}.*`, `determinism_diag.log` |
+| D-023C | `d023c/` — `D023C_REPORT.md`, `D023C_canonical_changes.diff`, `canonical_default.log`, `canonical_omp1_run{1,2}.log`, `negative_control/` |
+| D-023D | `d023d/` — `D023D_REPORT.md`, `D023D_vs_canonical.diff`, `default_qubit_run{1,2}.log`, `comparison_summary.txt` |
+| environment | `kpc2_py311_freeze.txt` |
+
+### To move to CONFIRMED (a separate task)
+
+Copy the evidence into the project tree, transfer the corrected test to the
+user's local project, re-run there and record the result. Until then: OPEN.

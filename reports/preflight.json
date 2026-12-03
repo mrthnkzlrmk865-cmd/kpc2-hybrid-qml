@@ -1,0 +1,30 @@
+{
+  "utc": "2026-12-02T17:14:35Z",
+  "python": "3.13.18",
+  "cpu_count": 4,
+  "missing_required": [
+    "sklearn",
+    "scipy",
+    "matplotlib",
+    "rdkit",
+    "torch",
+    "pennylane"
+  ],
+  "missing_optional": [
+    "pennylane_lightning",
+    "xgboost",
+    "lightgbm",
+    "selfies",
+    "qiskit",
+    "qiskit_ibm_runtime",
+    "statsmodels",
+    "tqdm"
+  ],
+  "network": {
+    "ChEMBL API": false,
+    "PyPI": true
+  },
+  "blocked_phases": [
+    "1"
+  ]
+}

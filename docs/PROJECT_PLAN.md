@@ -1,0 +1,251 @@
+# Project plan
+
+Phase-by-phase plan with explicit gates. A phase does not begin until its
+entry gate is satisfied by a committed artifact.
+
+**Research question.** Can a compact hybrid quantum-classical neural network,
+using a task-optimized classical bottleneck and a data-reuploading quantum
+circuit, predict KPC-2 beta-lactamase inhibitor activity more efficiently —
+per trainable parameter, and under limited training data — than a
+parameter-matched classical neural network?
+
+**Primary hypothesis.** A 4-6 qubit hybrid model may achieve better prediction
+performance per trainable parameter than a parameter-matched classical MLP,
+particularly when only a small fraction of the training data is used.
+This is to be tested. A null result is a valid outcome.
+
+**Out of scope, permanently.** Wet-lab work of any kind: no culturing or
+modification of microorganisms, no handling of resistant strains, no chemical
+synthesis. The project is entirely computational, on public data. Generated
+molecules are never described as drugs or as validated inhibitors.
+
+---
+
+## Status board
+
+| Phase | Description | Gate to enter | Status |
+|---|---|---|---|
+| 0 | Environment, structure, docs | — | **done** |
+| 1 | Target identification + data feasibility | network access to ChEMBL | **BLOCKED** (D-001) |
+| 2 | Standardization + dataset construction | Phase 1 raw data committed | code written, unrun |
+| 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | designed |
+| 4 | Scaffold splits + leakage prevention | Phase 3 features | splitter written + tested |
+| 5 | Classical baselines | Phase 4 fixed folds | not started |
+| 6 | Hybrid quantum-classical model | Phase 5 baselines reported | not started |
+| 7 | Compression ablations (bottleneck / PCA / autoencoder) | Phase 6 stable training | not started |
+| 8 | Barren-plateau + optimization diagnostics | none (dataset-independent) | **partially done** |
+| 8B | Architecture audit + full-readout diagnostics | none (dataset-independent) | **done** (PennyLane parity BLOCKED) |
+| 9A | Verification, parameter accounting, feasibility re-check | none | **done**; both gates still BLOCKED |
+| 9 | Evaluation + statistical validation | Phases 5-7 | not started |
+| 10 | NDM-1 transfer evaluation | Phase 9 stable KPC-2 model | not started |
+| 11 | IBM Quantum hardware experiment (optional) | Phase 6 simulator validated | not started |
+| 12 | Candidate prioritization (optional) | Phase 9 validated model | not started |
+
+---
+
+## Phase 0 — Environment and structure ✔
+
+Delivered: project tree, `environment.yml`, four `docs/` files, preflight
+script, and a validated dependency-free simulator.
+
+Key findings recorded: no ChEMBL access, no package installs, Python 3.13 in
+the scaffolding session (3.11 targeted instead, D-002), 2 CPUs / 7 GiB / no
+GPU — sufficient for the project as scoped.
+
+## Phase 1 — Target and data feasibility 🚫 BLOCKED
+
+See `reports/data_feasibility_report.md` for the blocking detail and the
+seven-step unblock procedure.
+
+Non-negotiable rules for this phase:
+- No target ID is hardcoded. `config/targets_confirmed.json` is written by a
+  human after verifying each UniProt accession.
+- The schema is probed before any filter is written (D-007).
+- IC50 and Ki are retrieved and modelled separately (D-006).
+- Raw responses are immutable; every processing step is reproducible from them.
+- Every filter reports before / removed / after / reason.
+- Apply the D-005 decision rule to the final unique-compound count; record the
+  outcome; do not silently change the research question.
+
+## Phase 2 — Standardization and dataset construction
+
+Pipeline: parse → cleanup → largest fragment → uncharge → canonical tautomer →
+canonical SMILES, **preserving stereochemistry** (D-008). Original SMILES and
+molecule IDs retained throughout. Failures recorded with reasons.
+
+Duplicates grouped on isomeric canonical SMILES; median aggregation; groups
+spanning >1 log unit are **flagged for inspection, not dropped** (D-009),
+with contributing assay and document IDs preserved.
+
+Outputs: `data/processed/kpc2_ic50_clean.csv`,
+`kpc2_ki_clean.csv`, `kpc2_molecule_metadata.csv`,
+`reports/standardization_audit.csv`.
+
+## Phase 3 — Molecular representation
+
+ECFP4 (Morgan, radius 2, 2048 bits) concatenated with RDKit physicochemical
+descriptors. **The descriptor count is computed and reported, not assumed to
+be 200.** Invalid or missing descriptor values handled explicitly. All scaling
+and imputation fitted on training data only, inside each fold.
+
+## Phase 4 — Splits and leakage prevention
+
+5-fold Bemis-Murcko scaffold cross-validation; identical folds for every
+model compared. Report the scaffold distribution and fold sizes. If the
+scaffold distribution makes balanced 5-fold splitting impossible, report that
+and choose a defensible alternative rather than forcing misleading folds.
+
+Leakage sources to guard: duplicate and near-duplicate structures,
+preprocessing statistics, feature selection, hyperparameter choice, and
+target/assay metadata.
+
+The splitter is implemented and tested (no scaffold spans two folds;
+deterministic; complete coverage).
+
+## Phase 5 — Classical baselines
+
+Ridge, SVR (RBF), Random Forest, LightGBM/XGBoost, a plain MLP, and — the
+critical control — a **parameter-matched** MLP whose trainable parameter count
+equals the hybrid model's. Exact parameter counts are computed and reported.
+
+No improvement may be attributed to the quantum layer if a larger parameter
+count or a longer training budget could explain it. A GNN is an optional later
+extension, not a prerequisite.
+
+## Phase 6 — Hybrid model
+
+```
+input → Linear(d, 256) + ReLU + Dropout(0.2)
+      → Linear(256, 64) + ReLU
+      → Linear(64, n_qubits) → tanh × π/2
+      → quantum circuit  (architecture F, below)
+      → ⟨Z_q⟩ for EVERY qubit q          <- full vector, not one observable
+      → Linear(n_qubits, 1)
+```
+
+**Quantum circuit — architecture F, fixed by Phase 8B (D-022):**
+
+```
+for l in range(n_layers):
+    RY(x_q) on every qubit q                    # re-uploaded every layer
+    if l < n_layers - 1:
+        Rot(φ, θ, ω) on every qubit q           # full 3-parameter rotation
+        CNOT(q, (q+1) % n) for q = 0..n-1       # fixed range-1 ring
+    else:                                        # FINAL layer
+        RZ(φ) then RY(θ) on every qubit q       # NO trailing RZ(ω)
+        # no entangling gates after this point
+measure ⟨Z_q⟩ for every q
+```
+
+Defaults: 6 qubits (4 as comparison), **depth 2** (depth 3–4 only as a
+labelled ablation — see D-029), Huber loss, mini-batches,
+early stopping, fixed seeds, separate classical (1e-3) and quantum (5e-3)
+learning rates, `0.01·randn` initialization — starting points, not optima.
+
+**Trainable quantum parameters: `3·n·(L−1) + 2·n`.** At n = 6, depth 4 that
+is **66**, not 72; at depth 2 it is **30**. None are structurally inert.
+
+**But 66 is the QUANTUM BLOCK only (D-027).** End-to-end the model has
+~592,655 trainable parameters at D=200 descriptors, of which the encoder is
+99.989%. Never quote 66 as the model's size. Phase 5 therefore uses the
+**matched-block** protocol as primary (D-028): identical encoder and readout
+in both arms, with the quantum block replaced by an exact 66-parameter
+classical block, `Linear(6,5,bias=False)+Linear(5,6,bias=True)`.
+
+**Three Phase 8B corrections to the earlier plan** (see
+`reports/phase8b_architecture_audit.md`):
+- The final layer's `RZ(ω)` is **exactly unobservable** in every CNOT variant
+  — with or without a final ring — because CNOT is Clifford and an all-Z
+  measurement stays diagonal. It is removed. Expressivity cost: exactly zero.
+- The final entangling ring is still omitted, but **not** for the reason
+  Phase 8 gave. That reason (a dead parameter at depth 1) was an artifact of
+  measuring `⟨Z₀⟩` alone and does not exist under the real readout. The ring
+  is omitted because doing so raises gradient variance 2–10× at depth 1–2 and
+  saves `n` two-qubit gates.
+- Entanglement must **never** be disabled by passing a range divisible by
+  `n_qubits`: PennyLane rejects it. Use the explicit `entangle_final_layer`
+  flag.
+
+Use `lightning.qubit` where available, documented fallback to `default.qubit`.
+**Before training, cross-check the PennyLane circuit against
+`src/quantum/numpy_sim.py`** on identical weights and inputs; agreement to
+~1e-10 is the acceptance criterion. Investigate layerwise training only after
+a stable standard procedure exists.
+
+## Phase 7 — Compression ablations
+
+Three independently evaluated conditions on identical folds: (A) trainable
+task-optimized bottleneck, (B) PCA, (C) autoencoder. Unsupervised
+preprocessing fitted on training data only; the pretraining set documented;
+retained variance reported. **Method A is not assumed to win** — the point is
+to find out whether task-specific compression beats variance-preserving or
+unsupervised compression here.
+
+## Phase 8 / 8B — Diagnostics ◐ 8 partial, 8B done
+
+Done: gradient-variance sweep over qubits × depth × observable × init, with
+a verified structural-zero finding and its fix. See
+`reports/gradient_diagnostics.md`.
+
+**Phase 8B (done)** re-measured with the real full readout and found that
+Phase 8's headline result did not survive: the depth-1 "dead parameter" was
+a proxy artifact (D-016). A genuine inert parameter group was found instead
+— the final layer's `ω` (D-017). Six architectures were compared as a
+controlled 2x3 factorial. See `reports/phase8b_architecture_audit.md`.
+
+Remaining: shot-noise and hardware-noise conditions; gradient behaviour
+during actual training rather than at initialization; and the PennyLane
+parity check, which is BLOCKED until the dependency installs (D-023).
+
+Language discipline: distinguish theoretical expectation, numerical
+observation, and supported conclusion. Never claim barren plateaus were
+"eliminated" because a 6-qubit model trained.
+
+## Phase 9 — Evaluation
+
+RMSE, MAE, R², Pearson, Spearman. Optional ranking metrics (ROC-AUC, PR-AUC,
+EF@5%) with the pIC50 ≥ 7 threshold treated as an **explicit analysis choice,
+not a biological fact**.
+
+Identical folds across models; mean ± SD; confidence intervals. Paired tests
+only where their assumptions hold — and cross-validation folds are correlated,
+so that limitation is discussed rather than ignored. Y-randomization as a
+negative control. Learning curves at 10/25/50/75/100% of training data: the
+central comparison is whether any advantage survives in the low-data regime.
+
+Every number must come from a real run.
+
+## Phase 10 — NDM-1 transfer
+
+NDM-1 retrieved and preprocessed independently, kept external to KPC-2
+training. Check endpoint compatibility; compare structural and assay
+distributions; evaluate zero-shot transfer before any fine-tuning. A poor
+result is a meaningful finding about cross-family generalization, to be
+reported as such. KPC-2 and NDM-1 activities are never presented as
+interchangeable.
+
+## Phase 11 — Hardware (optional)
+
+Train on simulator, freeze parameters, run inference on a documented
+representative subset. Compare ideal simulation, noise simulation and real
+device. Record device metadata, calibration, transpiled depth, two-qubit gate
+counts, shot counts; compare mitigated vs unmitigated.
+
+Verify the current IBM Quantum API against its documentation first — do not
+assume an older backend or class still exists. **Credentials via environment
+variable only; never in source, never committed.** If hardware is
+unavailable, a documented noise simulation is the substitute.
+
+The most defensible hardware claim is about **rank preservation** (Spearman
+between ideal and device predictions), not absolute accuracy.
+
+## Phase 12 — Candidate prioritization (optional)
+
+Only after the model passes Phase 9. SELFIES-based generation, validity
+checks, Lipinski/Veber, PAINS, synthetic accessibility, novelty against public
+databases, applicability-domain analysis, uncertainty-aware ranking. Docking
+as orthogonal validation; the PDB structure chosen and verified by hand, not
+from a remembered ID.
+
+Outputs are described as "computationally prioritized candidates for
+experimental evaluation" — never as drugs, hits, or validated inhibitors.

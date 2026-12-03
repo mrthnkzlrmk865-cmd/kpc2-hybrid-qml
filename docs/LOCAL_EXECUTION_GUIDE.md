@@ -1,0 +1,312 @@
+# Local execution guide (Windows PowerShell primary)
+
+Everything that could run without network access or heavy dependencies has
+been run. Two gates remain, both environmental:
+
+1. **PennyLane numerical parity** (D-023) — needs `pennylane` + `torch`.
+2. **ChEMBL data feasibility** (D-005) — needs network access to
+   `www.ebi.ac.uk` and `rdkit`.
+
+Expected time: ~15 minutes plus downloads.
+
+> **Previous version superseded.** The Phase 9A guide contained two errors,
+> both corrected here: it told you to `git clone` a repository that has no
+> remote, and it used `PYTHONHASHSEED=0` together with `python -I`, which
+> silently does nothing (§0.3). The old file is kept for the record at
+> `reports/phase9a/LOCAL_EXECUTION_GUIDE.phase9a_superseded.md`.
+
+---
+
+## 0. Before you start
+
+### 0.1 Getting the project onto your machine — there is no remote
+
+This repository has **zero commits and no git remote**. Do not try to clone it.
+Transfer the folder itself:
+
+- copy the `kpc2-hybrid-qml` folder to your machine (OneDrive, USB, scp), or
+- zip it and unzip locally.
+
+```powershell
+# if you received a zip
+Expand-Archive -Path "$HOME\Downloads\kpc2-hybrid-qml.zip" -DestinationPath "$HOME\projects"
+Set-Location "$HOME\projects\kpc2-hybrid-qml"
+Get-ChildItem
+```
+
+Optional, and entirely up to you — putting it under version control locally so
+later runs are diffable. This creates a commit; nothing in this project has
+done so:
+
+```powershell
+git init
+git add -A
+git commit -m "Import kpc2-hybrid-qml worktree as received"
+```
+
+### 0.2 Python version
+
+Use **Python 3.11** (D-002). Not 3.13 — RDKit / PyTorch / PennyLane wheels are
+most consistent on 3.11.
+
+### 0.3 `PYTHONHASHSEED` and `python -I` — read this before copying any command
+
+The scripts are run with `-I` (isolated mode) so they cannot pick up stray
+packages from your user site directory. **`-I` implies `-E`, which makes Python
+ignore every `PYTHON*` environment variable, including `PYTHONHASHSEED`.**
+
+```powershell
+# This does NOT pin the hash seed. -I discards the variable.
+$env:PYTHONHASHSEED=0; python -I -c "print(hash('abc'))"   # different each run
+
+# Without -I the variable is honoured.
+$env:PYTHONHASHSEED=0; python -c "print(hash('abc'))"      # stable
+```
+
+You do **not** need `PYTHONHASHSEED` for anything in this guide. It matters
+only if you ever re-run the legacy `scripts/08b_full_readout_diagnostics.py`,
+which derives seeds from salted `hash()` (D-024). Even then:
+
+> Pinning `PYTHONHASHSEED=0` on a **non-isolated** invocation gives a
+> **deterministic new run**. It does **not** recover the historical Phase 8B
+> numbers, which were produced under an unknown random salt and are
+> unrecoverable.
+
+```powershell
+# Only if you deliberately want a fresh deterministic legacy run:
+$env:PYTHONHASHSEED=0; python scripts\08b_full_readout_diagnostics.py
+Remove-Item Env:\PYTHONHASHSEED
+```
+
+---
+
+## 1. Build the environment
+
+RDKit is not reliably pip-installable on Windows. Use conda (Miniforge
+recommended).
+
+```powershell
+conda env create -f environment.yml
+conda activate kpc2-qml
+python --version                      # expect 3.11.x
+python scripts\00_preflight.py
+```
+
+**Expected:** every required dependency `OK`, and both network checks `OK`.
+If `rdkit` fails you are not on conda-forge — do not fall back to pip.
+
+Pin the environment once it builds (the current `environment.yml` uses bounds,
+which are a starting point, not a record):
+
+```powershell
+conda env export --no-builds > environment.lock.yml
+```
+
+If `conda env create` fails on your proxy, try:
+
+```powershell
+conda config --set ssl_verify true
+conda clean --index-cache
+conda env create -f environment.yml
+```
+
+---
+
+## 2. Dependency-free test suites (run these first — they need no network)
+
+```powershell
+python -I scripts\test_numpy_sim.py            # expect 10/10
+python -I scripts\test_filters.py              # expect 20/20
+python -I scripts\test_reference_circuit.py    # expect 28/28
+python -I scripts\14_pennylane_source_parity.py  # expect 6/6
+```
+
+All four must pass before anything else is trusted.
+
+---
+
+## 3. Gate 1 — PennyLane numerical parity (closes D-023)
+
+```powershell
+python -I scripts\test_pennylane_parity.py
+echo "exit code: $LASTEXITCODE"
+```
+
+- **exit 0** and `N/N checks passed` → **PASS**. D-023 can close.
+- **exit 77** → **BLOCKED**: PennyLane is not installed. Do not report this as
+  a pass.
+
+At tolerance **1e-10**, across all six architectures and four (n, depth)
+settings, it compares: full measurement vectors; per-parameter gradients
+(parameter-shift vs `qml.jacobian`); full-readout gradients; and that dropped
+final-`ω` parameters are inert in PennyLane too.
+
+Record the exact versions:
+
+```powershell
+python -c "import pennylane, numpy, sys; print('pennylane', pennylane.version()); print('numpy', numpy.__version__); print('python', sys.version)"
+```
+
+To capture the whole run to a file for review:
+
+```powershell
+python -I scripts\test_pennylane_parity.py *>&1 | Tee-Object -FilePath reports\parity_run.txt
+```
+
+---
+
+## 4. Gate 2 — ChEMBL data feasibility (closes D-005)
+
+### 4.1 Discover candidate targets
+
+```powershell
+python scripts\01_discover_targets.py
+```
+
+**Outputs:** `data\raw\target_discovery\*.json` (+ `.provenance.json`
+sidecars), `reports\target_candidates.csv`,
+`config\targets_confirmed.template.json`.
+
+### 4.2 Verify the targets BY HAND — not automatable
+
+```powershell
+Import-Csv reports\target_candidates.csv |
+  Where-Object { $_.target_type -eq 'SINGLE PROTEIN' } |
+  Select-Object target_chembl_id, pref_name, organism, component_accessions |
+  Format-Table -AutoSize
+```
+
+For KPC-2 and NDM-1 confirm: `target_type` is `SINGLE PROTEIN`, the organism is
+correct, and the UniProt accession in `component_accessions` is the intended
+protein — **check it on uniprot.org**. A name containing "KPC" is not evidence.
+
+```powershell
+Copy-Item config\targets_confirmed.template.json config\targets_confirmed.json
+notepad config\targets_confirmed.json
+# fill in: target_chembl_id, uniprot_accession, verified_by, verified_date
+```
+
+`scripts\02_fetch_activities.py` refuses to run until this file exists with a
+non-empty primary target ID. That refusal is intentional.
+
+### 4.3 Inspect the live schema before filtering
+
+```powershell
+python scripts\02_fetch_activities.py --endpoint IC50 --probe-only
+Get-Content reports\activity_schema_IC50.json | ConvertFrom-Json |
+  Select-Object -ExpandProperty roadmap_field_check
+```
+
+Filter only on a field reported `true`. Do not filter on an assumed field
+(D-007).
+
+### 4.4 Retrieve IC50 and Ki separately
+
+```powershell
+python scripts\02_fetch_activities.py --endpoint IC50
+python scripts\02_fetch_activities.py --endpoint Ki
+python scripts\02_fetch_activities.py --endpoint IC50 --target transfer_eval   # NDM-1
+```
+
+They go to separate files and must never be pooled (D-006). NDM-1 stays
+external to KPC-2 training (D-003).
+
+Each retrieval writes an immutable timestamped JSON plus a `.provenance.json`
+recording URLs, UTC timestamps, HTTP statuses, record counts and — critically —
+the **ChEMBL release**.
+
+### 4.5 Report counts, then apply D-005
+
+Report the **full filter audit table**, not just the final number: records
+before, removed, % removed, remaining, and reason for every step — including
+any step logged `SKIPPED`, which means a proposed filter could not be applied.
+
+| unique usable KPC-2 compounds | action |
+|---|---|
+| ≥ 300 | proceed with single-target KPC-2 |
+| 150–299 | proceed with reduced capacity; state the limitation prominently |
+| < 150 | single-target modelling is not defensible; consider class A pooling (D-004) with target identity as an explicit feature |
+
+Record the outcome in `docs\RESEARCH_LOG.md` **before** proceeding.
+
+> **Note for the 150–300 range:** Phase 9A.1 §5 showed the currently specified
+> encoder (`d→256→64→6`, ~592,619 parameters) is ~3,951 parameters per compound
+> at n=150. If you land in this range, the encoder must be reconsidered before
+> training — options B, C and D are costed in
+> `reports\phase9a\phase9a_readiness_audit.md`.
+
+---
+
+## 5. Collect artifacts for review
+
+```powershell
+$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$dest  = "handoff-$stamp"
+New-Item -ItemType Directory -Path $dest | Out-Null
+
+foreach ($p in @("reports","config","data\raw","docs")) {
+  if (Test-Path $p) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $dest $p) | Out-Null
+    Copy-Item -Recurse -Force "$p\*" (Join-Path $dest $p)
+  }
+}
+
+python -c "import pennylane,numpy,sys; print('pennylane',pennylane.version()); print('numpy',numpy.__version__); print('python',sys.version)" `
+  *>&1 | Out-File (Join-Path $dest "versions.txt")
+
+Compress-Archive -Path $dest -DestinationPath "$dest.zip" -Force
+Write-Host "created $dest.zip"
+```
+
+Send back `handoff-<stamp>.zip`. It should contain:
+
+```
+reports\preflight.json
+reports\parity_run.txt
+reports\target_candidates.csv
+reports\activity_schema_IC50.json
+config\targets_confirmed.json
+data\raw\**                     (JSON + .provenance.json sidecars)
+versions.txt
+```
+
+---
+
+## 6. Things not to do
+
+- Do not report the parity test as passing unless it printed `checks passed`
+  **and** exited 0. Exit 77 means BLOCKED.
+- Do not invent a target ID, record count or activity value if a step fails.
+  Report the failure.
+- Do not pool IC50 with Ki, or KPC-2 with other beta-lactamases, to raise the
+  sample size (D-004, D-006).
+- Do not drop compounds whose repeated measurements disagree by >1 log unit —
+  they are flagged with their assay and document IDs for inspection (D-009).
+- Do not strip stereochemistry (D-008).
+- Do not begin feature extraction or training before the D-005 decision is
+  recorded.
+- Do not expect `PYTHONHASHSEED` to do anything under `python -I` (§0.3).
+
+---
+
+## Appendix — macOS / Linux equivalents
+
+```bash
+cd kpc2-hybrid-qml
+conda env create -f environment.yml && conda activate kpc2-qml
+python scripts/00_preflight.py
+
+python -I scripts/test_numpy_sim.py
+python -I scripts/test_filters.py
+python -I scripts/test_reference_circuit.py
+python -I scripts/14_pennylane_source_parity.py
+python -I scripts/test_pennylane_parity.py; echo "exit: $?"
+
+python scripts/01_discover_targets.py
+# verify by hand, create config/targets_confirmed.json
+python scripts/02_fetch_activities.py --endpoint IC50 --probe-only
+python scripts/02_fetch_activities.py --endpoint IC50
+python scripts/02_fetch_activities.py --endpoint Ki
+
+tar czf handoff-$(date +%Y%m%d-%H%M%S).tar.gz reports config data/raw docs
+```

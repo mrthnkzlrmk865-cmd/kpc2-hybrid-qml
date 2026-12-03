@@ -1,0 +1,41 @@
+{
+  "script": "scripts/08_gradient_variance.py",
+  "generated_utc": "2026-12-01T19:34:01Z",
+  "seed": 20261201,
+  "n_repeats": 200,
+  "qubit_counts": [
+    4,
+    6,
+    8,
+    10
+  ],
+  "layer_counts": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "observables": [
+    "local",
+    "global"
+  ],
+  "inits": {
+    "small_angle_0.01": 0.01,
+    "uniform_0_2pi": null
+  },
+  "param_index": [
+    0,
+    0,
+    1
+  ],
+  "feature_range": [
+    -1.5707963267948966,
+    1.5707963267948966
+  ],
+  "data_reuploading": true,
+  "simulator": "src/quantum/numpy_sim.py (validated by scripts/test_numpy_sim.py)",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "n_conditions": 80
+}

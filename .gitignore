@@ -1,0 +1,43 @@
+# --- credentials: never commit ---
+# IBM Quantum tokens and any API keys go in environment variables only.
+.env
+*.env
+.ibmq_token
+**/credentials*.json
+!config/targets_confirmed.template.json
+
+# --- the confirmed-targets file is intentionally NOT ignored ---
+# config/targets_confirmed.json records which verified ChEMBL IDs produced the
+# dataset. It is part of the reproducibility record and must be committed.
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- data ---
+# Raw ChEMBL retrievals and their provenance sidecars ARE committed: they are
+# the reproducibility record and are small. Interim artifacts are not.
+data/interim/*
+!data/interim/.gitkeep
+
+# Large model artifacts
+*.pt
+*.pth
+*.ckpt
+models/
+!models/.gitkeep
+
+# --- os / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,40 @@
+{
+  "script": "scripts/12_paired_reanalysis.py",
+  "generated_utc": "2026-12-01T20:32:42Z",
+  "seed": 90100,
+  "seed_scheme": "zlib.crc32 (process-stable)",
+  "design": "PAIRED: both architectures evaluated on identical draws",
+  "n_init": 200,
+  "n_heads": 8,
+  "n_boot": 4000,
+  "qubits": [
+    4,
+    6,
+    8,
+    10
+  ],
+  "depths": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "inits": {
+    "small_angle_0.01": 0.01,
+    "uniform_0_2pi": null
+  },
+  "param_index": [
+    0,
+    0,
+    1
+  ],
+  "feature_range": [
+    -1.5707963267948966,
+    1.5707963267948966
+  ],
+  "bootstrap_unit": "initialization (weights, features) pairs",
+  "multiple_comparisons": "Benjamini-Hochberg FDR at alpha=0.05 over the 32 uniform-init contrasts",
+  "supersedes_for_this_contrast": "scripts/08b_full_readout_diagnostics.py (non-reproducible seeds, unpaired, no CIs)",
+  "python": "3.13.18",
+  "numpy": "2.5.3"
+}

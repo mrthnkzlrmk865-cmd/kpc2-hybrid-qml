@@ -1,0 +1,157 @@
+"""
+Phase 1.2 — Probe the activity schema, then retrieve activity records.
+
+ORDER OF OPERATIONS IS DELIBERATE
+---------------------------------
+Step 1 probes the live `activity` schema and writes the observed field names to
+reports/activity_schema.json. Step 2 only then retrieves records.
+
+The roadmap's proposed filter on `assay_confidence_score` must NOT be applied
+on faith: that field name may not exist on the activity endpoint. In current
+ChEMBL versions the per-activity confidence field is usually
+`confidence_score` on the *assay* endpoint, while the activity endpoint
+exposes `assay_chembl_id`, `pchembl_value`, `data_validity_comment`,
+`activity_comment`, `standard_relation`, `standard_units`, `standard_type`
+and `standard_value`. Which of these are present is determined empirically
+here and recorded, so the filter written in Phase 2 refers to real fields.
+
+IC50 and Ki are retrieved into SEPARATE files and never merged. They are
+different experimental quantities; pooling them into one regression target
+would silently redefine the endpoint.
+
+Run:  python3 scripts/02_fetch_activities.py --endpoint IC50
+      python3 scripts/02_fetch_activities.py --endpoint Ki
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+
+from src.chembl.client import (  # noqa: E402
+    ChemblClient, ChemblPolicyError, ChemblUnavailableError,
+)
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+REPORTS = ROOT / "reports"
+CONFIG = ROOT / "config" / "targets_confirmed.json"
+
+
+def load_confirmed() -> dict:
+    if not CONFIG.exists():
+        print(f"ERROR: {CONFIG.relative_to(ROOT)} does not exist.\n"
+              "Run scripts/01_discover_targets.py, verify the candidates by "
+              "hand, and create the confirmed-targets file first. This script "
+              "will not guess a target ID.", file=sys.stderr)
+        raise SystemExit(2)
+    cfg = json.loads(CONFIG.read_text())
+    tid = (cfg.get("targets", {}).get("primary", {}) or {}).get("target_chembl_id")
+    if not tid:
+        print("ERROR: targets.primary.target_chembl_id is empty. Fill in a "
+              "verified ChEMBL target ID before retrieving data.", file=sys.stderr)
+        raise SystemExit(2)
+    return cfg
+
+
+def probe(client: ChemblClient, target_id: str, endpoint_type: str) -> dict:
+    """Record the activity-endpoint schema and the assay-endpoint schema."""
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    out: dict = {}
+
+    print("--- probing activity schema ---")
+    out["activity"] = client.probe_schema(
+        "activity",
+        {"target_chembl_id": target_id, "standard_type": endpoint_type},
+        n=3,
+    )
+    fields = out["activity"]["fields"]
+    print(f"  collection key: {out['activity']['collection_key']}")
+    print(f"  {len(fields)} fields observed")
+    for name in sorted(fields):
+        print(f"    {name}: {fields[name]}")
+
+    print("\n--- probing assay schema (for the real confidence field) ---")
+    example = out["activity"].get("example_record") or {}
+    assay_id = example.get("assay_chembl_id")
+    if assay_id:
+        out["assay"] = client.probe_schema("assay", {"assay_chembl_id": assay_id}, n=1)
+        print(f"  assay fields: {sorted(out['assay']['fields'])}")
+    else:
+        out["assay"] = {"note": "no assay_chembl_id present on the sampled "
+                                "activity records; locate the confidence field "
+                                "manually before filtering"}
+        print("  WARNING: no assay_chembl_id on sampled records")
+
+    # Explicitly flag whether the roadmap's assumed field exists.
+    out["roadmap_field_check"] = {
+        "assay_confidence_score_on_activity": "assay_confidence_score" in fields,
+        "confidence_score_on_assay": "confidence_score" in (
+            out.get("assay", {}).get("fields", {}) or {}),
+        "note": "Filter on whichever of these is True. Do not filter on a "
+                "field reported False here.",
+    }
+    print(f"\n  roadmap field check: {out['roadmap_field_check']}")
+
+    path = REPORTS / f"activity_schema_{endpoint_type}.json"
+    path.write_text(json.dumps(out, indent=2, default=str))
+    print(f"\nwrote {path.relative_to(ROOT)}")
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--endpoint", default="IC50", choices=["IC50", "Ki", "Kd"],
+                    help="activity endpoint; retrieved into its own file")
+    ap.add_argument("--target", default="primary",
+                    help="key under 'targets' in config/targets_confirmed.json")
+    ap.add_argument("--probe-only", action="store_true")
+    args = ap.parse_args()
+
+    cfg = load_confirmed()
+    entry = cfg["targets"][args.target]
+    target_id = entry["target_chembl_id"]
+    label = entry.get("label", args.target)
+    print(f"target: {label} ({target_id}), endpoint: {args.endpoint}")
+    print(f"confirmed against ChEMBL release: "
+          f"{cfg.get('chembl_release_verified')!r}\n")
+
+    client = ChemblClient()
+    try:
+        probe(client, target_id, args.endpoint)
+        if args.probe_only:
+            return 0
+
+        # NOTE: no confidence filter is applied at retrieval time. Retrieve
+        # broadly, then filter in Phase 2 with a full audit trail, so that the
+        # effect of every filter is measurable and reversible.
+        print("\n--- retrieving activities (unfiltered except standard_type) ---")
+        path, prov = client.fetch_to_raw(
+            "activity",
+            {"target_chembl_id": target_id, "standard_type": args.endpoint},
+            RAW / "activities",
+            label=f"{label.replace('/', '-')}_{args.endpoint}",
+            page_size=1000,
+        )
+        print(f"  retrieved {prov.n_records} records "
+              f"(API reported total_count={prov.total_count_reported})")
+        print(f"  wrote {path.relative_to(ROOT)}")
+        print(f"  wrote provenance sidecar alongside it")
+        if prov.n_records == 0:
+            print("\n  ZERO records. Do not proceed to modelling. Re-examine "
+                  "the target ID and endpoint before changing the research "
+                  "question.")
+    except ChemblPolicyError as exc:
+        print(f"\nBLOCKED: {exc}", file=sys.stderr)
+        return 2
+    except ChemblUnavailableError as exc:
+        print(f"\nUNAVAILABLE: {exc}", file=sys.stderr)
+        return 3
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

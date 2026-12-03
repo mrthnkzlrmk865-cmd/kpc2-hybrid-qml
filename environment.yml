@@ -1,0 +1,61 @@
+# Reproducible environment for kpc2-hybrid-qml
+#
+# Create with:
+#   conda env create -f environment.yml
+#   conda activate kpc2-qml
+#   python scripts/00_preflight.py
+#
+# PYTHON VERSION: 3.11 is pinned deliberately. The session that scaffolded
+# this project ran Python 3.13, where RDKit / PyTorch / PennyLane wheel
+# availability is less consistent. 3.11 is the version with the widest
+# simultaneous support across all three. See docs/SCIENTIFIC_DECISIONS.md D-002.
+#
+# VERSION BOUNDS: lower bounds are set where an API this project uses was
+# introduced; upper bounds guard against known-breaking majors. After the
+# environment first builds successfully, replace this file's contents with the
+# exact output of `conda env export --no-builds` and commit it. Loose bounds
+# are a starting point, NOT a reproducible record.
+
+name: kpc2-qml
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+
+  # --- cheminformatics (Phases 2-4) ---
+  # RDKit is only reliably installable from conda-forge; prefer it over pip.
+  - rdkit>=2024.03
+  - numpy>=1.26,<3
+  - pandas>=2.1
+  - scipy>=1.11
+  - scikit-learn>=1.3
+
+  # --- classical baselines (Phase 5) ---
+  - lightgbm>=4.0        # gradient boosting; xgboost is an alternative
+  - statsmodels>=0.14
+
+  # --- figures / reporting (Phases 8-9) ---
+  - matplotlib>=3.8
+  - seaborn>=0.13
+
+  # --- utilities ---
+  - requests>=2.31
+  - tqdm>=4.66
+  - jupyterlab
+  - pytest>=7.4
+
+  - pip
+  - pip:
+      # --- hybrid model (Phases 6-7) ---
+      # CPU build is sufficient: a 4-10 qubit statevector simulation is not
+      # GPU-bound, and the classical bottleneck is small.
+      - torch>=2.2
+      - pennylane>=0.35
+      - pennylane-lightning>=0.35   # lightning.qubit; falls back to default.qubit
+
+      # --- Phase 11, optional, only if IBM Quantum access exists ---
+      - qiskit>=1.0
+      - qiskit-ibm-runtime>=0.20
+
+      # --- Phase 12, optional ---
+      - selfies>=2.1

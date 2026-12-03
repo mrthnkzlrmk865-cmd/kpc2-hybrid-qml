@@ -1,0 +1,88 @@
+{
+  "script": "scripts/08b_full_readout_diagnostics.py",
+  "generated_utc": "2026-12-01T20:07:28Z",
+  "seed": 202612018,
+  "experiment_A": {
+    "n_repeats": 200,
+    "qubits": [
+      4,
+      6,
+      8,
+      10
+    ],
+    "depths": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "n_readout_heads": 8,
+    "readout_head_distribution": "N(0,1)/sqrt(n_qubits), fixed per n_qubits",
+    "param_index_layer_qubit_k": [
+      0,
+      0,
+      1
+    ]
+  },
+  "experiment_B": {
+    "n_repeats": 25,
+    "qubits": [
+      4,
+      6,
+      8
+    ],
+    "depths": [
+      1,
+      2,
+      4
+    ]
+  },
+  "inits": {
+    "small_angle_0.01": 0.01,
+    "uniform_0_2pi": null
+  },
+  "feature_range": [
+    -1.5707963267948966,
+    1.5707963267948966
+  ],
+  "strict_tol": 1e-13,
+  "soft_tol": 1e-08,
+  "architectures": {
+    "A_hist_default_ring": {
+      "schedule": "pennylane_default",
+      "entangle_final_layer": true,
+      "final_rot": "full"
+    },
+    "B_hist_range1_ring": {
+      "schedule": "fixed_1",
+      "entangle_final_layer": true,
+      "final_rot": "full"
+    },
+    "C_corr_default_3p": {
+      "schedule": "pennylane_default",
+      "entangle_final_layer": false,
+      "final_rot": "full"
+    },
+    "D_corr_range1_3p": {
+      "schedule": "fixed_1",
+      "entangle_final_layer": false,
+      "final_rot": "full"
+    },
+    "E_corr_default_2p": {
+      "schedule": "pennylane_default",
+      "entangle_final_layer": false,
+      "final_rot": "rz_ry"
+    },
+    "F_corr_range1_2p": {
+      "schedule": "fixed_1",
+      "entangle_final_layer": false,
+      "final_rot": "rz_ry"
+    }
+  },
+  "simulator": "src/quantum/reference_circuit.py",
+  "simulator_validation": "scripts/test_reference_circuit.py (28/28)",
+  "synthetic_targets_note": "The MSE column uses standard-normal synthetic targets for scaling illustration only. Not molecular activity data.",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "total_runtime_s": 276.5
+}
