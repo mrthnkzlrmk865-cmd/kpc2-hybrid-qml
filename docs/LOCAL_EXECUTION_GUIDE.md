@@ -13,40 +13,69 @@ been run.
 
 Expected time: ~15 minutes plus downloads.
 
-> **Previous version superseded.** The Phase 9A guide contained two errors,
-> both corrected here: it told you to `git clone` a repository that has no
-> remote, and it used `PYTHONHASHSEED=0` together with `python -I`, which
-> silently does nothing (§0.3). The old file is kept for the record at
-> `reports/phase9a/LOCAL_EXECUTION_GUIDE.phase9a_superseded.md`.
+> **Previous version superseded.** The Phase 9A guide is kept unchanged for
+> the record at `reports/phase9a/LOCAL_EXECUTION_GUIDE.phase9a_superseded.md`.
+> Its setup instructions are obsolete: follow §0.1 of this guide, which is
+> authoritative for getting and updating the repository. That guide also used
+> `PYTHONHASHSEED=0` together with `python -I`, which silently does nothing
+> (§0.3).
 
 ---
 
 ## 0. Before you start
 
-### 0.1 Getting the project onto your machine — there is no remote
+### 0.1 Getting the project onto your machine (Git)
 
-This repository has **zero commits and no git remote**. Do not try to clone it.
-Transfer the folder itself:
+The project is a Git repository with a public GitHub remote:
 
-- copy the `kpc2-hybrid-qml` folder to your machine (OneDrive, USB, scp), or
-- zip it and unzip locally.
+- **Remote:** `https://github.com/mrthnkzlrmk865-cmd/kpc2-hybrid-qml`
+- **Branch:** `main`
+- **Commit when this section was written:** `825ba869e4afba05cb23d0b9d1d21d923dc46dd9`.
+  Later commits may exist. Record the commit you actually run on (`git rev-parse HEAD`).
 
-```powershell
-# if you received a zip
-Expand-Archive -Path "$HOME\Downloads\kpc2-hybrid-qml.zip" -DestinationPath "$HOME\projects"
-Set-Location "$HOME\projects\kpc2-hybrid-qml"
-Get-ChildItem
-```
+Use **one** of the two routes below.
 
-Optional, and entirely up to you — putting it under version control locally so
-later runs are diffable. This creates a commit; nothing in this project has
-done so:
+#### A. New local setup: clone
+
+Use this when you have no copy of the project yet.
 
 ```powershell
-git init
-git add -A
-git commit -m "Import kpc2-hybrid-qml worktree as received"
+New-Item -ItemType Directory -Force -Path "$HOME\projects" | Out-Null
+Set-Location "$HOME\projects"
+git clone https://github.com/mrthnkzlrmk865-cmd/kpc2-hybrid-qml.git
+Set-Location kpc2-hybrid-qml
+git branch --show-current     # expect: main
+git rev-parse HEAD            # record this commit
+git status --short            # expect: no output (clean)
 ```
+
+#### B. Existing clone: fast-forward update
+
+Use this when you already have a clone. It only moves `main` forward to the
+remote; it never creates a merge commit, rebases or discards anything. Run it from the root of
+the clone.
+
+```powershell
+git remote get-url origin     # expect: https://github.com/mrthnkzlrmk865-cmd/kpc2-hybrid-qml(.git)
+git branch --show-current     # expect: main
+git status --short            # must print nothing
+git fetch origin main
+git merge --ff-only FETCH_HEAD
+git rev-parse HEAD            # record this commit
+```
+
+**Stop instead of forcing it** if:
+
+- the remote URL or branch is not the one shown above;
+- `git status --short` prints anything. You have local changes. Do not stash,
+  reset or discard them to make the update work; decide what they are first;
+- `git merge --ff-only` refuses. Your local `main` has diverged from the remote.
+  Do not rebase, reset or force anything; report the state instead.
+
+**Line endings on Windows.** Git may check text files out with CRLF line
+endings, so a file's SHA-256 on Windows can differ from the value recorded on
+Linux even though the content is identical. Compare Git object IDs instead, for
+example `git rev-parse HEAD:scripts/test_pennylane_parity.py` (D-042).
 
 ### 0.2 Python version
 
