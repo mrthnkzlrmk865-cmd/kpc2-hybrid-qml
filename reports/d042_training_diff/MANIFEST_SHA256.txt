@@ -1,0 +1,7 @@
+# SHA-256 manifest for reports/d042_training_diff/ (excludes this file)
+# format: sha256<TAB>size_bytes<TAB>relative_path
+d71ef3a57edd37aa335280f1369e97a9da32a5b76ffdcc48cac904fe2f27d9b2	6247	EVIDENCE_NOTES.md
+43551e86e36eb36be4f354ce5492c5aa8196364dad4979033646451545367c00	1312	run_metadata.json
+5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9	1	test_exit_code.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0	test_stderr.log
+8ac9bcdc9f4390b43d9a333041c762b8a65396af8400f9d160fa01228a2e5102	2252	test_stdout.log
