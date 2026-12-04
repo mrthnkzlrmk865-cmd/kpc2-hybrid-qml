@@ -18,48 +18,79 @@ as drugs or validated inhibitors.
 
 ## Scope and status
 
-Entirely computational, on public data. The modelling work is gated behind two
-open decisions that have not been satisfied:
+Entirely computational, on public data. One of the two gates (D-023) is now
+CONFIRMED within a narrow scope. The other (D-005) is still OPEN and blocks
+all data and modelling work:
 
 | Gate | Status | Meaning |
 |---|---|---|
 | **D-005** — is there enough KPC-2 data? | **OPEN** | No ChEMBL data has been retrieved in this environment (no network route to `www.ebi.ac.uk`). No target ID, record count or dataset size is asserted anywhere. |
-| **D-023** — PennyLane numerical parity | **formally OPEN**; technical test classification **PASS WITH CAVEATS** | The NumPy reference circuit and its PennyLane twin were verified to agree (see below), but the evidence is held in a separate archive, not yet promoted into this repository to the project's artifact standard (D-035). Formal closure is a future step. |
+| **D-023** — PennyLane numerical parity | **CONFIRMED (narrow scope)**, D-042; technical classification **PASS WITH CAVEATS** | Numerical parity between the NumPy reference circuit and the PennyLane implementation on statevector simulators, under the recorded configurations only. The evidence is in this repository under `reports/phase9b_d023/`. It is not a hardware, model-performance or quantum-advantage result. |
 
-Neither modelling nor data retrieval may begin until both gates clear. Nothing
-here is a model-performance result.
+**D-005 remains OPEN.** The next project gate is **Phase 1 / D-005** (ChEMBL
+data feasibility, `docs/LOCAL_EXECUTION_GUIDE.md` §4). No feature extraction,
+training or modelling may begin until it is decided. Nothing here is a
+model-performance result.
 
 ## D-023 verification — summary and where the evidence lives
 
-The PennyLane parity check was corrected and run (sub-steps D-023A–D-023E):
-24 configurations × 208 checks passed on **two** independent devices
-(`lightning.qubit` and `default.qubit`); each device agrees with its own NumPy
-reference to at most **1.33e-15** against a **1e-10** tolerance. This is a
-test-harness verification, **not** evidence of model performance or quantum
+The PennyLane parity test was corrected (D-023A–D) and then reproduced. It
+checks 24 configurations, 208 checks in all.
+- **Session runs:** 208/208 on `lightning.qubit` and on `default.qubit`.
+- **This repository (Linux, Python 3.11.18):** 208/208.
+- **The owner's local Windows project (Python 3.12.10):** 208/208.
+
+The largest error against the NumPy reference is **1.97e-15**, against a
+**1e-10** tolerance. This verifies numerical parity on a simulator. It is
+**not** evidence of hardware behaviour, model performance or quantum
 advantage.
 
-- Decision record: `docs/SCIENTIFIC_DECISIONS.md`, entry **D-041**.
-- Session narrative: `docs/RESEARCH_LOG.md`, **Session 5**.
+- Decision record: `docs/SCIENTIFIC_DECISIONS.md`, entry **D-042**, which
+  supersedes D-041.
+- Session narrative: `docs/RESEARCH_LOG.md`, **Sessions 5 and 6**.
 - Corrected test: `scripts/test_pennylane_parity.py`.
-- **Full evidence archive (separate repository):**
+- **Evidence in this repository:** `reports/phase9b_d023/`. It contains:
+  - the D-023A–D evidence;
+  - the in-repository runs, under `runs/`;
+  - the Windows local run, under `windows_local/`;
+  - the SHA-256 manifests.
+- **Original evidence archive (separate repository):**
   https://github.com/mrthnkzlrmk865-cmd/kpc2-hybrid-qml-d023-verification
   — run logs, diffs, JSON results, the environment freeze, and the two-device
   comparison. That archive is a read-only evidence bundle; this repository is
   the complete research project.
 
-Caveats carried by the D-023 result (they do not disappear on any future
-closure): one random point per configuration; both devices use the same
-parameter-shift rule; the test ran in an isolated pip venv, not the conda
-`environment.yml`; results hold for the tested version set (Python 3.11.18,
-NumPy 2.4.6, SciPy 1.17.1, PennyLane 0.45.1, PennyLane-Lightning 0.45.0);
-`OMP_NUM_THREADS=1` is required for bitwise reproducibility on `lightning.qubit`.
+Caveats carried by the D-023 result (full list in D-042):
+1. One random point per configuration.
+2. Parameter-shift differentiation only. The `backprop` and `adjoint` methods
+   intended for training remain untested.
+3. pip-style environments only. The conda `environment.yml` has not been
+   verified.
+4. Results hold for the tested versions: NumPy 2.4.6, SciPy 1.17.1,
+   PennyLane 0.45.1, PennyLane-Lightning 0.45.0, with Python 3.11.18 (Linux)
+   or 3.12.10 (Windows).
+5. `OMP_NUM_THREADS=1` is required for bitwise reproducibility on
+   `lightning.qubit`.
+6. Not tested:
+   - shots;
+   - noise;
+   - hardware;
+   - `TorchLayer`;
+   - batching;
+   - training;
+   - the hybrid model.
+7. Phase 6 must count only trainable parameters. The unused final-ω slots in
+   architectures E/F would otherwise inflate the count from `3nL − n` to
+   `3nL`.
 
-> Some in-tree documents written before the verification (`docs/PROJECT_PLAN.md`,
-> `docs/LOCAL_EXECUTION_GUIDE.md`, the `src/quantum/pennylane_circuit.py`
-> docstring, and the preserved original README) still describe the parity test
-> as BLOCKED / "exits 77". Those are historical; they are intentionally not
-> rewritten, because D-023 is not formally closed. The authoritative current
-> status is the table above and D-041.
+> Some historical records still describe the parity test as BLOCKED or
+> "exits 77", and they are intentionally not rewritten:
+> - decisions D-023, D-030, D-040 and D-041;
+> - Research Log Sessions 1–5;
+> - `scripts/14_pennylane_source_parity.py` and its Phase 9A output;
+> - the preserved original README.
+>
+> The authoritative current status is the table above and D-042.
 
 ## Layout
 

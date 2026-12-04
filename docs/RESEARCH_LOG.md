@@ -5,6 +5,119 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-03 — Session 6 (D-023 evidence integration, local reproduction, closure proposal)
+
+**Scope.** This session moved the D-023 verification evidence into the
+project, reproduced the parity test inside the repository and in the owner's
+local Windows project, and proposed D-042. It is **not a model-performance
+evaluation**. It is **not evidence of quantum advantage**. It **does not
+open the molecular-data or modelling gate**.
+
+No training, no ChEMBL retrieval, no feature extraction, no generation, no
+hardware job. No source code or test was modified. **D-005 remains OPEN.**
+
+### Attempted
+D-041's three remaining conditions:
+1. copy the evidence into the project tree;
+2. transfer the corrected test to the user's local project;
+3. re-run there and record the result.
+
+### Results
+- **Integration.** 55 D-023A–D files copied verbatim into
+  `reports/phase9b_d023/`, from the archive repository (commit `5069aeb6`)
+  and the session's original reports. Every copy was checked byte-for-byte
+  (`MANIFEST_SHA256.txt`).
+- **In-repository reproduction (Linux, Python 3.11.18).** The unmodified
+  canonical test ran twice: **208/208, exit 0**, empty stderr.
+  - With `OMP_NUM_THREADS=1`, the output is **byte-identical** to the D-023C
+    runs.
+  - At default threading it differs only in the last few digits.
+  - Artifacts: `reports/phase9b_d023/runs/`.
+- **Publication.** 65 files committed and pushed as
+  `e4e4df54bec81369441f42011ac505ee37b6ef44`. Nothing outside
+  `reports/phase9b_d023/` changed. The remote tree matches the local tree.
+- **Closure audit.** D-041 requires a re-run in "the user's local project",
+  meaning the owner's own machine (see D-040 and `LOCAL_EXECUTION_GUIDE.md`
+  §3). The cloud repository did not satisfy that, so closure was held.
+- **Local reproduction (native Windows, Python 3.12.10).** The owner's clone
+  was at `e4e4df5`, and the test was the same Git object (`f3aa68d2…`).
+  Result: **208/208, exit 0**, empty stderr, largest error 1.97e-15.
+  - **Git state after the run.** The operator's script ran
+    `git status --short` after the test and recorded the result as
+    `STATUS: CLEAN` in `git_state.txt`. The raw output was not kept, so this
+    is a summary the script generated, not a verbatim Git-status capture.
+  - **Git state before the run:** clean, per the operator's report.
+  - **Line endings.** The test's SHA-256 on Windows is `93dd4360…`, against
+    `09f2436f…` in the repository. The only difference is CRLF instead of LF
+    line endings, which was independently verified.
+  - **Artifacts:** `reports/phase9b_d023/windows_local/`, stored
+    byte-for-byte. They were not yet committed when this entry was drafted,
+    and are published in the same commit as this entry and D-042. The stdout file is UTF-16LE with a byte-order mark and is
+    preserved as such.
+  - **Provenance of the environment details:** the Windows Python and package
+    versions come from the operator's terminal transcript, not from the
+    captured files.
+- **Agreement across runs.** All runs (D-023B–D, Linux in-repository,
+  Windows) agree:
+  - same 208 check names and verdicts;
+  - same values that depend on the random seed: smallest trainable gradient
+    6.796e-04;
+  - largest error at most 1.97e-15, against a tolerance of 1e-10.
+
+### Interpretation
+- Every condition D-041 set for D-023 now has recorded evidence in the project
+  tree.
+- **D-042 is proposed:** CONFIRMED, narrow scope (simulator numerical parity
+  under the recorded configurations), technical classification PASS WITH
+  CAVEATS.
+- **Formal status: D-023 remains OPEN** until D-042 is approved and recorded.
+- The E/F final-ω slots are unused but remain in the (L, n, 3) weight array.
+  The current code excludes them from `trainable_indices()` and every
+  parameter count. Phase 6 must preserve this in its model and optimizer
+  (D-042 caveat 7).
+
+### Limitations
+1. One random point per configuration (24 points).
+2. Parameter-shift only. `backprop` and `adjoint`, which are recommended for
+   training, are untested against the reference.
+3. pip-style environments only. The conda `environment.yml` has still not been
+   built.
+4. Results are tied to the specific versions. Linux and Windows are separate
+   configurations.
+5. Not tested:
+   - re-uploading switched off;
+   - depth 4;
+   - shots;
+   - noise;
+   - `TorchLayer`;
+   - batching;
+   - training;
+   - the hybrid model.
+6. The Windows run was single, at default threading. Its environment record
+   is transcribed, not captured.
+7. The stale BLOCKED / exit-77 wording (D-041 caveat 7) has not yet been
+   updated. That is deferred until D-042 is approved.
+
+### Still open
+- **D-023:** formally OPEN until D-042 is approved and published in the
+  adoption commit. It becomes CONFIRMED and closed only on that
+  publication.
+- **D-005:** ChEMBL sufficiency. OPEN, unaffected by this session.
+- D-022 remains ASSUMPTION; the D-037 encoder-size risk is unresolved.
+
+### Next
+1. Review D-042. If it is approved, publish everything below in one reviewed
+   commit. Historical records are not edited.
+   - the Windows evidence;
+   - D-042;
+   - this entry;
+   - the INTEGRATION_NOTES addendum and manifest;
+   - the forward-facing wording updates that D-041 caveat 7 lists.
+2. **Next project gate: Phase 1 / D-005** on a networked machine, per
+   `docs/LOCAL_EXECUTION_GUIDE.md` §4. No later phase is started.
+
+---
+
 ## 2026-12-02 — Session 5 (D-023 verification)
 
 **Scope.** This work is **not a model-performance evaluation**. It is **not

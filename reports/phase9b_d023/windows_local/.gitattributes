@@ -1,0 +1,3 @@
+# Evidence captured on Windows: store and check out byte-for-byte.
+# Disables end-of-line conversion (e.g. core.autocrlf) for this directory only.
+* -text

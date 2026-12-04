@@ -1,11 +1,15 @@
 # Local execution guide (Windows PowerShell primary)
 
 Everything that could run without network access or heavy dependencies has
-been run. Two gates remain, both environmental:
+been run.
 
-1. **PennyLane numerical parity** (D-023) — needs `pennylane` + `torch`.
-2. **ChEMBL data feasibility** (D-005) — needs network access to
-   `www.ebi.ac.uk` and `rdkit`.
+- **PennyLane numerical parity** (D-023) is **CONFIRMED within a narrow
+  scope** (D-042): statevector simulators, parameter-shift gradients, the
+  recorded configurations. It is not a hardware, model-performance or
+  quantum-advantage result. §3 remains as an optional re-check.
+- One gate remains, and it is **OPEN**: **ChEMBL data feasibility** (D-005,
+  §4) — needs network access to `www.ebi.ac.uk` and `rdkit`. Phase 1 / D-005
+  is the next project gate.
 
 Expected time: ~15 minutes plus downloads.
 
@@ -125,16 +129,27 @@ All four must pass before anything else is trusted.
 
 ---
 
-## 3. Gate 1 — PennyLane numerical parity (closes D-023)
+## 3. PennyLane numerical parity re-check (D-023, CONFIRMED by D-042)
 
 ```powershell
 python -I scripts\test_pennylane_parity.py
 echo "exit code: $LASTEXITCODE"
 ```
 
-- **exit 0** and `N/N checks passed` → **PASS**. D-023 can close.
+D-023 is already CONFIRMED within the narrow scope of D-042; running this again
+only re-checks parity on your configuration. It needs `pennylane` (with
+`pennylane-lightning`), not `torch`.
+
+- **exit 0** and `208/208 checks passed` → **PASS** on this configuration.
+- **exit 1** → **FAIL**: at least one check failed. Report it; do not treat
+  it as a pass.
 - **exit 77** → **BLOCKED**: PennyLane is not installed. Do not report this as
   a pass.
+
+With `OMP_NUM_THREADS=1` the output was byte-identical across repeated runs;
+at default threading the last digits of the reported errors can differ.
+Recorded runs and caveats: D-042 in `docs/SCIENTIFIC_DECISIONS.md` and
+`reports/phase9b_d023/reproduction/REPRODUCTION.md`.
 
 At tolerance **1e-10**, across all six architectures and four (n, depth)
 settings, it compares: full measurement vectors; per-parameter gradients

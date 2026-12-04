@@ -941,3 +941,205 @@ setting whenever bitwise reproduction is needed.
 
 Copy the evidence into the project tree, transfer the corrected test to the
 user's local project, re-run there and record the result. Until then: OPEN.
+
+---
+
+# D-023 closure additions (2026-12-03)
+
+D-001 to D-041 are PRESERVED AS WRITTEN. This section records how D-041's
+conditions for D-023 were met.
+
+No training, retrieval, feature extraction, generation or hardware job took
+place, and no other gate was evaluated.
+
+---
+
+## D-042 — D-023 numerical parity: CONFIRMED, narrow scope
+**Status: CONFIRMED** (narrow scope: numerical parity between the NumPy reference circuit and the PennyLane implementation on statevector simulators, under the recorded configurations) — **technical classification: PASS WITH CAVEATS**
+
+**Supersedes D-041.** D-041 is preserved as written; it recorded D-023 as
+OPEN.
+
+**Closes D-023 within the scope above, and only within it.** D-005 is
+unaffected and remains **OPEN**.
+
+### D-041's conditions, and how each was met
+
+D-041: *"Copy the evidence into the project tree, transfer the corrected test
+to the user's local project, re-run there and record the result."*
+
+| D-041 condition | How it was met | Evidence |
+|---|---|---|
+| Evidence copied into the project tree | 55 D-023A–D files copied verbatim, each checked byte-for-byte against its source | `reports/phase9b_d023/` (`MANIFEST_SHA256.txt`), commit `e4e4df5` |
+| Corrected test in the project | The canonical `scripts/test_pennylane_parity.py` is the corrected test (Git object `f3aa68d2…`). It equals the original test plus the reviewed D-023C diff. | `evidence/d023b/test_pennylane_parity_original_copy.py` + `evidence/d023c/D023C_canonical_changes.diff` |
+| Re-run in the repository | Linux, in-repository, twice: 208/208, exit 0. The run with `OMP_NUM_THREADS=1` is byte-identical to the D-023C runs. | `reports/phase9b_d023/runs/` (`RUNS_MANIFEST_SHA256.txt`) |
+| Transferred to **the user's local project** and **re-run there** | The owner's native-Windows clone at `e4e4df5`. Test Git object identical (`f3aa68d2…`). 208/208, exit 0, empty stderr. The operator's script ran `git status --short` after the test and recorded the result as `STATUS: CLEAN` in `git_state.txt`. The raw output was not kept, so this is a summary the script generated, not a verbatim Git-status capture. The clean tree before the run is from the operator's report. | `reports/phase9b_d023/windows_local/` (`WINDOWS_LOCAL_SHA256.txt`, `WINDOWS_LOCAL_MANIFEST.md`) |
+| Result recorded | The captured stdout, stderr, exit code and Git state are stored byte-for-byte, with their provenance. | as above |
+
+D-041 also gave its own reason for staying OPEN: the evidence was outside the
+repository's CONFIRMED standard (D-035). On adoption that reason no longer
+applies:
+- the Linux run artifacts (`runs/`) are already committed in `e4e4df5`;
+- the Windows artifacts (`windows_local/`) are committed in the same commit
+  that adopts this entry.
+
+### Tested configurations
+
+These are separate configurations, not one environment.
+
+| | Linux (Stage 3, in-repository) | Windows (owner's local clone) |
+|---|---|---|
+| OS | Ubuntu 24.04 container, Linux 6.18 | native Windows, PowerShell |
+| Python | 3.11.18 (pip venv) | 3.12.10, 64-bit, MSC v.1943 |
+| NumPy / SciPy | 2.4.6 / 1.17.1 | 2.4.6 / 1.17.1 |
+| PennyLane / Lightning | 0.45.1 / 0.45.0 | 0.45.1 / 0.45.0 |
+| Device | `lightning.qubit` | `lightning.qubit` |
+| Threading | default, and `OMP_NUM_THREADS=1` | default (not recorded otherwise) |
+| Result | 208/208, exit 0, both runs | 208/208, exit 0 |
+| Largest error (tolerance 1e-10) | 1.33e-15 | 1.97e-15 |
+| Source of the environment record | captured `run_metadata.json` | operator terminal transcript (not in the evidence files; see `WINDOWS_LOCAL_MANIFEST.md` §4) |
+
+**Earlier runs (D-023B–D, session environment):**
+- 208/208 on `lightning.qubit`;
+- 208/208 on `default.qubit`;
+- largest error 1.33e-15.
+
+**Consistency across all runs:**
+- every run reports the same 208 check names and verdicts;
+- the values that depend on the random seed are identical everywhere: the
+  smallest trainable gradient is 6.796e-04, and the smallest per-configuration
+  max|Jacobian| is 2.561e-01.
+
+**Line endings.** On Windows the test file is checked out with CRLF line
+endings, so its SHA-256 there is `93dd4360…`. The repository stores it with LF,
+giving `09f2436f…`. Both are the same Git object, `f3aa68d2…`. This was
+verified independently by converting the LF file to CRLF. The two files differ
+only in line endings, not in content.
+
+### What this establishes
+
+The NumPy reference (`src/quantum/reference_circuit.py`) and the PennyLane
+implementation (`src/quantum/pennylane_circuit.py`) agree to at most
+**1.97e-15** (tolerance **1e-10**) on:
+- the full measurement vector ⟨Z_q⟩;
+- the full Jacobian over every weight slot;
+- the gradient for each trainable parameter;
+- the full-readout gradient.
+
+The coverage is:
+- **Architectures:** all six (A–F, `ARCHITECTURES`).
+- **Settings:** (n, L) = (4,1), (4,2), (5,3), (6,2), giving 24 configurations
+  and 208 checks.
+- **Structural checks, which hold in both implementations:**
+  - the D-017 zero pattern;
+  - E/F's dropped final ω is exactly inert (`max|grad| = 0`);
+  - every trainable parameter has a non-zero gradient.
+
+**Rule now in force.** Repository documents may state that the NumPy
+reference agrees numerically with the PennyLane implementation, **within this
+scope and with these caveats**. Under D-023, no document could state that.
+
+### What this does NOT establish
+
+- no quantum advantage (D-015 stands);
+- no superior predictive performance and no model-performance result of any
+  kind;
+- no validated KPC-2 inhibitor, hit or drug-discovery result;
+- no execution on quantum hardware and no hardware advantage;
+- no validation of the full pipeline (data, encoder, hybrid model,
+  evaluation);
+- **not** a resolution of D-005, which remains OPEN and still blocks
+  Phases 3–12 (as stated in D-005).
+
+### Caveats
+
+1. **One random point per configuration** (24 points; seed 31337). Weights are
+   uniform on [0, 2π) and inputs uniform on [−π/2, π/2]. The test shows parity
+   at these sampled points; it does not prove equivalence in general.
+   The small-angle initialization region, which is the primary test family
+   (D-032), was not sampled specifically.
+2. **Parameter-shift only.** Both implementations use the same
+   `parameter-shift` rule, so this is not an independent cross-check of
+   different differentiation methods. `pennylane_circuit.build_qnode`
+   recommends `backprop` or `adjoint` for training; **those methods remain
+   untested** against the reference. The parameter-shift rule itself is
+   checked against finite differences in `scripts/test_numpy_sim.py`.
+3. **Environments.** Two pip-style environments, not conda. The project's
+   `environment.yml` has still not been built or verified.
+4. **Versions.** Results hold for the tested versions: NumPy 2.4.6,
+   SciPy 1.17.1, PennyLane 0.45.1, PennyLane-Lightning 0.45.0, and Python
+   3.11.18 (Linux) or 3.12.10 (Windows).
+5. **Threading.**
+   - Linux, `OMP_NUM_THREADS=1`: output byte-identical across repeated runs.
+   - Linux, default multithreading: last-digit differences between runs, far
+     inside the unchanged 1e-10 tolerance.
+   - Windows: one run, at default threading; it was not compared byte-for-byte
+     with another run.
+6. **What was not tested:**
+   - re-uploading switched off;
+   - depth 4, e.g. the n = 6, L = 4 block with 66 trainable parameters (D-038);
+   - n > 6;
+   - shots;
+   - noise;
+   - `qml.qnn.TorchLayer` and the Torch interface;
+   - batched inputs;
+   - the encoder, readout training and the full hybrid model.
+7. **Unused final-ω slots in E/F (Phase 6 implementation risk).**
+   - **Current code:** the weight array keeps shape (L, n, 3), and for
+     `final_rot="rz_ry"` the slots `w[L-1, :, 2]` are not applied. They are
+     left out of `trainable_indices()` and out of every parameter count. The
+     test confirms their gradient is exactly 0.
+   - **Counts depend on n and L.** The general E/F trainable count is
+     **`3nL − n`**, out of `3nL` tensor entries. The figures used in
+     D-018/D-027/D-038 are for **n = 6 qubits only**:
+
+     | n | L | full (L, n, 3) tensor entries | trainable (`3nL − n`) | unused final-ω slots |
+     |---|---|---|---|---|
+     | 6 | 2 | 36 | **30** | 6 |
+     | 6 | 4 | 72 | **66** | 6 |
+
+     30 and 66 are **not** architecture-independent constants. Any other n or L
+     gives other counts, so always derive the count from `n_trainable`.
+   - **No training or optimizer code exists yet.** If Phase 6 passes the whole
+     (L, n, 3) array as one trainable tensor (for example through
+     `TorchLayer` `weight_shapes`):
+     - the n unused slots would be counted by `numel()`: `3nL` instead of
+       `3nL − n`. For n = 6 that is 36 instead of 30 at L = 2, and 72 instead
+       of 66 at L = 4. That would break the matched-block comparison (D-018,
+       D-038).
+     - they would receive zero gradient. Weight decay would still change them:
+       invisible in the output, but an undocumented difference between the two
+       arms of the comparison.
+   - **Phase 6 must** either pass only the trainable parameters, or mask the
+     slots and report the count from `n_trainable`.
+   - The full-rotation families A–D carry their own inert final ω (D-017),
+     and there it *is* counted as trainable. That is why D-018 adopted the
+     two-parameter final layer; it is not a defect of architecture F.
+
+### Effect on earlier entries (which are not edited)
+
+| Entry | Effect |
+|---|---|
+| **D-023** | Its condition is met within the scope above. |
+| **D-014** | The intended cross-check of the simulator against PennyLane is now done, for this scope. |
+| **D-030** | Its "numerical parity still not" is superseded. Its gate-sequence finding stands. |
+| **D-040** | Its D-023 line is superseded. Its D-005 line is unaffected. |
+| **D-041** | Superseded as to formal status. Its caveats 1–4 carry forward as caveats 1–5 above. Caveats 5–6 are resolved (corrected test transferred; evidence in the tree). Caveat 7 (stale BLOCKED / exit-77 wording) still applies until the documents listed there are updated. |
+
+`scripts/14_pennylane_source_parity.py` and its existing artifact
+`reports/phase9a/pennylane_source_parity.json` still print "D-023 remains
+OPEN". They are historical outputs and are left unchanged, to keep their
+provenance intact.
+
+### Evidence
+
+| What | Where |
+|---|---|
+| D-023A–D | `reports/phase9b_d023/evidence/`, `reports/phase9b_d023/reports/{original,presentation}/` |
+| Linux in-repository runs | `reports/phase9b_d023/runs/` |
+| Windows local run | `reports/phase9b_d023/windows_local/` |
+| Integration and provenance notes | `reports/phase9b_d023/INTEGRATION_NOTES.md` |
+
+**Next project gate:** Phase 1 / **D-005** (ChEMBL data feasibility,
+`docs/LOCAL_EXECUTION_GUIDE.md` §4). D-005 remains **OPEN**. This decision
+does not start or complete any later phase.

@@ -1,10 +1,13 @@
 """
 PennyLane implementation of the Phase 8B corrected circuit.
 
-STATUS: WRITTEN BUT NEVER EXECUTED. PennyLane is not installed in the
-environment used so far, and PyPI is unreachable. No claim of cross-validation
-against PennyLane may be made until `scripts/test_pennylane_parity.py` has
-actually run and reported PASS. Until then that comparison is BLOCKED.
+STATUS: numerical parity with the NumPy reference is CONFIRMED within a
+narrow scope (D-042, closing D-023): `scripts/test_pennylane_parity.py`
+passed 208/208 on statevector simulators with parameter-shift gradients,
+under the recorded configurations (evidence in `reports/phase9b_d023/`).
+`backprop`/`adjoint`, shots, noise, hardware, TorchLayer, batching and
+training remain untested. This is not a hardware, model-performance or
+quantum-advantage result.
 
 The circuit is built from ELEMENTARY operations (RY, RZ, Rot, CNOT) rather
 than from `qml.StronglyEntanglingLayers`, for two reasons:

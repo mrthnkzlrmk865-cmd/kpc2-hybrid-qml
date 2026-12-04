@@ -159,3 +159,74 @@ size and SHA-256. That covers the 55 copied files and this
 
 The manifest does **not** list itself, because a file cannot contain its own
 hash. Its hash is recorded outside it, in the Stage 2 integration report.
+
+## 12. Addendum after publication (corrections F1–F3)
+
+Sections 1–11 above were written during the Stage 2 integration and are kept
+as written. This addendum corrects three points found in the Stage 4
+publication audit (commit `e4e4df5`). **No evidence file, original report or
+presentation copy was changed.**
+
+**F1 — `runs/`, `windows_local/` and the manifests.**
+- `runs/` was added in Stage 3, after §1–11 were written. It holds the two
+  Linux in-repository runs of the canonical parity test (`inrepo_default` and
+  `inrepo_omp1`) and their metadata. So the statement in the opening that
+  `runs/` is "not yet present" no longer applies.
+- `runs/` has its own manifest, `runs/RUNS_MANIFEST_SHA256.txt`, which lists
+  the 7 run artifacts.
+- `windows_local/` was added in Stage 5C (§13). It has its own manifest,
+  `windows_local/WINDOWS_LOCAL_SHA256.txt`.
+- `MANIFEST_SHA256.txt` covers only its own 56 entries: the 55 copied files
+  and this note. It does **not** cover `runs/`, `windows_local/` or `drafts/`,
+  despite the "every file in this directory" wording in §11.
+- The list of files with absolute paths in §7 also applies to
+  `runs/run_metadata.json`. That file records the interpreter, the venv prefix
+  and the repository path of the Stage 3 runs.
+
+**F2 — `/home/user/deneyap-final-app` in the original reports.**
+- In `reports/original/D023{B,C,D}_REPORT.md`, the safety tables name
+  `/home/user/deneyap-final-app` as "Repo". This is verbatim historical text:
+  it was the working-directory repository of the verification session.
+- That repository is **not** the canonical KPC-2 project repository and
+  contains none of this project's code or evidence. The session's scratchpad
+  path (`/tmp/claude-0/-home-user-deneyap-final-app/…`) carries the same name
+  for the same reason.
+- The presentation copies replace the path with `<main-project>`.
+- The original reports are kept unchanged.
+
+**F3 — absolute session paths.**
+- Absolute session paths are kept intentionally, for historical provenance.
+  This applies to the evidence files and original reports listed in §7, and
+  to the paths recorded in `runs/run_metadata.json`.
+- Rewriting them would break the byte-level match with the sources that the
+  manifests record.
+
+## 13. Windows local reproduction (Stage 5C)
+
+`windows_local/` records D-041's last condition: the corrected test run in
+the user's local project, with the result recorded. It holds one native-Windows
+run of the unmodified canonical test in the owner's clone at `e4e4df5`.
+Result: 208/208, exit 0, empty stderr.
+
+- **Stored byte-for-byte.** The four captured files are stored exactly as they
+  were in the operator's evidence ZIP (SHA-256 `803452ce…0fca`; the ZIP itself
+  is not stored).
+  - `test_stdout.txt` is UTF-16LE with a byte-order mark and CRLF line
+    endings. It is deliberately **not** re-encoded.
+  - `windows_local/.gitattributes` sets `-text`, so Git never converts line
+    endings for these files.
+- **Two provenance sources, kept apart.**
+  - The ZIP provides stdout, stderr, the exit code and the Git state.
+  - The Python and package versions and the command form come from the
+    operator's terminal transcript and are labelled as such.
+- **Details:** `windows_local/WINDOWS_LOCAL_MANIFEST.md`.
+- **Line endings of the test file.** On Windows its SHA-256 is `93dd4360…`,
+  against `09f2436f…` in the repository. The difference is CRLF line endings
+  only; the Git object `f3aa68d2…` is identical.
+- **`drafts/`.** It holds the proposed D-042 and Research Log Session 6 text
+  for review. These are not records. If approved, the text moves into
+  `docs/SCIENTIFIC_DECISIONS.md` and `docs/RESEARCH_LOG.md`, and `drafts/` is
+  removed.
+
+D-023 remains formally **OPEN** until D-042 is approved. D-005 remains
+**OPEN**.

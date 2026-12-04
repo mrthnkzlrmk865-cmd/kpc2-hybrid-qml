@@ -1,0 +1,7 @@
+﻿HEAD: e4e4df54bec81369441f42011ac505ee37b6ef44
+REMOTE_MAIN: e4e4df54bec81369441f42011ac505ee37b6ef44	refs/heads/main
+STATUS:
+CLEAN
+EOL: i/lf    w/crlf  attr/                 	scripts/test_pennylane_parity.py
+GIT_HASH: f3aa68d2739c671e6d7dd5f121bc51903b929ad2
+LOCAL_SHA256: 93dd4360e7a46b6559bfba7639b9bd1af51523dac1b5274c3efd57fbd69ad617

@@ -34,8 +34,8 @@ molecules are never described as drugs or as validated inhibitors.
 | 6 | Hybrid quantum-classical model | Phase 5 baselines reported | not started |
 | 7 | Compression ablations (bottleneck / PCA / autoencoder) | Phase 6 stable training | not started |
 | 8 | Barren-plateau + optimization diagnostics | none (dataset-independent) | **partially done** |
-| 8B | Architecture audit + full-readout diagnostics | none (dataset-independent) | **done** (PennyLane parity BLOCKED) |
-| 9A | Verification, parameter accounting, feasibility re-check | none | **done**; both gates still BLOCKED |
+| 8B | Architecture audit + full-readout diagnostics | none (dataset-independent) | **done** (PennyLane parity CONFIRMED later, narrow scope, D-042) |
+| 9A | Verification, parameter accounting, feasibility re-check | none | **done**; D-023 since CONFIRMED (narrow scope, D-042); D-005 still OPEN |
 | 9 | Evaluation + statistical validation | Phases 5-7 | not started |
 | 10 | NDM-1 transfer evaluation | Phase 9 stable KPC-2 model | not started |
 | 11 | IBM Quantum hardware experiment (optional) | Phase 6 simulator validated | not started |
@@ -195,7 +195,10 @@ controlled 2x3 factorial. See `reports/phase8b_architecture_audit.md`.
 
 Remaining: shot-noise and hardware-noise conditions; gradient behaviour
 during actual training rather than at initialization; and the PennyLane
-parity check, which is BLOCKED until the dependency installs (D-023).
+parity check, which is now CONFIRMED within a narrow scope (D-042: statevector
+simulators, parameter-shift gradients, the recorded configurations; evidence in
+`reports/phase9b_d023/`). That is a numerical-parity result only, not a
+hardware, model-performance or quantum-advantage result. D-005 remains OPEN.
 
 Language discipline: distinguish theoretical expectation, numerical
 observation, and supported conclusion. Never claim barren plateaus were

@@ -1,0 +1,8 @@
+# SHA-256 manifest for reports/phase9b_d023/windows_local/ (D-023 Windows local reproduction, Stage 5C)
+# Columns: sha256<TAB>size_bytes<TAB>relative_path (relative to windows_local/). Does not list itself.
+4c751667faccc3d7d7c2451df08c0d47f1c1d887526e99dc88a3f2e7d89040dd	155	.gitattributes
+3e1fa75773599fcfb5e35cb4b0081e16bea585b4b17f566eb6bcd4d422a4c99d	7549	WINDOWS_LOCAL_MANIFEST.md
+485c60b24b7da5c40baf972165cea0a9e4a178fdaa27387ea75c938060955621	348	git_state.txt
+5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9	1	test_exit_code.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0	test_stderr.txt
+390cec82d4ece2f47e4a04686d4c357692700f5c48ed158bbf22d6f81135baa4	41274	test_stdout.txt
