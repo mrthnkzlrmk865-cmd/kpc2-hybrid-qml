@@ -62,8 +62,17 @@ advantage.
 
 Caveats carried by the D-023 result (full list in D-042):
 1. One random point per configuration.
-2. Parameter-shift differentiation only. The `backprop` and `adjoint` methods
-   intended for training remain untested.
+2. The parity test used parameter-shift only. A separate test,
+   `scripts/test_pennylane_training_diff.py`, also checks `backprop` on
+   `default.qubit` and `adjoint` on `lightning.qubit` against the reference
+   (720/720 checks; `reports/d042_training_diff/`).
+   `scripts/test_pennylane_full_mse_gradient.py` checks, for the same two
+   pairs, the gradient of a synthetic full-batch MSE loss: circuit, linear
+   readout and loss. It covers architecture F, n = 4, L = 2, at five fixed
+   parameter points (144/144 checks in each of two runs;
+   `reports/d042_full_mse_gradient/`). These are fixed-point gradient checks,
+   not training. Other methods, devices, the Torch interface and training
+   remain untested.
 3. pip-style environments only. The conda `environment.yml` has not been
    verified.
 4. Results hold for the tested versions: NumPy 2.4.6, SciPy 1.17.1,

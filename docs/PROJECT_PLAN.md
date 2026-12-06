@@ -193,12 +193,21 @@ a proxy artifact (D-016). A genuine inert parameter group was found instead
 — the final layer's `ω` (D-017). Six architectures were compared as a
 controlled 2x3 factorial. See `reports/phase8b_architecture_audit.md`.
 
-Remaining: shot-noise and hardware-noise conditions; gradient behaviour
-during actual training rather than at initialization; and the PennyLane
-parity check, which is now CONFIRMED within a narrow scope (D-042: statevector
-simulators, parameter-shift gradients, the recorded configurations; evidence in
-`reports/phase9b_d023/`). That is a numerical-parity result only, not a
-hardware, model-performance or quantum-advantage result. D-005 remains OPEN.
+PennyLane numerical parity is CONFIRMED within the narrow D-042 scope
+(statevector simulators, the recorded configurations): parameter-shift
+gradients in `reports/phase9b_d023/`, and `backprop` on `default.qubit` plus
+`adjoint` on `lightning.qubit` in `reports/d042_training_diff/`. For the same
+two pairs, the gradient of a synthetic full-batch MSE loss (circuit, linear
+readout and loss) also matches a NumPy chain rule and finite differences. It
+was checked for architecture F, n = 4, L = 2, at five fixed parameter points
+(`reports/d042_full_mse_gradient/`). These are numerical-parity results only,
+not hardware, model-performance or quantum-advantage results.
+
+Remaining: no full hybrid-model training or optimizer-trajectory validation
+(the circuit Jacobian was evaluated at two fixed weight points; no optimizer trajectory was tested); shot-noise and
+hardware-noise conditions remain untested. The full-MSE gradient was likewise
+checked only at five fixed parameter points, with no optimizer step. D-005
+remains OPEN.
 
 Language discipline: distinguish theoretical expectation, numerical
 observation, and supported conclusion. Never claim barren plateaus were

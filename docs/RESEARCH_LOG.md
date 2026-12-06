@@ -5,6 +5,95 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-06 — Session 8 — synthetic full-MSE gradient chain at five parameter points
+
+**Purpose.** Session 7 checked the circuit Jacobian. This session checks the
+complete scalar-loss gradient: circuit outputs, linear readout, full-batch
+MSE, then the gradient with respect to the circuit parameters, readout
+weights and bias. It is engineering validation on abstract numbers only.
+
+**Test.** `scripts/test_pennylane_full_mse_gradient.py`:
+- Configuration: architecture F, n = 4, L = 2; one fixed synthetic batch of
+  six samples; five fixed parameter points P0–P4.
+- P0 keeps the original single-point seeds.
+- 25 optimized coordinates (20 circuit, 4 readout, 1 bias). The four unused
+  final-ω slots are excluded and checked separately.
+- Pairs: `backprop` on `default.qubit` and `adjoint` on `lightning.qubit`,
+  each differentiated with `qml.grad` through the whole objective.
+- References: a NumPy analytic chain rule, and central finite differences of
+  the NumPy loss over all 25 coordinates.
+
+**Audit and corrections.** An independent source audit of the first
+five-point version returned PASS WITH CAVEATS with no correctness failure.
+Before the archived runs:
+- predictions now go through the same PennyLane readout (`pnp.dot`) as the
+  objective, instead of a NumPy readout applied to PennyLane outputs;
+- the gradient-magnitude (non-degeneracy) floor was raised from 1e-9 to 1e-6,
+  ten times the finite-difference tolerance;
+- the D-017 and Tracker check labels now state what those checks do and do
+  not show.
+
+No error tolerance was changed.
+
+**Runs.** Two runs of the corrected script:
+- **144/144 checks** in each, exit 0, empty stderr, runtimes 1.81 s and
+  1.88 s.
+- Largest error against NumPy: 9.992e-16 (outputs) and 4.718e-16 (gradient).
+- NumPy vs finite differences: at most 2.073e-10.
+- Smallest gradient coordinate: 2.359e-05.
+- Environment: Python 3.11.18, NumPy 2.4.6, PennyLane 0.45.1,
+  PennyLane-Lightning 0.45.0.
+- Evidence: `reports/d042_full_mse_gradient/`.
+
+**Reproducibility.**
+- The NumPy, finite-difference and backprop loss-and-gradient fingerprints
+  matched between the runs.
+- adjoint/lightning agreed within tolerance, but its fingerprints differed,
+  so it was not byte-identical (default threading; D-042 caveat 5).
+- Outputs and predictions are not fingerprinted.
+
+**Caveats.**
+- The Tracker supports, but cannot prove, which differentiation algorithm ran
+  internally.
+- For backprop, zero device derivative passes do not by themselves exclude
+  parameter shift.
+- The D-017 zero-gradient checks are structural consistency checks for F only
+  and say nothing new about A–D.
+
+**Limitations.** These are gradient evaluations at five fixed points:
+- no optimizer steps, training, optimizer trajectory or loss convergence;
+- no Torch or `TorchLayer`, native batching, shots, noise or hardware;
+- no other architecture, size, device or method;
+- not Phase 6;
+- no biological data. D-005 remains OPEN, and this is not evidence of
+  quantum advantage (D-015).
+
+---
+
+## 2026-12-04 — Session 7 — data-independent backprop/adjoint verification
+
+**Purpose.** Follow-up validation of D-042 caveat 2, which recorded the
+training differentiation methods as untested. Engineering validation on
+abstract numbers only.
+
+**Run.** `scripts/test_pennylane_training_diff.py` (commit `478b213`) compared
+exactly two device/method pairs with the NumPy reference: `backprop` on
+`default.qubit` and `adjoint` on `lightning.qubit`.
+- 24 configurations, 48 evaluation points, 96 method evaluations:
+  **720/720 checks**, exit 0, empty stderr, runtime 5.19 s.
+- Largest output error: 1.221e-15 (backprop), 9.992e-16 (adjoint).
+  Largest Jacobian error: 1.443e-15 (both).
+- Environment: Python 3.11.18, NumPy 2.4.6, PennyLane 0.45.1,
+  PennyLane-Lightning 0.45.0.
+- Evidence: `reports/d042_training_diff/` (commit `e671a3c`). D-042 caveat 2
+  updated accordingly.
+
+**Limitations.** No full model training, Torch or `TorchLayer`, batching,
+shots, noise or hardware. No biological data. Does not resolve D-005, which
+remains OPEN, and is not evidence of quantum advantage (D-015).
+
+---
+
 ## 2026-12-03 — Session 6 (D-023 evidence integration, local reproduction, closure proposal)
 
 **Scope.** This session moved the D-023 verification evidence into the

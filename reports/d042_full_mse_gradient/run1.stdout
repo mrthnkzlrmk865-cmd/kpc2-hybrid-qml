@@ -1,0 +1,210 @@
+==========================================================================
+SYNTHETIC, DATA-INDEPENDENT ENGINEERING VALIDATION (no biological data)
+Full-MSE gradient chain: PennyLane vs NumPy analytic vs finite differences
+5 parameter points, one fixed synthetic batch
+==========================================================================
+python 3.11.18  numpy 2.4.6  pennylane 0.45.1  pennylane_lightning 0.45.0
+arch F_corr_range1_2p n=4 L=2  batch B=6  trainable circuit params 20  readout 4+1  optimization vector 25
+pairs: default.qubit+backprop, lightning.qubit+adjoint
+points: P0=(81003, 81004), P1=(81013, 81014), P2=(81023, 81024), P3=(81033, 81034), P4=(81043, 81044)
+tolerances (frozen): values 1e-10, PL-vs-NumPy gradient 1e-10, FD h=1e-06 tol 1e-07, non-degenerate 1e-06
+--------------------------------------------------------------------------
+[PASS] D-017: trainable count is 3nL - n = 20, unused slots are exactly the final omegas  -- n_trainable=20, unused=[(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]
+[PASS] parameter ordering: W[mask] row-major order == trainable_indices()
+[PASS] synthetic batch: more than one distinct sample  -- B=6
+[PASS] 5 distinct parameter-point seeds
+--------------------------------------------------------------------------
+P0: seeds W=81003, readout=81004
+       P0 NumPy reference loss 1.643457130964e-01
+[PASS] P0 packed 25-vector reproduces the reference loss  -- size 25, diff 0.0e+00
+[PASS] P0 NumPy analytic vs central FD, all 25 parameters, max abs err < 1e-07  -- max abs 9.450e-11 (coordinate 1), max rel 1.490e-07
+[PASS] P0 non-degeneracy floor: every one of the 25 gradient coordinates |g| >= 1e-06 (= 10 x FD tolerance)  -- min |g| 3.655e-05 at coordinate 16, max |g| 2.272e-01
+[PASS] P0 D-017 structural consistency (F): NumPy dz/domega_final exactly 0.0 for every sample  -- max 0.0
+[PASS] P0 observable order is testable (reversed order differs by > 1e-6)  -- max |z - reversed(z)| 1.011e+00
+[PASS] P0 [backprop/default.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='backprop'
+[PASS] P0 [backprop/default.qubit] tracker completeness: executions >= B=6  -- executions=6
+[PASS] P0 [backprop/default.qubit] tracker no device derivative passes (derivatives == 0; does not by itself exclude parameter shift)  -- derivatives=0
+[PASS] P0 [backprop/default.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'batches': 6, 'simulations': 6, 'executions': 6}
+[PASS] P0 [backprop/default.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 8.882e-16
+[PASS] P0 [backprop/default.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 5.551e-16
+[PASS] P0 [backprop/default.qubit] full-batch MSE within 1e-10  -- PL 1.643457130964e-01, NumPy 1.643457130964e-01, diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P0 [backprop/default.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P0 [backprop/default.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 3.331e-16 (coordinate 24), max rel 8.533e-13
+[PASS] P0 [backprop/default.qubit] full gradient vs central FD within 1e-07  -- max abs 9.450e-11
+       P0 [backprop/default.qubit] per-block max abs error vs NumPy: theta 1.804e-16, v 1.388e-16, b 3.331e-16
+[PASS] P0 [adjoint/lightning.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='adjoint'
+[PASS] P0 [adjoint/lightning.qubit] tracker completeness: executions >= B=6  -- executions=12
+[PASS] P0 [adjoint/lightning.qubit] tracker derivative passes reported (derivatives > 0)  -- derivatives=12
+[PASS] P0 [adjoint/lightning.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'execute_and_derivative_batches': 12, 'executions': 12, 'derivatives': 12}
+[PASS] P0 [adjoint/lightning.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 9.992e-16
+[PASS] P0 [adjoint/lightning.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 3.886e-16
+[PASS] P0 [adjoint/lightning.qubit] full-batch MSE within 1e-10  -- PL 1.643457130964e-01, NumPy 1.643457130964e-01, diff 8.327e-17
+[PASS] P0 [adjoint/lightning.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P0 [adjoint/lightning.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P0 [adjoint/lightning.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 4.718e-16 (coordinate 20), max rel 4.811e-13
+[PASS] P0 [adjoint/lightning.qubit] full gradient vs central FD within 1e-07  -- max abs 9.450e-11
+       P0 [adjoint/lightning.qubit] per-block max abs error vs NumPy: theta 1.943e-16, v 4.718e-16, b 2.776e-17
+[PASS] P0 backprop vs adjoint: outputs, loss and gradient agree within 1e-10  -- max diff 5.551e-16
+--------------------------------------------------------------------------
+P1: seeds W=81013, readout=81014
+       P1 NumPy reference loss 1.628629095176e-01
+[PASS] P1 packed 25-vector reproduces the reference loss  -- size 25, diff 0.0e+00
+[PASS] P1 NumPy analytic vs central FD, all 25 parameters, max abs err < 1e-07  -- max abs 6.829e-11 (coordinate 14), max rel 9.995e-08
+[PASS] P1 non-degeneracy floor: every one of the 25 gradient coordinates |g| >= 1e-06 (= 10 x FD tolerance)  -- min |g| 5.860e-04 at coordinate 16, max |g| 2.826e-01
+[PASS] P1 D-017 structural consistency (F): NumPy dz/domega_final exactly 0.0 for every sample  -- max 0.0
+[PASS] P1 observable order is testable (reversed order differs by > 1e-6)  -- max |z - reversed(z)| 1.070e+00
+[PASS] P1 [backprop/default.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='backprop'
+[PASS] P1 [backprop/default.qubit] tracker completeness: executions >= B=6  -- executions=6
+[PASS] P1 [backprop/default.qubit] tracker no device derivative passes (derivatives == 0; does not by itself exclude parameter shift)  -- derivatives=0
+[PASS] P1 [backprop/default.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'batches': 6, 'simulations': 6, 'executions': 6}
+[PASS] P1 [backprop/default.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 7.772e-16
+[PASS] P1 [backprop/default.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 3.331e-16
+[PASS] P1 [backprop/default.qubit] full-batch MSE within 1e-10  -- PL 1.628629095176e-01, NumPy 1.628629095176e-01, diff 0.000e+00
+[PASS] P1 [backprop/default.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P1 [backprop/default.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P1 [backprop/default.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 1.665e-16 (coordinate 21), max rel 6.069e-14
+[PASS] P1 [backprop/default.qubit] full gradient vs central FD within 1e-07  -- max abs 6.829e-11
+       P1 [backprop/default.qubit] per-block max abs error vs NumPy: theta 1.527e-16, v 1.665e-16, b 2.776e-17
+[PASS] P1 [adjoint/lightning.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='adjoint'
+[PASS] P1 [adjoint/lightning.qubit] tracker completeness: executions >= B=6  -- executions=12
+[PASS] P1 [adjoint/lightning.qubit] tracker derivative passes reported (derivatives > 0)  -- derivatives=12
+[PASS] P1 [adjoint/lightning.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'execute_and_derivative_batches': 12, 'executions': 12, 'derivatives': 12}
+[PASS] P1 [adjoint/lightning.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 5.551e-16
+[PASS] P1 [adjoint/lightning.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 4.441e-16
+[PASS] P1 [adjoint/lightning.qubit] full-batch MSE within 1e-10  -- PL 1.628629095176e-01, NumPy 1.628629095176e-01, diff 1.388e-16
+[PASS] P1 [adjoint/lightning.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P1 [adjoint/lightning.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P1 [adjoint/lightning.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 3.053e-16 (coordinate 24), max rel 1.062e-13
+[PASS] P1 [adjoint/lightning.qubit] full gradient vs central FD within 1e-07  -- max abs 6.829e-11
+       P1 [adjoint/lightning.qubit] per-block max abs error vs NumPy: theta 2.220e-16, v 1.110e-16, b 3.053e-16
+[PASS] P1 backprop vs adjoint: outputs, loss and gradient agree within 1e-10  -- max diff 8.882e-16
+--------------------------------------------------------------------------
+P2: seeds W=81023, readout=81024
+       P2 NumPy reference loss 1.070220735128e-01
+[PASS] P2 packed 25-vector reproduces the reference loss  -- size 25, diff 0.0e+00
+[PASS] P2 NumPy analytic vs central FD, all 25 parameters, max abs err < 1e-07  -- max abs 3.459e-11 (coordinate 0), max rel 5.781e-07
+[PASS] P2 non-degeneracy floor: every one of the 25 gradient coordinates |g| >= 1e-06 (= 10 x FD tolerance)  -- min |g| 4.362e-05 at coordinate 18, max |g| 5.711e-01
+[PASS] P2 D-017 structural consistency (F): NumPy dz/domega_final exactly 0.0 for every sample  -- max 0.0
+[PASS] P2 observable order is testable (reversed order differs by > 1e-6)  -- max |z - reversed(z)| 1.430e+00
+[PASS] P2 [backprop/default.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='backprop'
+[PASS] P2 [backprop/default.qubit] tracker completeness: executions >= B=6  -- executions=6
+[PASS] P2 [backprop/default.qubit] tracker no device derivative passes (derivatives == 0; does not by itself exclude parameter shift)  -- derivatives=0
+[PASS] P2 [backprop/default.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'batches': 6, 'simulations': 6, 'executions': 6}
+[PASS] P2 [backprop/default.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 5.551e-16
+[PASS] P2 [backprop/default.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 2.220e-16
+[PASS] P2 [backprop/default.qubit] full-batch MSE within 1e-10  -- PL 1.070220735128e-01, NumPy 1.070220735128e-01, diff 5.551e-17
+[PASS] P2 [backprop/default.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P2 [backprop/default.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P2 [backprop/default.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 1.804e-16 (coordinate 20), max rel 8.584e-13
+[PASS] P2 [backprop/default.qubit] full gradient vs central FD within 1e-07  -- max abs 3.459e-11
+       P2 [backprop/default.qubit] per-block max abs error vs NumPy: theta 1.036e-16, v 1.804e-16, b 1.110e-16
+[PASS] P2 [adjoint/lightning.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='adjoint'
+[PASS] P2 [adjoint/lightning.qubit] tracker completeness: executions >= B=6  -- executions=12
+[PASS] P2 [adjoint/lightning.qubit] tracker derivative passes reported (derivatives > 0)  -- derivatives=12
+[PASS] P2 [adjoint/lightning.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'execute_and_derivative_batches': 12, 'executions': 12, 'derivatives': 12}
+[PASS] P2 [adjoint/lightning.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 5.551e-16
+[PASS] P2 [adjoint/lightning.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 2.220e-16
+[PASS] P2 [adjoint/lightning.qubit] full-batch MSE within 1e-10  -- PL 1.070220735128e-01, NumPy 1.070220735128e-01, diff 2.776e-17
+[PASS] P2 [adjoint/lightning.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P2 [adjoint/lightning.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P2 [adjoint/lightning.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 2.220e-16 (coordinate 20), max rel 5.129e-13
+[PASS] P2 [adjoint/lightning.qubit] full gradient vs central FD within 1e-07  -- max abs 3.459e-11
+       P2 [adjoint/lightning.qubit] per-block max abs error vs NumPy: theta 1.073e-16, v 2.220e-16, b 0.000e+00
+[PASS] P2 backprop vs adjoint: outputs, loss and gradient agree within 1e-10  -- max diff 5.551e-16
+--------------------------------------------------------------------------
+P3: seeds W=81033, readout=81034
+       P3 NumPy reference loss 5.431821643092e-02
+[PASS] P3 packed 25-vector reproduces the reference loss  -- size 25, diff 0.0e+00
+[PASS] P3 NumPy analytic vs central FD, all 25 parameters, max abs err < 1e-07  -- max abs 2.393e-11 (coordinate 11), max rel 7.162e-08
+[PASS] P3 non-degeneracy floor: every one of the 25 gradient coordinates |g| >= 1e-06 (= 10 x FD tolerance)  -- min |g| 2.359e-05 at coordinate 16, max |g| 1.626e-01
+[PASS] P3 D-017 structural consistency (F): NumPy dz/domega_final exactly 0.0 for every sample  -- max 0.0
+[PASS] P3 observable order is testable (reversed order differs by > 1e-6)  -- max |z - reversed(z)| 8.502e-01
+[PASS] P3 [backprop/default.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='backprop'
+[PASS] P3 [backprop/default.qubit] tracker completeness: executions >= B=6  -- executions=6
+[PASS] P3 [backprop/default.qubit] tracker no device derivative passes (derivatives == 0; does not by itself exclude parameter shift)  -- derivatives=0
+[PASS] P3 [backprop/default.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'batches': 6, 'simulations': 6, 'executions': 6}
+[PASS] P3 [backprop/default.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 6.661e-16
+[PASS] P3 [backprop/default.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 1.665e-16
+[PASS] P3 [backprop/default.qubit] full-batch MSE within 1e-10  -- PL 5.431821643092e-02, NumPy 5.431821643092e-02, diff 3.469e-17
+[PASS] P3 [backprop/default.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P3 [backprop/default.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P3 [backprop/default.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 1.110e-16 (coordinate 24), max rel 2.150e-13
+[PASS] P3 [backprop/default.qubit] full gradient vs central FD within 1e-07  -- max abs 2.393e-11
+       P3 [backprop/default.qubit] per-block max abs error vs NumPy: theta 2.429e-17, v 8.327e-17, b 1.110e-16
+[PASS] P3 [adjoint/lightning.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='adjoint'
+[PASS] P3 [adjoint/lightning.qubit] tracker completeness: executions >= B=6  -- executions=12
+[PASS] P3 [adjoint/lightning.qubit] tracker derivative passes reported (derivatives > 0)  -- derivatives=12
+[PASS] P3 [adjoint/lightning.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'execute_and_derivative_batches': 12, 'executions': 12, 'derivatives': 12}
+[PASS] P3 [adjoint/lightning.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 6.661e-16
+[PASS] P3 [adjoint/lightning.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 2.220e-16
+[PASS] P3 [adjoint/lightning.qubit] full-batch MSE within 1e-10  -- PL 5.431821643092e-02, NumPy 5.431821643092e-02, diff 2.082e-17
+[PASS] P3 [adjoint/lightning.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P3 [adjoint/lightning.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P3 [adjoint/lightning.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 1.110e-16 (coordinate 23), max rel 2.087e-13
+[PASS] P3 [adjoint/lightning.qubit] full gradient vs central FD within 1e-07  -- max abs 2.393e-11
+       P3 [adjoint/lightning.qubit] per-block max abs error vs NumPy: theta 2.776e-17, v 1.110e-16, b 8.327e-17
+[PASS] P3 backprop vs adjoint: outputs, loss and gradient agree within 1e-10  -- max diff 4.441e-16
+--------------------------------------------------------------------------
+P4: seeds W=81043, readout=81044
+       P4 NumPy reference loss 2.659987270285e-01
+[PASS] P4 packed 25-vector reproduces the reference loss  -- size 25, diff 0.0e+00
+[PASS] P4 NumPy analytic vs central FD, all 25 parameters, max abs err < 1e-07  -- max abs 2.073e-10 (coordinate 3), max rel 9.708e-08
+[PASS] P4 non-degeneracy floor: every one of the 25 gradient coordinates |g| >= 1e-06 (= 10 x FD tolerance)  -- min |g| 2.768e-04 at coordinate 16, max |g| 3.474e-01
+[PASS] P4 D-017 structural consistency (F): NumPy dz/domega_final exactly 0.0 for every sample  -- max 0.0
+[PASS] P4 observable order is testable (reversed order differs by > 1e-6)  -- max |z - reversed(z)| 9.919e-01
+[PASS] P4 [backprop/default.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='backprop'
+[PASS] P4 [backprop/default.qubit] tracker completeness: executions >= B=6  -- executions=6
+[PASS] P4 [backprop/default.qubit] tracker no device derivative passes (derivatives == 0; does not by itself exclude parameter shift)  -- derivatives=0
+[PASS] P4 [backprop/default.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'batches': 6, 'simulations': 6, 'executions': 6}
+[PASS] P4 [backprop/default.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 4.441e-16
+[PASS] P4 [backprop/default.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 3.331e-16
+[PASS] P4 [backprop/default.qubit] full-batch MSE within 1e-10  -- PL 2.659987270285e-01, NumPy 2.659987270285e-01, diff 0.000e+00
+[PASS] P4 [backprop/default.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P4 [backprop/default.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P4 [backprop/default.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 2.290e-16 (coordinate 1), max rel 7.618e-14
+[PASS] P4 [backprop/default.qubit] full gradient vs central FD within 1e-07  -- max abs 2.073e-10
+       P4 [backprop/default.qubit] per-block max abs error vs NumPy: theta 2.290e-16, v 1.943e-16, b 1.388e-16
+[PASS] P4 [adjoint/lightning.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='adjoint'
+[PASS] P4 [adjoint/lightning.qubit] tracker completeness: executions >= B=6  -- executions=12
+[PASS] P4 [adjoint/lightning.qubit] tracker derivative passes reported (derivatives > 0)  -- derivatives=12
+[PASS] P4 [adjoint/lightning.qubit] tracker (supporting) executions < 240, below parameter-shift fan-out  -- tracker={'execute_and_derivative_batches': 12, 'executions': 12, 'derivatives': 12}
+[PASS] P4 [adjoint/lightning.qubit] per-sample outputs (q-ordered) within 1e-10  -- shape (6, 4), max err 4.441e-16
+[PASS] P4 [adjoint/lightning.qubit] scalar predictions via PennyLane readout (pnp.dot) within 1e-10  -- max err 2.220e-16
+[PASS] P4 [adjoint/lightning.qubit] full-batch MSE within 1e-10  -- PL 2.659987270285e-01, NumPy 2.659987270285e-01, diff 5.551e-17
+[PASS] P4 [adjoint/lightning.qubit] packed gradient has exactly 25 finite coordinates (gW (2, 4, 3), gv (4,), scalar b)  -- gW (2, 4, 3), gv (4,), packed (25,)
+[PASS] P4 [adjoint/lightning.qubit] D-017 structural consistency (F): dL/domega_final exactly 0.0 (4 unused slots)  -- max 0.0
+[PASS] P4 [adjoint/lightning.qubit] full gradient vs NumPy analytic (25 params) within 1e-10  -- max abs 2.498e-16 (coordinate 24), max rel 4.112e-14
+[PASS] P4 [adjoint/lightning.qubit] full gradient vs central FD within 1e-07  -- max abs 2.073e-10
+       P4 [adjoint/lightning.qubit] per-block max abs error vs NumPy: theta 2.220e-16, v 1.943e-16, b 2.498e-16
+[PASS] P4 backprop vs adjoint: outputs, loss and gradient agree within 1e-10  -- max diff 3.886e-16
+--------------------------------------------------------------------------
+PER-POINT SUMMARY (each point checked independently above)
+P0: NumPy loss 1.643457130964e-01  NumPy-vs-FD 9.450e-11  min |g| 3.655e-05 (coord 16)  D-017 NumPy 0.0  pair diff 5.551e-16
+    backprop out 8.882e-16  pred 5.551e-16  loss 0.000e+00  grad abs 3.331e-16 rel 8.533e-13  vsFD 9.450e-11  exec 6 deriv 0  D-017 PL 0.0
+    adjoint  out 9.992e-16  pred 3.886e-16  loss 8.327e-17  grad abs 4.718e-16 rel 4.811e-13  vsFD 9.450e-11  exec 12 deriv 12  D-017 PL 0.0
+P1: NumPy loss 1.628629095176e-01  NumPy-vs-FD 6.829e-11  min |g| 5.860e-04 (coord 16)  D-017 NumPy 0.0  pair diff 8.882e-16
+    backprop out 7.772e-16  pred 3.331e-16  loss 0.000e+00  grad abs 1.665e-16 rel 6.069e-14  vsFD 6.829e-11  exec 6 deriv 0  D-017 PL 0.0
+    adjoint  out 5.551e-16  pred 4.441e-16  loss 1.388e-16  grad abs 3.053e-16 rel 1.062e-13  vsFD 6.829e-11  exec 12 deriv 12  D-017 PL 0.0
+P2: NumPy loss 1.070220735128e-01  NumPy-vs-FD 3.459e-11  min |g| 4.362e-05 (coord 18)  D-017 NumPy 0.0  pair diff 5.551e-16
+    backprop out 5.551e-16  pred 2.220e-16  loss 5.551e-17  grad abs 1.804e-16 rel 8.584e-13  vsFD 3.459e-11  exec 6 deriv 0  D-017 PL 0.0
+    adjoint  out 5.551e-16  pred 2.220e-16  loss 2.776e-17  grad abs 2.220e-16 rel 5.129e-13  vsFD 3.459e-11  exec 12 deriv 12  D-017 PL 0.0
+P3: NumPy loss 5.431821643092e-02  NumPy-vs-FD 2.393e-11  min |g| 2.359e-05 (coord 16)  D-017 NumPy 0.0  pair diff 4.441e-16
+    backprop out 6.661e-16  pred 1.665e-16  loss 3.469e-17  grad abs 1.110e-16 rel 2.150e-13  vsFD 2.393e-11  exec 6 deriv 0  D-017 PL 0.0
+    adjoint  out 6.661e-16  pred 2.220e-16  loss 2.082e-17  grad abs 1.110e-16 rel 2.087e-13  vsFD 2.393e-11  exec 12 deriv 12  D-017 PL 0.0
+P4: NumPy loss 2.659987270285e-01  NumPy-vs-FD 2.073e-10  min |g| 2.768e-04 (coord 16)  D-017 NumPy 0.0  pair diff 3.886e-16
+    backprop out 4.441e-16  pred 3.331e-16  loss 0.000e+00  grad abs 2.290e-16 rel 7.618e-14  vsFD 2.073e-10  exec 6 deriv 0  D-017 PL 0.0
+    adjoint  out 4.441e-16  pred 2.220e-16  loss 5.551e-17  grad abs 2.498e-16 rel 4.112e-14  vsFD 2.073e-10  exec 12 deriv 12  D-017 PL 0.0
+AGGREGATE MAXIMA OVER ALL POINTS (summary only, not a pass criterion)
+    NumPy-vs-FD 2.073e-10   min over points of min |g| 2.359e-05   pair diff 8.882e-16
+    backprop out 8.882e-16  pred 5.551e-16  loss 5.551e-17  grad abs 3.331e-16 rel 8.584e-13  vsFD 2.073e-10  (points with results: 5/5)
+    adjoint  out 9.992e-16  pred 4.441e-16  loss 1.388e-16  grad abs 4.718e-16 rel 5.129e-13  vsFD 2.073e-10  (points with results: 5/5)
+fingerprint P0 sha256[:16]  numpy 55f1c22342a435ca  fd 15f3bd69c3788a58  backprop 3506a26b20a1ba7a  adjoint 55a8197d78b184c3
+fingerprint P1 sha256[:16]  numpy 2124621107e96d8d  fd d59c106775d07b28  backprop 2ac8c50875db263f  adjoint 6cdf324d1fef710d
+fingerprint P2 sha256[:16]  numpy 0ab758ca535c9647  fd ea8cba11da9c119c  backprop 876f3dff19b9770a  adjoint 3ef5c5fddcae6729
+fingerprint P3 sha256[:16]  numpy c510e02846e3bd7c  fd aa36566ac96e0d4a  backprop 0a5a0303301d0c39  adjoint 6c2f1f77b60dc6df
+fingerprint P4 sha256[:16]  numpy 27b520d0cff93e54  fd bfa1c0f70c623d28  backprop 608e9e15764a3cf4  adjoint 8bf8e2f448a17319
+fingerprints cover: numpy/backprop/adjoint = [loss] + 25-coordinate gradient; fd = 25-coordinate FD gradient only. Outputs and predictions are not fingerprinted.
+runtime: 1.81 s
+SYNTHETIC, DATA-INDEPENDENT ENGINEERING VALIDATION (no biological data)
+144/144 checks passed

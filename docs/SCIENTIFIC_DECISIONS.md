@@ -1058,12 +1058,49 @@ scope and with these caveats**. Under D-023, no document could state that.
    at these sampled points; it does not prove equivalence in general.
    The small-angle initialization region, which is the primary test family
    (D-032), was not sampled specifically.
-2. **Parameter-shift only.** Both implementations use the same
-   `parameter-shift` rule, so this is not an independent cross-check of
-   different differentiation methods. `pennylane_circuit.build_qnode`
-   recommends `backprop` or `adjoint` for training; **those methods remain
-   untested** against the reference. The parameter-shift rule itself is
-   checked against finite differences in `scripts/test_numpy_sim.py`.
+2. **Differentiation methods** (updated 2026-12-04; as first recorded, this
+   caveat said `backprop` and `adjoint` remained untested).
+   - The D-023 parity test used the `parameter-shift` rule only. The rule
+     itself is checked against finite differences in
+     `scripts/test_numpy_sim.py`.
+   - A further committed test, `scripts/test_pennylane_training_diff.py`
+     (commit `478b21336a34fd32861b42e4cf5faf13a7985d09`), checks exactly
+     two pairs against the reference: `backprop` on `default.qubit` and
+     `adjoint` on `lightning.qubit`.
+   - Coverage: six architectures × four (n, L) settings = 24
+     configurations; one abstract input and two weight points per
+     configuration; 96 method evaluations; 720 checks.
+   - Result: both methods passed all 48 of their evaluations (720/720).
+     Largest output error 1.221e-15 (backprop) and 9.992e-16 (adjoint);
+     largest Jacobian error 1.443e-15 for both.
+   - Tracker: backprop used one execution and no derivative calls per
+     Jacobian; adjoint used two executions and two derivative passes. No
+     parameter-shift fan-out occurred.
+   - Run and provenance: `reports/d042_training_diff/` (evidence commit
+     `e671a3cea32addd19fa61a9ecc292542f43fd7b3`).
+   - **This resolves the former untested status only for these two
+     device/method pairs and the tested configurations.** It does not
+     validate full hybrid-model training, the Torch interface or
+     `TorchLayer`, any other PennyLane differentiation method or device, or
+     hardware behaviour.
+   - Full-MSE gradient chain (added 2026-12-06):
+     `scripts/test_pennylane_full_mse_gradient.py` differentiates the
+     complete synthetic objective (circuit outputs, linear readout,
+     full-batch MSE) with `qml.grad` for the same two pairs.
+     - Configuration: architecture F only, n = 4, L = 2; one fixed
+       six-sample synthetic batch; five fixed parameter points; 25 optimized
+       coordinates (20 circuit, 4 readout, 1 bias).
+     - Each point is compared with a NumPy analytic chain rule and with
+       central finite differences.
+     - Result: 144/144 checks in each of two runs. Largest error against
+       NumPy: 9.992e-16 (outputs) and 4.718e-16 (gradient). NumPy vs finite
+       differences: at most 2.073e-10.
+     - adjoint/lightning agreed numerically within tolerance; it was not
+       byte-identical between the runs.
+     - Evidence: `reports/d042_full_mse_gradient/`.
+     - These are gradient evaluations at fixed points. **No optimizer step,
+       training or optimizer trajectory was tested.** Its D-017 checks are
+       structural consistency checks for F only.
 3. **Environments.** Two pip-style environments, not conda. The project's
    `environment.yml` has still not been built or verified.
 4. **Versions.** Results hold for the tested versions: NumPy 2.4.6,
@@ -1139,6 +1176,8 @@ provenance intact.
 | Linux in-repository runs | `reports/phase9b_d023/runs/` |
 | Windows local run | `reports/phase9b_d023/windows_local/` |
 | Integration and provenance notes | `reports/phase9b_d023/INTEGRATION_NOTES.md` |
+| backprop / adjoint check (caveat 2) | `scripts/test_pennylane_training_diff.py`; run archived in `reports/d042_training_diff/` |
+| Full-MSE gradient chain, five fixed points (caveat 2) | `scripts/test_pennylane_full_mse_gradient.py`; two runs archived in `reports/d042_full_mse_gradient/` |
 
 **Next project gate:** Phase 1 / **D-005** (ChEMBL data feasibility,
 `docs/LOCAL_EXECUTION_GUIDE.md` §4). D-005 remains **OPEN**. This decision

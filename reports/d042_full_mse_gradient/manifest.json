@@ -1,0 +1,36 @@
+{
+  "description": "SHA-256 manifest for reports/d042_full_mse_gradient/ (excludes manifest.json itself)",
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "EVIDENCE_NOTES.md",
+      "size_bytes": 14689,
+      "sha256": "e5139d6fc47bb0cb488fa685de4712ef9572dddcf33afde63bff01a0b27f06da"
+    },
+    {
+      "path": "metadata.json",
+      "size_bytes": 2742,
+      "sha256": "99e77516e6c7b49bb94d130a0801dd615bac57290a0fea7154bda2e7de5cb276"
+    },
+    {
+      "path": "run1.stderr",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run1.stdout",
+      "size_bytes": 24527,
+      "sha256": "afc02be79e569fa57f819374b13cf7acb6cf5555b0529e886e18cb827e2767bb"
+    },
+    {
+      "path": "run2.stderr",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run2.stdout",
+      "size_bytes": 24526,
+      "sha256": "a67118478d836840e556162197a8dc11d78a9350348d11d1b9c0c2ab319f60d1"
+    }
+  ]
+}
