@@ -1,0 +1,197 @@
+==========================================================================
+SYNTHETIC, DATA-INDEPENDENT ENGINEERING VALIDATION (no biological data)
+PennyLane optimizer-trajectory validation vs independent NumPy gradient descent
+==========================================================================
+python 3.11.18  numpy 2.4.6  pennylane 0.45.1  pennylane_lightning 0.45.0
+arch F_corr_range1_2p n=4 L=2  batch B=6  trainable 20  readout 4+1  optimization vector 25
+optimizer GradientDescent step=0.001 steps=8
+pairs: default.qubit+backprop, lightning.qubit+adjoint
+points: P0=(81003, 81004), P2=(81023, 81024)
+tolerances (frozen): value 1e-10; grad/update backprop 1e-10 adjoint 1e-08; trajectory backprop 1e-09 adjoint 1e-07; pair 1e-07
+--------------------------------------------------------------------------
+[PASS] D-017 / architecture F contract: data_reuploading=True, schedule fixed_1, ranges [1, 1], entangle_final_layer False, final_rot rz_ry; trainable count 3nL - n = 20=20; unused slots are exactly the final-layer omegas  -- arch_ok=True (reuploading=True, schedule='fixed_1', ranges=[1, 1], entangle_final=False, final_rot='rz_ry'), n_trainable=20, unused=[(1, 0, 2), (1, 1, 2), (1, 2, 2), (1, 3, 2)]
+[PASS] parameter ordering: W[mask] row-major order == trainable_indices()
+[PASS] optimization vector width is exactly 25 (20 + 4 + 1)  -- n_opt=25
+[PASS] synthetic batch: more than one distinct sample  -- B=6
+--------------------------------------------------------------------------
+P0: seeds W=81003, readout=81004
+       P0 independent NumPy GD reference losses: 1.643457e-01, 1.640982e-01, 1.638513e-01, 1.636051e-01, 1.633595e-01, 1.631146e-01, 1.628702e-01, 1.626265e-01
+[PASS] P0 [backprop/default.qubit] optimization vector has exactly 25=25 coordinates (20 trainable + 4 readout + 1 bias)  -- shape (25,)
+[PASS] P0 [backprop/default.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='backprop'
+[PASS] P0 [backprop/default.qubit] step 0: objective value PennyLane vs NumPy within 1e-10  -- PL 1.643457130964e-01, NumPy 1.643457130964e-01, diff 5.551e-17, finite True
+[PASS] P0 [backprop/default.qubit] step 0: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 0: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 3.331e-16
+[PASS] P0 [backprop/default.qubit] step 0: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 1: objective value PennyLane vs NumPy within 1e-10  -- PL 1.640982075830e-01, NumPy 1.640982075830e-01, diff 1.665e-16, finite True
+[PASS] P0 [backprop/default.qubit] step 1: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 1: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 3.331e-16
+[PASS] P0 [backprop/default.qubit] step 1: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 2: objective value PennyLane vs NumPy within 1e-10  -- PL 1.638513427676e-01, NumPy 1.638513427676e-01, diff 0.000e+00, finite True
+[PASS] P0 [backprop/default.qubit] step 2: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 2: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 2.220e-16
+[PASS] P0 [backprop/default.qubit] step 2: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 3: objective value PennyLane vs NumPy within 1e-10  -- PL 1.636051162632e-01, NumPy 1.636051162632e-01, diff 2.776e-17, finite True
+[PASS] P0 [backprop/default.qubit] step 3: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 3: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 1.665e-16
+[PASS] P0 [backprop/default.qubit] step 3: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 4: objective value PennyLane vs NumPy within 1e-10  -- PL 1.633595256944e-01, NumPy 1.633595256944e-01, diff 2.220e-16, finite True
+[PASS] P0 [backprop/default.qubit] step 4: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 4: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 4.441e-16
+[PASS] P0 [backprop/default.qubit] step 4: optimizer update vs NumPy GD update within 1e-12  -- max abs 4.337e-19
+[PASS] P0 [backprop/default.qubit] step 5: objective value PennyLane vs NumPy within 1e-10  -- PL 1.631145686974e-01, NumPy 1.631145686974e-01, diff 2.220e-16, finite True
+[PASS] P0 [backprop/default.qubit] step 5: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 5: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 3.331e-16
+[PASS] P0 [backprop/default.qubit] step 5: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 6: objective value PennyLane vs NumPy within 1e-10  -- PL 1.628702429201e-01, NumPy 1.628702429201e-01, diff 2.776e-17, finite True
+[PASS] P0 [backprop/default.qubit] step 6: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 6: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 5.551e-16
+[PASS] P0 [backprop/default.qubit] step 6: optimizer update vs NumPy GD update within 1e-12  -- max abs 6.939e-18
+[PASS] P0 [backprop/default.qubit] step 7: objective value PennyLane vs NumPy within 1e-10  -- PL 1.626265460217e-01, NumPy 1.626265460217e-01, diff 1.665e-16, finite True
+[PASS] P0 [backprop/default.qubit] step 7: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [backprop/default.qubit] step 7: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 3.331e-16
+[PASS] P0 [backprop/default.qubit] step 7: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P0 [backprop/default.qubit] D-017: the 4 unused final-layer omega slots satisfy exact elementwise equality after 8 steps  -- max|delta| 0.000e+00
+[PASS] P0 [backprop/default.qubit] all step values finite (gradients, updates, losses)
+       P0 [backprop/default.qubit] losses over steps: 1.643457e-01, 1.640982e-01, 1.638513e-01, 1.636051e-01, 1.633595e-01, 1.631146e-01, 1.628702e-01, 1.626265e-01   (observations only; not a convergence or quality claim)
+       P0 [backprop/default.qubit] max per-step: grad 5.551e-16  update 6.939e-18  loss 2.220e-16
+[PASS] P0 [adjoint/lightning.qubit] optimization vector has exactly 25=25 coordinates (20 trainable + 4 readout + 1 bias)  -- shape (25,)
+[PASS] P0 [adjoint/lightning.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='adjoint'
+[PASS] P0 [adjoint/lightning.qubit] step 0: objective value PennyLane vs NumPy within 1e-10  -- PL 1.643457130964e-01, NumPy 1.643457130964e-01, diff 1.665e-16, finite True
+[PASS] P0 [adjoint/lightning.qubit] step 0: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 0: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 4.441e-16
+[PASS] P0 [adjoint/lightning.qubit] step 0: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 1: objective value PennyLane vs NumPy within 1e-10  -- PL 1.640982075830e-01, NumPy 1.640982075830e-01, diff 5.551e-17, finite True
+[PASS] P0 [adjoint/lightning.qubit] step 1: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 1: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 1.943e-16
+[PASS] P0 [adjoint/lightning.qubit] step 1: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 2: objective value PennyLane vs NumPy within 1e-10  -- PL 1.638513427676e-01, NumPy 1.638513427676e-01, diff 0.000e+00, finite True
+[PASS] P0 [adjoint/lightning.qubit] step 2: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 2: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 2.498e-16
+[PASS] P0 [adjoint/lightning.qubit] step 2: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 3: objective value PennyLane vs NumPy within 1e-10  -- PL 1.636051162632e-01, NumPy 1.636051162632e-01, diff 8.327e-17, finite True
+[PASS] P0 [adjoint/lightning.qubit] step 3: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 3: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 4.163e-16
+[PASS] P0 [adjoint/lightning.qubit] step 3: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 4: objective value PennyLane vs NumPy within 1e-10  -- PL 1.633595256944e-01, NumPy 1.633595256944e-01, diff 1.110e-16, finite True
+[PASS] P0 [adjoint/lightning.qubit] step 4: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 4: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 2.776e-16
+[PASS] P0 [adjoint/lightning.qubit] step 4: optimizer update vs NumPy GD update within 1e-10  -- max abs 4.337e-19
+[PASS] P0 [adjoint/lightning.qubit] step 5: objective value PennyLane vs NumPy within 1e-10  -- PL 1.631145686974e-01, NumPy 1.631145686974e-01, diff 1.665e-16, finite True
+[PASS] P0 [adjoint/lightning.qubit] step 5: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 5: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 3.331e-16
+[PASS] P0 [adjoint/lightning.qubit] step 5: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 6: objective value PennyLane vs NumPy within 1e-10  -- PL 1.628702429201e-01, NumPy 1.628702429201e-01, diff 1.943e-16, finite True
+[PASS] P0 [adjoint/lightning.qubit] step 6: step_and_cost reported cost == objective at current point  -- diff 2.776e-17
+[PASS] P0 [adjoint/lightning.qubit] step 6: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 4.441e-16
+[PASS] P0 [adjoint/lightning.qubit] step 6: optimizer update vs NumPy GD update within 1e-10  -- max abs 6.939e-18
+[PASS] P0 [adjoint/lightning.qubit] step 7: objective value PennyLane vs NumPy within 1e-10  -- PL 1.626265460217e-01, NumPy 1.626265460217e-01, diff 1.110e-16, finite True
+[PASS] P0 [adjoint/lightning.qubit] step 7: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] step 7: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 1.735e-16
+[PASS] P0 [adjoint/lightning.qubit] step 7: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] D-017: the 4 unused final-layer omega slots satisfy exact elementwise equality after 8 steps  -- max|delta| 0.000e+00
+[PASS] P0 [adjoint/lightning.qubit] all step values finite (gradients, updates, losses)
+       P0 [adjoint/lightning.qubit] losses over steps: 1.643457e-01, 1.640982e-01, 1.638513e-01, 1.636051e-01, 1.633595e-01, 1.631146e-01, 1.628702e-01, 1.626265e-01   (observations only; not a convergence or quality claim)
+       P0 [adjoint/lightning.qubit] max per-step: grad 4.441e-16  update 6.939e-18  loss 1.943e-16
+[PASS] P0 [backprop] full 8-step trajectory within 1e-09 of the independent NumPy GD trajectory  -- max abs over all steps 6.939e-18
+[PASS] P0 [adjoint] full 8-step trajectory within 1e-07 of the independent NumPy GD trajectory  -- max abs over all steps 6.939e-18
+[PASS] P0 backprop vs adjoint: full trajectory agrees within 1e-07 (exact binary identity NOT required)  -- max traj diff 0.000e+00, max loss diff 2.220e-16
+--------------------------------------------------------------------------
+P2: seeds W=81023, readout=81024
+       P2 independent NumPy GD reference losses: 1.070221e-01, 1.065930e-01, 1.061660e-01, 1.057409e-01, 1.053177e-01, 1.048965e-01, 1.044773e-01, 1.040599e-01
+[PASS] P2 [backprop/default.qubit] optimization vector has exactly 25=25 coordinates (20 trainable + 4 readout + 1 bias)  -- shape (25,)
+[PASS] P2 [backprop/default.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='backprop'
+[PASS] P2 [backprop/default.qubit] step 0: objective value PennyLane vs NumPy within 1e-10  -- PL 1.070220735128e-01, NumPy 1.070220735128e-01, diff 4.163e-17, finite True
+[PASS] P2 [backprop/default.qubit] step 0: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 0: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 1.804e-16
+[PASS] P2 [backprop/default.qubit] step 0: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 1: objective value PennyLane vs NumPy within 1e-10  -- PL 1.065930314097e-01, NumPy 1.065930314097e-01, diff 8.327e-17, finite True
+[PASS] P2 [backprop/default.qubit] step 1: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 1: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 2.220e-16
+[PASS] P2 [backprop/default.qubit] step 1: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 2: objective value PennyLane vs NumPy within 1e-10  -- PL 1.061659654849e-01, NumPy 1.061659654849e-01, diff 2.776e-17, finite True
+[PASS] P2 [backprop/default.qubit] step 2: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 2: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 1.110e-16
+[PASS] P2 [backprop/default.qubit] step 2: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 3: objective value PennyLane vs NumPy within 1e-10  -- PL 1.057408661186e-01, NumPy 1.057408661186e-01, diff 1.527e-16, finite True
+[PASS] P2 [backprop/default.qubit] step 3: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 3: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 3.608e-16
+[PASS] P2 [backprop/default.qubit] step 3: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 4: objective value PennyLane vs NumPy within 1e-10  -- PL 1.053177237399e-01, NumPy 1.053177237399e-01, diff 1.110e-16, finite True
+[PASS] P2 [backprop/default.qubit] step 4: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 4: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 3.331e-16
+[PASS] P2 [backprop/default.qubit] step 4: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 5: objective value PennyLane vs NumPy within 1e-10  -- PL 1.048965288268e-01, NumPy 1.048965288268e-01, diff 6.939e-17, finite True
+[PASS] P2 [backprop/default.qubit] step 5: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 5: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 2.220e-16
+[PASS] P2 [backprop/default.qubit] step 5: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 6: objective value PennyLane vs NumPy within 1e-10  -- PL 1.044772719057e-01, NumPy 1.044772719057e-01, diff 0.000e+00, finite True
+[PASS] P2 [backprop/default.qubit] step 6: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 6: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 1.318e-16
+[PASS] P2 [backprop/default.qubit] step 6: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 7: objective value PennyLane vs NumPy within 1e-10  -- PL 1.040599435512e-01, NumPy 1.040599435512e-01, diff 8.327e-17, finite True
+[PASS] P2 [backprop/default.qubit] step 7: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [backprop/default.qubit] step 7: PennyLane gradient vs NumPy analytic within 1e-10  -- max abs 2.220e-16
+[PASS] P2 [backprop/default.qubit] step 7: optimizer update vs NumPy GD update within 1e-12  -- max abs 0.000e+00
+[PASS] P2 [backprop/default.qubit] D-017: the 4 unused final-layer omega slots satisfy exact elementwise equality after 8 steps  -- max|delta| 0.000e+00
+[PASS] P2 [backprop/default.qubit] all step values finite (gradients, updates, losses)
+       P2 [backprop/default.qubit] losses over steps: 1.070221e-01, 1.065930e-01, 1.061660e-01, 1.057409e-01, 1.053177e-01, 1.048965e-01, 1.044773e-01, 1.040599e-01   (observations only; not a convergence or quality claim)
+       P2 [backprop/default.qubit] max per-step: grad 3.608e-16  update 0.000e+00  loss 1.527e-16
+[PASS] P2 [adjoint/lightning.qubit] optimization vector has exactly 25=25 coordinates (20 trainable + 4 readout + 1 bias)  -- shape (25,)
+[PASS] P2 [adjoint/lightning.qubit] requested diff_method (configuration only, not evidence of execution)  -- qnode.diff_method='adjoint'
+[PASS] P2 [adjoint/lightning.qubit] step 0: objective value PennyLane vs NumPy within 1e-10  -- PL 1.070220735128e-01, NumPy 1.070220735128e-01, diff 1.388e-17, finite True
+[PASS] P2 [adjoint/lightning.qubit] step 0: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 0: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 2.220e-16
+[PASS] P2 [adjoint/lightning.qubit] step 0: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 1: objective value PennyLane vs NumPy within 1e-10  -- PL 1.065930314097e-01, NumPy 1.065930314097e-01, diff 5.551e-17, finite True
+[PASS] P2 [adjoint/lightning.qubit] step 1: step_and_cost reported cost == objective at current point  -- diff 1.388e-17
+[PASS] P2 [adjoint/lightning.qubit] step 1: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 1.110e-16
+[PASS] P2 [adjoint/lightning.qubit] step 1: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 2: objective value PennyLane vs NumPy within 1e-10  -- PL 1.061659654849e-01, NumPy 1.061659654849e-01, diff 5.551e-17, finite True
+[PASS] P2 [adjoint/lightning.qubit] step 2: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 2: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 1.388e-16
+[PASS] P2 [adjoint/lightning.qubit] step 2: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 3: objective value PennyLane vs NumPy within 1e-10  -- PL 1.057408661186e-01, NumPy 1.057408661186e-01, diff 1.943e-16, finite True
+[PASS] P2 [adjoint/lightning.qubit] step 3: step_and_cost reported cost == objective at current point  -- diff 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 3: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 4.441e-16
+[PASS] P2 [adjoint/lightning.qubit] step 3: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 4: objective value PennyLane vs NumPy within 1e-10  -- PL 1.053177237399e-01, NumPy 1.053177237399e-01, diff 0.000e+00, finite True
+[PASS] P2 [adjoint/lightning.qubit] step 4: step_and_cost reported cost == objective at current point  -- diff 4.163e-17
+[PASS] P2 [adjoint/lightning.qubit] step 4: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 2.047e-16
+[PASS] P2 [adjoint/lightning.qubit] step 4: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 5: objective value PennyLane vs NumPy within 1e-10  -- PL 1.048965288268e-01, NumPy 1.048965288268e-01, diff 9.714e-17, finite True
+[PASS] P2 [adjoint/lightning.qubit] step 5: step_and_cost reported cost == objective at current point  -- diff 4.163e-17
+[PASS] P2 [adjoint/lightning.qubit] step 5: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 1.665e-16
+[PASS] P2 [adjoint/lightning.qubit] step 5: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] step 6: objective value PennyLane vs NumPy within 1e-10  -- PL 1.044772719057e-01, NumPy 1.044772719057e-01, diff 1.388e-16, finite True
+[PASS] P2 [adjoint/lightning.qubit] step 6: step_and_cost reported cost == objective at current point  -- diff 2.776e-17
+[PASS] P2 [adjoint/lightning.qubit] step 6: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 4.441e-16
+[PASS] P2 [adjoint/lightning.qubit] step 6: optimizer update vs NumPy GD update within 1e-10  -- max abs 2.776e-17
+[PASS] P2 [adjoint/lightning.qubit] step 7: objective value PennyLane vs NumPy within 1e-10  -- PL 1.040599435512e-01, NumPy 1.040599435512e-01, diff 5.551e-17, finite True
+[PASS] P2 [adjoint/lightning.qubit] step 7: step_and_cost reported cost == objective at current point  -- diff 2.776e-17
+[PASS] P2 [adjoint/lightning.qubit] step 7: PennyLane gradient vs NumPy analytic within 1e-08  -- max abs 1.110e-16
+[PASS] P2 [adjoint/lightning.qubit] step 7: optimizer update vs NumPy GD update within 1e-10  -- max abs 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] D-017: the 4 unused final-layer omega slots satisfy exact elementwise equality after 8 steps  -- max|delta| 0.000e+00
+[PASS] P2 [adjoint/lightning.qubit] all step values finite (gradients, updates, losses)
+       P2 [adjoint/lightning.qubit] losses over steps: 1.070221e-01, 1.065930e-01, 1.061660e-01, 1.057409e-01, 1.053177e-01, 1.048965e-01, 1.044773e-01, 1.040599e-01   (observations only; not a convergence or quality claim)
+       P2 [adjoint/lightning.qubit] max per-step: grad 4.441e-16  update 2.776e-17  loss 1.943e-16
+[PASS] P2 [backprop] full 8-step trajectory within 1e-09 of the independent NumPy GD trajectory  -- max abs over all steps 0.000e+00
+[PASS] P2 [adjoint] full 8-step trajectory within 1e-07 of the independent NumPy GD trajectory  -- max abs over all steps 2.776e-17
+[PASS] P2 backprop vs adjoint: full trajectory agrees within 1e-07 (exact binary identity NOT required)  -- max traj diff 2.776e-17, max loss diff 1.665e-16
+--------------------------------------------------------------------------
+SUMMARY (each step and trajectory checked independently above)
+  P0 backprop: max grad 5.551e-16  update 6.939e-18  loss 2.220e-16  traj-vs-NumPy 6.939e-18
+  P0 adjoint : max grad 4.441e-16  update 6.939e-18  loss 1.943e-16  traj-vs-NumPy 6.939e-18
+  P0 backprop-vs-adjoint trajectory 0.000e+00  final NumPy-ref loss 1.626265460217e-01
+  P2 backprop: max grad 3.608e-16  update 0.000e+00  loss 1.527e-16  traj-vs-NumPy 0.000e+00
+  P2 adjoint : max grad 4.441e-16  update 2.776e-17  loss 1.943e-16  traj-vs-NumPy 2.776e-17
+  P2 backprop-vs-adjoint trajectory 2.776e-17  final NumPy-ref loss 1.040599435512e-01
+REPRODUCIBILITY FINGERPRINTS (sha256[:16]; compare across runs with tolerance, not assuming binary identity)
+  P0 numpy-ref  traj 0a7c0d0990152f76  losses de6207aa816f98c3
+  P0 backprop  final 4a521f9e9f38e834  losses e335946f91d25d78  final-loss 1.626265460217e-01
+  P0 adjoint   final 4a521f9e9f38e834  losses a41317426b008b7f  final-loss 1.626265460217e-01
+  P2 numpy-ref  traj 0663291a56af459c  losses 4d89d1bf4aac1ce1
+  P2 backprop  final 081a8cef2e7363b6  losses ff812b2aa9be5361  final-loss 1.040599435512e-01
+  P2 adjoint   final 980661bf384807ca  losses f6ef6371ea6314d8  final-loss 1.040599435512e-01
+runtime: 8.27 s
+SYNTHETIC, DATA-INDEPENDENT ENGINEERING VALIDATION (no biological data)
+154/154 checks passed
