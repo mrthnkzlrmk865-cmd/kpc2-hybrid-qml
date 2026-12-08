@@ -10,14 +10,16 @@ Run:  python3 -I scripts/test_filters.py
 """
 import math
 import pathlib
+import re
 import sys
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from src.preprocess.filters import (  # noqa: E402
-    FilterLog, basic_activity_filters, p_activity, to_nM,
+    FilterLog, basic_activity_filters, d005_decision, p_activity, to_nM,
 )
 
 results = []
@@ -128,6 +130,174 @@ basic_activity_filters(df.drop(columns=["data_validity_comment"]), log3,
                        endpoint="IC50", confidence_field="conf")
 skipped3 = [s for s in log3.steps if "SKIPPED" in s.name]
 check("missing validity column is recorded as skipped", len(skipped3) == 1)
+
+# -- T10: unit-step log detail (expected strings written by hand from the contract) --
+# Detail format: "unsupported units: [names] (N row(s)); missing units: N row(s);
+# invalid values with a supported unit: N row(s)" -- only non-empty categories, in this order.
+UNIT_STEP = "convertible concentration unit"
+
+
+def unit_row(i, value=1.0, units="nM"):
+    return dict(id=f"SYN-U{i:02d}", standard_type="IC50", standard_relation="=", standard_value=value,
+                standard_units=units, data_validity_comment=None, canonical_smiles="SYN-STRUCT")
+
+
+def unit_step(rows):
+    df = pd.DataFrame(rows)
+    df["standard_units"] = pd.Series([r["standard_units"] for r in rows], dtype=object)
+    df["standard_value"] = pd.Series([r["standard_value"] for r in rows], dtype=object)
+    lg = FilterLog()
+    out_ = basic_activity_filters(df, lg, endpoint="IC50")
+    st = [s for s in lg.steps if s.name == UNIT_STEP][0]
+    return st, out_, lg
+
+
+def check_unit_step(name, rows, detail, removed, survivors, value_nM):
+    st, out_, _ = unit_step(rows)
+    ok = (st.detail == detail and st.n_removed == removed and list(out_["id"]) == survivors
+          and list(out_["value_nM"]) == value_nM)
+    check(name, ok, f"detail={st.detail!r} removed={st.n_removed} survivors={list(out_['id'])} "
+                    f"value_nM={list(out_['value_nM'])}")
+    return st, out_
+
+
+# A. unsupported units in mixed frames (T10b2 / b3 / b6 regressions)
+st, out_ = check_unit_step("T10 nM + one unsupported unit: name kept in the detail",
+                           [unit_row(1), unit_row(2, units="SYN-UNIT-X")],
+                           "unsupported units: ['SYN-UNIT-X'] (1 row(s))", 1, ["SYN-U01"], [1.0])
+check("T10 the converted column is float64 (failed conversions would be NaN) and the name is still logged",
+      str(out_["value_nM"].dtype) == "float64" and "SYN-UNIT-X" in st.detail)
+check_unit_step("T10 nM + two different unsupported units: both named",
+                [unit_row(1), unit_row(2, units="SYN-UNIT-X"), unit_row(3, units="SYN-UNIT-Y")],
+                "unsupported units: ['SYN-UNIT-X', 'SYN-UNIT-Y'] (2 row(s))", 2, ["SYN-U01"], [1.0])
+check_unit_step("T10 U+00B5 µM (converted) + an unsupported unit: name kept, µM still converts",
+                [unit_row(1, units="µM"), unit_row(2, units="SYN-UNIT-X")],
+                "unsupported units: ['SYN-UNIT-X'] (1 row(s))", 1, ["SYN-U01"], [1000.0])
+check_unit_step("T10 an unsupported unit repeated on three rows: one name, three rows removed",
+                [unit_row(1), unit_row(2, units="SYN-UNIT-X"), unit_row(3, units="SYN-UNIT-X"),
+                 unit_row(4, units="SYN-UNIT-X")],
+                "unsupported units: ['SYN-UNIT-X'] (3 row(s))", 3, ["SYN-U01"], [1.0])
+check_unit_step("T10 only unsupported units (nothing converts): names kept as before",
+                [unit_row(1, units="SYN-UNIT-X"), unit_row(2, units="SYN-UNIT-Y")],
+                "unsupported units: ['SYN-UNIT-X', 'SYN-UNIT-Y'] (2 row(s))", 2, [], [])
+check_unit_step("T10 unit names are kept exactly as given (no strip, no case change)",
+                [unit_row(1), unit_row(2, units="SYN-unit-x "), unit_row(3, units="SYN-UNIT-X")],
+                "unsupported units: ['SYN-UNIT-X', 'SYN-unit-x '] (2 row(s))", 2, ["SYN-U01"], [1.0])
+
+# B. missing units: never logged as 'None' / 'nan' / '<NA>' / 'NaT'
+for label, u in (("None", None), ("np.nan", np.nan), ("pd.NA", pd.NA), ("pd.NaT", pd.NaT), ("''", ""),
+                 ("whitespace", "   ")):
+    st, _ = check_unit_step(f"T10 missing unit {label} -> 'missing units', not an unsupported name",
+                            [unit_row(1), unit_row(2, units=u)], "missing units: 1 row(s)", 1, ["SYN-U01"], [1.0])
+check("T10 no missing-unit placeholder text appears in any missing-unit detail",
+      all(t not in unit_step([unit_row(1), unit_row(2, units=u)])[0].detail
+          for u in (None, np.nan, pd.NA, pd.NaT) for t in ("None", "nan", "<NA>", "NaT")))
+check_unit_step("T10 the TEXT 'None' is a real (unsupported) unit value, not a missing unit",
+                [unit_row(1), unit_row(2, units="None")], "unsupported units: ['None'] (1 row(s))", 1,
+                ["SYN-U01"], [1.0])
+
+# C. invalid values with a supported unit: value errors, not unit errors
+for label, v in (("zero", 0.0), ("negative", -5.0), ("non-numeric text", "SYN-NOT-A-NUMBER"),
+                 ("text 'NaN'", "NaN"), ("+inf", float("inf")), ("-inf", float("-inf")), ("text 'inf'", "inf")):
+    check_unit_step(f"T10 invalid value ({label}) with nM -> 'invalid values', no unit named",
+                    [unit_row(1), unit_row(2, value=v)], "invalid values with a supported unit: 1 row(s)", 1,
+                    ["SYN-U01"], [1.0])
+st, out_, lg = unit_step([unit_row(1), unit_row(2, value=np.nan)])
+nonnull = [s for s in lg.steps if s.name == "non-null standard_value"][0]
+check("T10 a float NaN value is removed earlier by 'non-null standard_value', not by the unit step",
+      nonnull.n_removed == 1 and st.n_removed == 0 and st.detail == "", f"unit detail={st.detail!r}")
+
+# D. everything at once: one reason per row, counts add up, deterministic order
+mixed = [unit_row(1, value=50.0),                          # valid -> survives, 50 nM
+         unit_row(2, units="SYN-UNIT-X"),                  # unsupported
+         unit_row(3, units=None),                          # missing unit
+         unit_row(4, value=0.0),                           # invalid value (not positive)
+         unit_row(5, value="SYN-NOT-A-NUMBER"),            # invalid value (not numeric)
+         unit_row(6, value=-1.0, units="SYN-UNIT-Y"),      # bad unit AND bad value -> unit reason only
+         unit_row(7, units="  ")]                          # missing unit (blank)
+want_mixed = ("unsupported units: ['SYN-UNIT-X', 'SYN-UNIT-Y'] (2 row(s)); missing units: 2 row(s); "
+              "invalid values with a supported unit: 2 row(s)")
+st, out_ = check_unit_step("T10 mixed frame: every category logged, valid row unchanged", mixed, want_mixed, 6,
+                           ["SYN-U01"], [50.0])
+counts = [int(x) for x in re.findall(r"(\d+) row\(s\)", st.detail)]
+check("T10 mixed frame: category counts add up to n_removed (no row counted twice)",
+      sum(counts) == st.n_removed == len(mixed) - 1 and st.n_before == len(mixed) and st.n_after == 1,
+      f"counts={counts} removed={st.n_removed}")
+st_rev = unit_step(list(reversed(mixed)))[0]
+check("T10 mixed frame: detail is identical for a reversed row order (deterministic)", st_rev.detail == want_mixed,
+      st_rev.detail)
+
+# E. the main fixture above
+unit_main = [s for s in steps if s.name == UNIT_STEP][0]
+check("T10 main fixture: mass unit is unsupported, the 0 nM row is an invalid value",
+      unit_main.detail == "unsupported units: ['ug.mL-1'] (1 row(s)); invalid values with a supported unit: "
+                          "1 row(s)" and unit_main.n_removed == 2, unit_main.detail)
+
+# F. T10c: U+00B5 MICRO SIGN and U+03BC GREEK SMALL LETTER MU are the same micro unit (explicit aliases)
+MICRO_SIGN, GREEK_MU = "\u00b5M", "\u03bcM"
+check("T10c fixture: the two micro characters are different codepoints",
+      (ord(MICRO_SIGN[0]), ord(GREEK_MU[0])) == (0xB5, 0x3BC) and MICRO_SIGN != GREEK_MU)
+check("T10c U+00B5: 1 µM -> 1000 nM", to_nM(1, MICRO_SIGN) == 1000.0, repr(to_nM(1, MICRO_SIGN)))
+check("T10c U+03BC: 1 μM -> 1000 nM", to_nM(1, GREEK_MU) == 1000.0, repr(to_nM(1, GREEK_MU)))
+vals = (1, 0.5, 2.5, 1e-3, 123.0)
+check("T10c U+00B5 and U+03BC give equal results for several values",
+      all(to_nM(v, MICRO_SIGN) == to_nM(v, GREEK_MU) == to_nM(v, "uM") for v in vals),
+      str([(to_nM(v, MICRO_SIGN), to_nM(v, GREEK_MU)) for v in vals]))
+check("T10c invalid values stay invalid with either micro character",
+      all(to_nM(b, u) is None for u in (MICRO_SIGN, GREEK_MU) for b in (0, -1.0, "SYN-NOT-A-NUMBER", math.inf)))
+check("T10c no Unicode normalisation or case folding: look-alikes are not converted",
+      all(to_nM(1, u) is None for u in ("\uff4eM", "\u039cM", "\u339b", "\u00b5m", "\u03bcm")),
+      "fullwidth n + M, capital Mu + M, SQUARE MU M, micro + lower-case m")
+for label, micro in (("U+00B5", MICRO_SIGN), ("U+03BC", GREEK_MU)):
+    check_unit_step(f"T10c {label} mixed with an unknown unit: only the unknown row is removed and logged",
+                    [unit_row(1, units=micro), unit_row(2, units="SYN-UNIT-X")],
+                    "unsupported units: ['SYN-UNIT-X'] (1 row(s))", 1, ["SYN-U01"], [1000.0])
+    check_unit_step(f"T10c {label} with a zero value: counted as an invalid value, not as an unsupported unit",
+                    [unit_row(1, units=micro), unit_row(2, value=0.0, units=micro)],
+                    "invalid values with a supported unit: 1 row(s)", 1, ["SYN-U01"], [1000.0])
+
+# G. D-005 decision lookup (pure; the decision itself stays OPEN in docs/SCIENTIFIC_DECISIONS.md)
+D005_TEXT = {
+    ">=300": "Proceed with single-target KPC-2 (D-003).",
+    "150-299": "Proceed, but reduce model capacity, widen cross-validation repeats, and state the limitation "
+               "prominently. Consider D-004.",
+    "<150": "Single-target modelling is not defensible. Take D-004 or reframe the project around the Phase 8 "
+            "diagnostics, which do not need the dataset.",
+}
+D005_ACCEPT = [
+    (0, "<150"), (149, "<150"), (150, "150-299"), (299, "150-299"), (300, ">=300"), (10000, ">=300"),
+    (10**30, ">=300"),
+    (np.int64(150), "150-299"), (np.int32(150), "150-299"), (np.uint8(150), "150-299"),
+    (np.uint64(150), "150-299"),
+]
+for n, band in D005_ACCEPT:
+    r = d005_decision(n)
+    check(f"D-005 count {n!r} ({type(n).__name__}) -> band {band} with the documented action",
+          r.band == band and r.action == D005_TEXT[band], f"{r}")
+check("D-005 boundaries: 149/150 and 299/300 fall in different bands",
+      d005_decision(149).band != d005_decision(150).band and d005_decision(299).band != d005_decision(300).band)
+
+D005_INVALID = [
+    (-1, ValueError), (np.int64(-1), ValueError),
+    (True, TypeError), (False, TypeError), (np.bool_(True), TypeError), (np.bool_(False), TypeError),
+    (2.0, TypeError), (2.5, TypeError), ("150", TypeError), (None, TypeError),
+    (np.nan, TypeError), (pd.NA, TypeError),
+]
+for bad, exc in D005_INVALID:
+    try:
+        d005_decision(bad)
+        got = "no error"
+    except exc:
+        got = exc.__name__
+    except Exception as e:  # noqa: BLE001
+        got = f"wrong {type(e).__name__}"
+    check(f"D-005 invalid count {bad!r} ({type(bad).__name__}) raises {exc.__name__}", got == exc.__name__, got)
+decisions_md = (pathlib.Path(__file__).resolve().parents[1] / "docs" / "SCIENTIFIC_DECISIONS.md").read_text(
+    encoding="utf-8")
+d005_section = decisions_md.split("## D-005", 1)[1].split("\n## ", 1)[0]
+check("D-005 action texts equal the documented table rows",
+      all(f"| {b.replace('>=', '>= ').replace('<1', '< 1')} | {t} |" in d005_section for b, t in D005_TEXT.items()))
+check("D-005 is still OPEN in the decision log", "**Status: OPEN**" in d005_section)
 
 print("\n--- rendered audit trail (synthetic data) ---")
 print(log.to_markdown())

@@ -118,7 +118,7 @@ Neither is relabelled as the other.
 ---
 
 ## D-007 — No filter is applied on an assumed field name
-**Status: CONFIRMED** (code-level, `scripts/test_filters.py`, 20/20 checks)
+**Status: CONFIRMED** (code-level, `scripts/test_filters.py`, 83/83 checks)
 
 The roadmap proposes filtering on `assay_confidence_score`. That field may not
 exist on the ChEMBL `activity` endpoint. `scripts/02_fetch_activities.py`

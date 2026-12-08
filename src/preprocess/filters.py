@@ -13,13 +13,15 @@ RDKit installed. Structure-dependent filters live in `standardize.py`.
 from __future__ import annotations
 
 import math
+import numbers
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Callable
 
 import pandas as pd
 
 __all__ = ["FilterLog", "FilterStep", "to_nM", "p_activity",
-           "basic_activity_filters"]
+           "basic_activity_filters", "D005Decision", "d005_decision"]
 
 
 @dataclass
@@ -85,10 +87,14 @@ class FilterLog:
 # -- unit handling ---------------------------------------------------------
 
 # Multiplicative factors to convert a value in the given unit into nanomolar.
+# Micromolar is accepted as "uM" and with either micro character, listed
+# explicitly (no general Unicode normalisation): U+00B5 MICRO SIGN and
+# U+03BC GREEK SMALL LETTER MU.
 _TO_NM = {
     "nM": 1.0,
     "uM": 1e3,
     "µM": 1e3,
+    "\u03bcM": 1e3,   # U+03BC GREEK SMALL LETTER MU (same unit, T10c)
     "mM": 1e6,
     "M": 1e9,
     "pM": 1e-3,
@@ -98,8 +104,19 @@ _TO_NM = {
 
 def to_nM(value: float, unit: str | None) -> float | None:
     """
-    Convert a concentration to nM, or return None if the unit is not a
-    concentration.
+    Convert a concentration to nM, or return None when the pair cannot be
+    converted. Two separate conditions are checked:
+
+    - unit support: the unit, after stripping surrounding whitespace, must be
+      a key of the conversion table (nM, uM, U+00B5 or U+03BC micro + M, mM,
+      M, pM, fM; case-sensitive). A missing unit (None) or any other unit
+      gives None.
+    - value validity: the value must convert with float() to a finite number
+      greater than zero. A missing, non-numeric, non-finite, zero or negative
+      value gives None, even with a supported unit.
+
+    The return value does not say which condition failed;
+    basic_activity_filters reports that per rejected row.
 
     Mass-based units (ug.mL-1 and similar) are deliberately NOT converted:
     doing so requires the compound's molecular weight and introduces an
@@ -118,11 +135,113 @@ def to_nM(value: float, unit: str | None) -> float | None:
     return v * f if f is not None else None
 
 
+# Why a row failed unit conversion (T10). Exactly one reason per rejected row, the first that
+# applies in this order: the unit is missing, the unit is not supported, the value is invalid.
+MISSING_UNIT, UNSUPPORTED_UNIT, INVALID_VALUE = "missing_unit", "unsupported_unit", "invalid_value"
+
+
+def _is_missing_unit(unit) -> bool:
+    """None/NaN/NA/NaT, or a string that is empty or whitespace-only. Any other string
+    (the text "None" or "nan" included) is a real unit value, not a missing one."""
+    if unit is None:
+        return True
+    if isinstance(unit, str):
+        return not unit.strip()
+    try:
+        return bool(pd.isna(unit))
+    except (TypeError, ValueError):
+        return False
+
+
+def _unit_rejection_reason(value, unit) -> str | None:
+    """
+    Explain a to_nM rejection: None if to_nM converts the pair, otherwise
+    MISSING_UNIT, UNSUPPORTED_UNIT (a present unit to_nM does not know) or
+    INVALID_VALUE (a supported unit with a value to_nM refuses: not numeric,
+    not finite, or not positive). to_nM stays the only acceptance decision.
+    """
+    if to_nM(value, unit) is not None:
+        return None
+    if _is_missing_unit(unit):
+        return MISSING_UNIT
+    if str(unit).strip() not in _TO_NM:
+        return UNSUPPORTED_UNIT
+    return INVALID_VALUE
+
+
+def _unit_step_detail(units, reasons) -> str:
+    """Deterministic detail for the unit step: unsupported unit names exactly as given (sorted,
+    distinct), then row counts per category. The counts add up to the rows the step removes."""
+    n = Counter(r for r in reasons if r is not None)
+    parts = []
+    if n[UNSUPPORTED_UNIT]:
+        names = sorted({u if isinstance(u, str) else repr(u)
+                        for u, r in zip(units, reasons) if r == UNSUPPORTED_UNIT})
+        parts.append(f"unsupported units: {names} ({n[UNSUPPORTED_UNIT]} row(s))")
+    if n[MISSING_UNIT]:
+        parts.append(f"missing units: {n[MISSING_UNIT]} row(s)")
+    if n[INVALID_VALUE]:
+        parts.append(f"invalid values with a supported unit: {n[INVALID_VALUE]} row(s)")
+    return "; ".join(parts)
+
+
 def p_activity(value_nM: float) -> float | None:
     """pX = 9 - log10(X in nM). Used for pIC50 and pKi SEPARATELY."""
     if value_nM is None or value_nM <= 0 or not math.isfinite(value_nM):
         return None
     return 9.0 - math.log10(value_nM)
+
+
+# -- D-005 decision rule ----------------------------------------------------
+
+@dataclass(frozen=True)
+class D005Decision:
+    band: str      # ">=300", "150-299" or "<150"
+    action: str    # the action text of docs/SCIENTIFIC_DECISIONS.md, D-005
+
+
+_D005_ACTIONS = {
+    ">=300": "Proceed with single-target KPC-2 (D-003).",
+    "150-299": "Proceed, but reduce model capacity, widen cross-validation repeats, and state the "
+               "limitation prominently. Consider D-004.",
+    "<150": "Single-target modelling is not defensible. Take D-004 or reframe the project around "
+            "the Phase 8 diagnostics, which do not need the dataset.",
+}
+
+
+def d005_decision(n_unique_compounds: int) -> D005Decision:
+    """
+    Pure lookup of the documented D-005 decision rule
+    (docs/SCIENTIFIC_DECISIONS.md): >= 300 / 150-299 / < 150 unique usable
+    KPC-2 compounds. It only maps a count the caller supplies to the
+    documented band and action text.
+
+    This function is pure and deterministic: the same count always yields the
+    same ``D005Decision``, it has no side effects, it reads no file and makes
+    no network request (it fetches and counts nothing), and it does **not**
+    close D-005 or prove real-data feasibility. D-005 stays OPEN until the
+    documented rule is applied to a real, reported count. The thresholds are
+    heuristics, not guarantees.
+
+    Input contract:
+
+    - Accepted: a non-negative integer. This means a Python ``int`` or any
+      other ``numbers.Integral`` subtype, including the NumPy integer family
+      (``np.int64``, ``np.int32``, ``np.uint8``, ``np.uint64`` and the rest).
+      Arbitrarily large Python integers are accepted.
+    - ``bool`` and ``numpy.bool_`` are rejected with TypeError even though they
+      are integer-like, because a truth value is not a compound count.
+    - Any non-integral value -- ``float`` (even an integer-valued ``300.0``),
+      ``str``, ``None``, NaN, ``pd.NA`` -- raises TypeError.
+    - A negative integral value raises ValueError.
+    """
+    n = n_unique_compounds
+    if isinstance(n, bool) or not isinstance(n, numbers.Integral):
+        raise TypeError(f"d005_decision: the count must be an integer, got {type(n).__name__} {n!r}")
+    if n < 0:
+        raise ValueError(f"d005_decision: the count must be >= 0, got {n}")
+    band = ">=300" if n >= 300 else ("150-299" if n >= 150 else "<150")
+    return D005Decision(band, _D005_ACTIONS[band])
 
 
 # -- the standard activity filter chain ------------------------------------
@@ -137,6 +256,21 @@ def basic_activity_filters(df: pd.DataFrame, log: FilterLog, *,
     `confidence_field` must be a field name that was OBSERVED in the schema
     probe (reports/activity_schema_*.json). If None, the confidence filter is
     skipped and that omission is recorded in the log rather than hidden.
+
+    The "convertible concentration unit" step removes every row `to_nM`
+    rejects and gives each removed row ONE reason, the first that applies:
+    missing unit (None/NaN/NA/NaT or a blank string), unsupported unit (any
+    other unit `to_nM` does not know, the text "None" included), invalid
+    value (a supported unit with a value `to_nM` refuses: not numeric, not
+    finite or not positive). A row with both a unit problem and a value
+    problem is counted once, under its unit reason. The step's n_removed is
+    the number of distinct rejected rows, and the category counts add up to
+    it. Its detail is deterministic (independent of row order): the
+    unsupported unit names exactly as given, distinct and sorted, then the
+    row count of each non-empty category in a fixed order, e.g.
+    "unsupported units: ['ug.mL-1'] (2 row(s)); missing units: 1 row(s);
+    invalid values with a supported unit: 1 row(s)". The detail is "" when
+    nothing is removed.
     """
     d = df.copy()
 
@@ -154,17 +288,21 @@ def basic_activity_filters(df: pd.DataFrame, log: FilterLog, *,
                   "a missing value cannot be modelled",
                   lambda x: x["standard_value"].notna())
 
-    # Unit conversion, with unconvertible units counted explicitly.
-    d["value_nM"] = [to_nM(v, u) for v, u in
-                     zip(d.get("standard_value"), d.get("standard_units"))]
-    bad_units = sorted(set(
-        str(u) for u, v in zip(d.get("standard_units"), d["value_nM"])
-        if v is None))
+    # Unit conversion, with every rejected row explained. The reasons are taken from the
+    # ORIGINAL value/unit pairs, row-aligned and before the result becomes a column: once any
+    # value converts, the column is float64 and failed conversions are NaN, not None.
+    values, units = list(d.get("standard_value")), list(d.get("standard_units"))
+    converted = [to_nM(v, u) for v, u in zip(values, units)]
+    reasons = [_unit_rejection_reason(v, u) if c is None else None
+               for v, u, c in zip(values, units, converted)]
+    if any((c is None) != (r is not None) for c, r in zip(converted, reasons)):
+        raise RuntimeError("basic_activity_filters: unit rejection reasons disagree with to_nM")
+    d["value_nM"] = converted
     d = log.apply(d, "convertible concentration unit",
                   "mass-based or unknown units need molecular weight to "
                   "convert, which is an added assumption",
                   lambda x: x["value_nM"].notna(),
-                  detail=f"unconvertible units seen: {bad_units}" if bad_units else "")
+                  detail=_unit_step_detail(units, reasons))
 
     if "data_validity_comment" in d.columns:
         d = log.apply(d, "no adverse data_validity_comment",
