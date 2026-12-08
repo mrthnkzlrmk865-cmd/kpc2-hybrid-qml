@@ -149,7 +149,7 @@ conda env create -f environment.yml
 
 ```powershell
 python -I scripts\test_numpy_sim.py            # expect 10/10
-python -I scripts\test_filters.py              # expect 20/20
+python -I scripts\test_filters.py              # expect 83/83
 python -I scripts\test_reference_circuit.py    # expect 28/28
 python -I scripts\14_pennylane_source_parity.py  # expect 6/6
 ```
@@ -269,7 +269,7 @@ any step logged `SKIPPED`, which means a proposed filter could not be applied.
 |---|---|
 | ≥ 300 | proceed with single-target KPC-2 |
 | 150–299 | proceed with reduced capacity; state the limitation prominently |
-| < 150 | single-target modelling is not defensible; consider class A pooling (D-004) with target identity as an explicit feature |
+| < 150 | single-target modelling is not defensible; consider the D-004 contingency — class A pooling (TEM-1, SHV-1, CTX-M-15, KPC-2 with target identity as an explicit feature) **only on the conditions set out in D-004** in `docs\SCIENTIFIC_DECISIONS.md`, or reframe the project around the Phase 8 diagnostics. Class A pooling is a contingency, not an automatic step. |
 
 Record the outcome in `docs\RESEARCH_LOG.md` **before** proceeding.
 
