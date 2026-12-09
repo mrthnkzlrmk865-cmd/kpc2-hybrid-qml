@@ -186,6 +186,22 @@ class ChemblClient:
                      *, page_size: int = 1000,
                      max_records: int | None = None,
                      prov: Provenance | None = None) -> Iterator[dict]:
+        """
+        Yield records page by page, in page order, exactly as returned.
+
+        `max_records`: None = no limit; 0 = yield nothing and request no page;
+        N > 0 = yield at most N records; negative = ValueError (raised when
+        iteration starts, before any request). `prov.n_records` is set before
+        each record is yielded, so it always equals the number of records
+        delivered so far, also when the limit stops iteration mid-page or the
+        caller closes the generator early.
+        """
+        if max_records is not None and max_records < 0:
+            raise ValueError(f"iter_records: max_records must be None or >= 0, got {max_records!r}")
+        if prov is not None:
+            prov.n_records = 0
+        if max_records == 0:
+            return
         p = dict(params)
         p["limit"] = page_size
         p.setdefault("offset", 0)
@@ -205,12 +221,12 @@ class ChemblClient:
             key = self._collection_key(endpoint, data)
             records = data.get(key, []) if key else []
             for rec in records:
-                yield rec
                 fetched += 1
+                if prov is not None:
+                    prov.n_records = fetched  # counted before delivery
+                yield rec
                 if max_records is not None and fetched >= max_records:
                     return
-            if prov is not None:
-                prov.n_records = fetched
 
             nxt = meta.get("next")
             if not nxt or not records:
