@@ -246,7 +246,13 @@ class ChemblClient:
 
         Existing files are never overwritten: the timestamp makes each
         retrieval a new, immutable artifact.
+
+        A negative `max_records` raises ValueError before anything else: no
+        directory is created, no timestamp or provenance is made, and no
+        request (release or records) is sent. None and 0 behave as before.
         """
+        if max_records is not None and max_records < 0:
+            raise ValueError(f"fetch_to_raw: max_records must be None or >= 0, got {max_records!r}")
         out_dir = pathlib.Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
