@@ -23,19 +23,24 @@ fields, for successful and failed results), that original input columns and the
 input frame are left unchanged, row alignment under non-contiguous and duplicate
 index labels, one standardizer call per row in row order, `smiles_col`
 selection, keyword-argument forwarding, the empty-frame and missing-column
-behaviour, and that no RDKit name is accessed on this path.
+behaviour, and that no RDKit name is accessed on this path. It also covers the
+output-column collision guard: an input that already has any of the nine output
+columns raises ValueError naming every colliding column in output order, before
+the RDKit gate and before any standardizer call, with no output and the input
+unchanged; inputs without collisions keep the normal path.
 
 WHAT THIS DOES NOT ESTABLISH: anything about RDKit, SMILES parsing or chemistry;
 canonical SMILES, stereochemistry, tautomer handling, molecular weight or
-scaffold calculation (standardize_smiles itself is never executed); behaviour
-when an input column already has one of the nine output names (not asserted
-here); any production integration of standardize_frame (T7h stays SPEC_ONLY /
-NOT CONFIRMED); nothing about D-005, Phase 2 or Phase 6.
+scaffold calculation (standardize_smiles itself is never executed); output
+dtypes (not asserted); any production integration of standardize_frame (T7h
+stays SPEC_ONLY / NOT CONFIRMED); nothing about D-005, Phase 2 or Phase 6.
 
 Run:  python3 -I -B scripts/test_standardize_frame_contract.py
 """
+import ast
 import math
 import pathlib
+import re
 import sys
 from unittest import mock
 
@@ -241,6 +246,135 @@ out9b, err9b, calls9b = run(df9, smiles_col="SYN-absent-column")
 check("9. missing custom smiles_col: KeyError naming that column, zero standardizer calls",
       type(err9b) is KeyError and "SYN-absent-column" in str(err9b) and calls9b == [])
 check("9. the input frame is unchanged after the failed call", unchanged(df9, snap9))
+
+# -- output-column collisions ------------------------------------------------------------
+# An input that already has a standardization output column must be rejected, not
+# overwritten. The guard must run before the RDKit gate and before any standardizer
+# call. Sentinels are opaque; no structure is involved.
+gate_calls = []
+
+
+def run_guarded(df, *, real_gate=False, **kwargs):
+    """Like run(), but the RDKit gate is a recording no-op (or, with real_gate=True, the
+    module's own _require_rdkit, left unpatched)."""
+    calls.clear()
+    returned.clear()
+    gate_calls.clear()
+    patches = [mock.patch.object(standardize, "standardize_smiles", stub_standardize_smiles)]
+    if not real_gate:
+        patches.append(mock.patch.object(standardize, "_require_rdkit",
+                                         lambda: gate_calls.append("gate")))
+    patches += [mock.patch.object(standardize, n, Tripwire(n), create=True) for n in RDKIT_NAMES]
+    out, err = None, None
+    for p in patches:
+        p.start()
+    try:
+        out = standardize.standardize_frame(df, **kwargs)
+    except Exception as e:  # noqa: BLE001
+        err = e
+    finally:
+        for p in reversed(patches):
+            p.stop()
+    return out, err, list(calls), list(gate_calls)
+
+
+COLLISION_MSG = re.compile(r"input already has standardization output column\(s\) (\[[^\]]*\]);")
+
+
+def listed(err):
+    m = COLLISION_MSG.search(str(err)) if err is not None else None
+    return ast.literal_eval(m.group(1)) if m else None
+
+
+def expected_message(cols):
+    return (f"standardize_frame: input already has standardization output column(s) {cols}; "
+            f"refusing to overwrite them. Rename or drop them before standardizing. "
+            f"Output columns are {OUTPUT_COLUMNS}.")
+
+
+check("collision: STANDARDIZATION_OUTPUT_COLUMNS is exactly the nine documented fields, in order",
+      standardize.STANDARDIZATION_OUTPUT_COLUMNS == tuple(OUTPUT_COLUMNS),
+      f"{standardize.STANDARDIZATION_OUTPUT_COLUMNS}")
+
+# 1. single collision on "scaffold", holding an opaque sentinel object
+SENTINEL = object()
+dfc1 = pd.DataFrame({"canonical_smiles": ["SYN-STRUCT-A", "SYN-STRUCT-B"],
+                     "scaffold": [SENTINEL, "SYN-PRE-SCAFFOLD-SENTINEL"],  # list: no realignment
+                     "SYN-value": [1.0, 2.0]}, index=[9, 3])
+snapc1 = snapshot(dfc1)
+outc1, errc1, callsc1, gatec1 = run_guarded(dfc1)
+check("collision 1: existing 'scaffold' column -> ValueError naming exactly ['scaffold']",
+      type(errc1) is ValueError and listed(errc1) == ["scaffold"]
+      and str(errc1) == expected_message(["scaffold"]), f"{type(errc1).__name__}: {errc1}")
+check("collision 1: no output frame returned", outc1 is None)
+check("collision 1: zero standardizer calls and the RDKit gate is never reached (guard runs first)",
+      callsc1 == [] and gatec1 == [], f"calls {callsc1}, gate {gatec1}")
+check("collision 1: input unchanged after the exception (values, columns, index, dtypes, "
+      "sentinel identity)",
+      unchanged(dfc1, snapc1) and dfc1["scaffold"].iloc[0] is SENTINEL
+      and dfc1["scaffold"].iloc[1] == "SYN-PRE-SCAFFOLD-SENTINEL")
+
+# 2. several collisions, given in a scrambled frame order -> canonical order in the message
+dfc2 = pd.DataFrame({"std_failure_reason": ["SYN-PRE-1"], "canonical_smiles": ["SYN-STRUCT-A"],
+                     "std_ok": ["SYN-PRE-2"], "scaffold": ["SYN-PRE-3"], "std_smiles": ["SYN-PRE-4"]})
+snapc2 = snapshot(dfc2)
+want2 = ["std_smiles", "scaffold", "std_ok", "std_failure_reason"]
+outc2, errc2, callsc2, gatec2 = run_guarded(dfc2)
+check("collision 2: four collisions -> complete, exact message, columns in canonical output order",
+      type(errc2) is ValueError and listed(errc2) == want2 and str(errc2) == expected_message(want2),
+      f"{errc2}")
+check("collision 2: no output, zero standardizer calls, gate not reached, input unchanged",
+      outc2 is None and callsc2 == [] and gatec2 == [] and unchanged(dfc2, snapc2))
+msgs = set()
+for cols in (list(dfc2.columns), list(reversed(dfc2.columns)),
+             sorted(dfc2.columns), ["canonical_smiles", "std_ok", "std_smiles", "std_failure_reason",
+                                    "scaffold"]):
+    _, e, _, _ = run_guarded(dfc2[cols])
+    msgs.add(str(e))
+check("collision 2: message is identical for every input column order (deterministic)",
+      msgs == {expected_message(want2)}, f"{len(msgs)} distinct message(s)")
+
+dfc_all = pd.DataFrame({c: ["SYN-PRE"] for c in reversed(OUTPUT_COLUMNS)}
+                       | {"canonical_smiles": ["SYN-STRUCT-A"]})
+_, errc_all, callsc_all, gatec_all = run_guarded(dfc_all)
+check("collision: all nine output columns present -> all nine listed, in canonical order",
+      type(errc_all) is ValueError and listed(errc_all) == OUTPUT_COLUMNS
+      and callsc_all == [] and gatec_all == [])
+dfc_empty = pd.DataFrame({"canonical_smiles": pd.Series([], dtype=object),
+                          "std_mw": pd.Series([], dtype="float64")})
+_, errc_e, callsc_e, gatec_e = run_guarded(dfc_empty)
+check("collision: also rejected for a zero-row frame",
+      type(errc_e) is ValueError and listed(errc_e) == ["std_mw"] and callsc_e == [] and gatec_e == [])
+dfc_sc = pd.DataFrame({"std_smiles": ["SYN-STRUCT-A"]})
+_, errc_sc, callsc_sc, gatec_sc = run_guarded(dfc_sc, smiles_col="std_smiles")
+check("collision: smiles_col that is itself an output name is rejected, not overwritten",
+      type(errc_sc) is ValueError and listed(errc_sc) == ["std_smiles"] and callsc_sc == [])
+
+# guard precedes the real RDKit gate: with _require_rdkit unpatched, a collision is still a
+# ValueError (where RDKit is absent, reaching the gate would raise ImportError instead)
+_, errc_g, callsc_g, _ = run_guarded(dfc1, real_gate=True)
+check("collision: with the real, unpatched RDKit gate the collision ValueError is raised "
+      "(not ImportError), with zero standardizer calls",
+      type(errc_g) is ValueError and listed(errc_g) == ["scaffold"] and callsc_g == [],
+      f"{type(errc_g).__name__}; rdkit available: {standardize._HAVE_RDKIT}")
+
+# 6. no collision -> unchanged successful path; matching is exact, so look-alike names pass
+dfn = pd.DataFrame({"canonical_smiles": ["SYN-STRUCT-A", "SYN-STRUCT-FAIL-1"],
+                    "Scaffold": ["SYN-PRE-1", "SYN-PRE-2"], "scaffold ": ["SYN-PRE-3", "SYN-PRE-4"],
+                    "std_smiles_original": ["SYN-PRE-5", "SYN-PRE-6"]}, index=[5, 5])
+snapn = snapshot(dfn)
+outn, errn, callsn, gaten = run_guarded(dfn)
+check("no collision (look-alike names 'Scaffold', 'scaffold ', 'std_smiles_original'): successful "
+      "path, gate reached once, one call per row",
+      errn is None and gaten == ["gate"] and [v for v, _ in callsn] == list(dfn["canonical_smiles"]),
+      f"{errn!r}")
+check("no collision: output = input columns unchanged + the nine output fields, values mapped",
+      list(outn.columns) == list(dfn.columns) + OUTPUT_COLUMNS
+      and outn[list(dfn.columns)].equals(dfn) and list(outn.index) == [5, 5]
+      and list(outn["scaffold"]) == ["SYN-SCAF-1", None]
+      and list(outn["std_ok"]) == [True, False]
+      and list(outn["std_failure_reason"]) == [None, "SYN-failure-parse"]
+      and unchanged(dfn, snapn))
 
 # -- mock scope ------------------------------------------------------------------------
 check("no RDKit name (Chem, Descriptors, MurckoScaffold, rdMolStandardize) touched in any case",
