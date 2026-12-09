@@ -117,21 +117,44 @@ def standardize_smiles(smiles: str, *, canonical_tautomer: bool = True
                                      failure_reason=f"exception:{type(exc).__name__}")
 
 
+# The columns standardize_frame() adds, in this order, each paired with the
+# StandardizationResult field it is filled from.
+_STANDARDIZATION_OUTPUT_FIELDS = (
+    ("std_smiles", "std_smiles"),
+    ("std_smiles_no_stereo", "std_smiles_no_stereo"),
+    ("scaffold", "scaffold"),
+    ("std_mw", "mw"),
+    ("std_n_fragments", "n_fragments"),
+    ("std_had_charge", "had_charge"),
+    ("std_tautomer_changed", "tautomer_changed"),
+    ("std_ok", "ok"),
+    ("std_failure_reason", "failure_reason"),
+)
+STANDARDIZATION_OUTPUT_COLUMNS = tuple(col for col, _ in _STANDARDIZATION_OUTPUT_FIELDS)
+
+
 def standardize_frame(df: pd.DataFrame, smiles_col: str = "canonical_smiles",
                       **kwargs) -> pd.DataFrame:
-    """Add standardization columns; keep every original column untouched."""
+    """
+    Add standardization columns; keep every original column untouched.
+
+    The added columns are STANDARDIZATION_OUTPUT_COLUMNS, appended in that
+    order. If `df` already has any of them, ValueError is raised naming every
+    colliding column in that order: existing values are never overwritten,
+    dropped or renamed. This check runs first, before the RDKit dependency
+    check and before any standardize_smiles() call; `df` is not modified.
+    """
+    collisions = [c for c in STANDARDIZATION_OUTPUT_COLUMNS if c in df.columns]
+    if collisions:
+        raise ValueError(
+            f"standardize_frame: input already has standardization output column(s) "
+            f"{collisions}; refusing to overwrite them. Rename or drop them before "
+            f"standardizing. Output columns are {list(STANDARDIZATION_OUTPUT_COLUMNS)}.")
     _require_rdkit()
     recs = [standardize_smiles(s, **kwargs) for s in df[smiles_col]]
     out = df.copy()
-    out["std_smiles"] = [r.std_smiles for r in recs]
-    out["std_smiles_no_stereo"] = [r.std_smiles_no_stereo for r in recs]
-    out["scaffold"] = [r.scaffold for r in recs]
-    out["std_mw"] = [r.mw for r in recs]
-    out["std_n_fragments"] = [r.n_fragments for r in recs]
-    out["std_had_charge"] = [r.had_charge for r in recs]
-    out["std_tautomer_changed"] = [r.tautomer_changed for r in recs]
-    out["std_ok"] = [r.ok for r in recs]
-    out["std_failure_reason"] = [r.failure_reason for r in recs]
+    for col, field_name in _STANDARDIZATION_OUTPUT_FIELDS:
+        out[col] = [getattr(r, field_name) for r in recs]
     return out
 
 
