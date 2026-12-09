@@ -30,13 +30,18 @@ __all__ = ["load_raw_records"]
 _MAX_POSITIONS_LISTED = 10
 
 
+class _DuplicateJSONKeyError(ValueError):
+    """Raised only by _reject_duplicate_keys, so load_raw_records can tell a
+    duplicate key apart from any other ValueError the JSON decoder raises."""
+
+
 def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
     """json object hook: a repeated key would otherwise keep only its last value,
     silently discarding the earlier ones. Applies at every nesting level."""
     obj: dict = {}
     for key, value in pairs:
         if key in obj:
-            raise ValueError(f"duplicate key {key!r} in a JSON object")
+            raise _DuplicateJSONKeyError(f"duplicate key {key!r} in a JSON object")
         obj[key] = value
     return obj
 
@@ -73,6 +78,9 @@ def load_raw_records(path: str | os.PathLike) -> pd.DataFrame:
       the decoder's line and column.
     - A key repeated within one JSON object, at any depth: ValueError (JSON
       decoding would otherwise silently keep only the last value).
+    - Any other ValueError from the decoder (e.g. an integer literal longer
+      than the interpreter's int max-str-digits limit): ValueError naming the
+      file and the underlying reason. It is never reported as a duplicate key.
     - A top-level value that is not an array: ValueError naming its JSON type.
     - Array elements that are not objects: ValueError naming the position of
       the first offending element, the offending positions (up to 10 listed)
@@ -93,8 +101,11 @@ def load_raw_records(path: str | os.PathLike) -> pd.DataFrame:
     except json.JSONDecodeError as e:
         raise ValueError(f"load_raw_records: {path} is not valid JSON "
                          f"(line {e.lineno}, column {e.colno}): {e.msg}") from e
-    except ValueError as e:  # duplicate key, raised by the object hook
+    except _DuplicateJSONKeyError as e:  # raised by the object hook, and only there
         raise ValueError(f"load_raw_records: {path}: {e}") from e
+    except ValueError as e:  # any other decoder failure, e.g. an integer over the digit limit
+        raise ValueError(f"load_raw_records: {path} could not be decoded as JSON "
+                         f"({type(e).__name__}): {e}") from e
 
     if not isinstance(data, list):
         raise ValueError(f"load_raw_records: {path}: top-level JSON value is "

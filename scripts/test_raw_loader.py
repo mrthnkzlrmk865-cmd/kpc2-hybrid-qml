@@ -30,11 +30,13 @@ import pathlib
 import re
 import sys
 import tempfile
+from unittest import mock
 
 import pandas as pd
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
+from src.preprocess import raw_loader  # noqa: E402
 from src.preprocess.raw_loader import load_raw_records  # noqa: E402
 
 results = []
@@ -257,6 +259,53 @@ for label, text in {"top-level record": '[{"SYN-field-A": 1, "SYN-field-A": 2}]'
     e = expect_error(lambda t=text: load_raw_records(write_file(t)))
     check(f"duplicate key in a {label} -> ValueError, not a silently kept last value",
           type(e) is ValueError and "duplicate key" in str(e), f"{e}")
+
+# -- decoder ValueErrors other than duplicate keys are not mislabelled ---------
+# A duplicate key must be the only ValueError reported as one. The first check
+# isolates the loader's classification with a mocked decoder failure, so it does
+# not depend on any interpreter limit; the second uses a real decoder ValueError
+# (an integer over a digit limit this test sets itself, then restores).
+e = expect_error(lambda: load_raw_records(write_file('[{"SYN-field-A": 1, "SYN-field-A": 2}]')))
+check("duplicate key error is chained from the dedicated _DuplicateJSONKeyError",
+      type(e) is ValueError and type(e.__cause__) is raw_loader._DuplicateJSONKeyError,
+      f"cause {type(e.__cause__).__name__}")
+
+p = write_json([{"SYN-field-A": 1}])
+mock_err = ValueError("SYN-synthetic decoder failure")
+with mock.patch.object(raw_loader.json, "loads", side_effect=mock_err):
+    e = expect_error(lambda: load_raw_records(p))
+check("mocked non-duplicate decoder ValueError -> ValueError with path and reason, "
+      "not labelled as a duplicate key",
+      type(e) is ValueError and "duplicate key" not in str(e)
+      and "could not be decoded as JSON (ValueError): SYN-synthetic decoder failure" in str(e)
+      and p.name in str(e) and e.__cause__ is mock_err, f"{e}")
+
+mock_dec = json.JSONDecodeError("SYN-synthetic syntax error", "SYN\nSYN", 5)
+with mock.patch.object(raw_loader.json, "loads", side_effect=mock_dec):
+    e = expect_error(lambda: load_raw_records(p))
+check("mocked JSONDecodeError still takes the invalid-JSON path with line and column",
+      type(e) is ValueError and "is not valid JSON (line 2, column 2): SYN-synthetic syntax error"
+      in str(e) and e.__cause__ is mock_dec, f"{e}")
+check("json.loads is restored after mocking", raw_loader.json.loads is json.loads
+      and not isinstance(json.loads, mock.Mock))
+
+if hasattr(sys, "set_int_max_str_digits"):
+    old_limit = sys.get_int_max_str_digits()
+    p = write_file('[{"SYN-field-A": 1' + "0" * 700 + "}]")
+    try:
+        sys.set_int_max_str_digits(640)
+        e = expect_error(lambda: load_raw_records(p))
+    finally:
+        sys.set_int_max_str_digits(old_limit)
+    check("real decoder ValueError (701-digit integer, limit 640) -> not a duplicate key, "
+          "path and underlying reason kept",
+          type(e) is ValueError and "duplicate key" not in str(e)
+          and "could not be decoded as JSON (ValueError)" in str(e) and p.name in str(e)
+          and "digits" in str(e) and type(e.__cause__) is ValueError
+          and not isinstance(e.__cause__, raw_loader._DuplicateJSONKeyError), f"{e}")
+    check("interpreter digit limit restored", sys.get_int_max_str_digits() == old_limit)
+else:
+    check("real digit-limit case skipped: interpreter has no int max-str-digits limit", True)
 
 # -- provenance sidecar stays separate; nothing is added -----------------------
 side_records = [{"SYN-field-A": 1}, {"SYN-field-A": 2}]
