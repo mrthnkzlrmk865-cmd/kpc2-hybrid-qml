@@ -123,7 +123,7 @@ class ChemblClient:
 
         raise ChemblUnavailableError(
             f"could not reach {url} after {self.max_retries} attempts: {last_exc}"
-        )
+        ) from last_exc
 
     # -- metadata ---------------------------------------------------------
     def status(self) -> dict:
