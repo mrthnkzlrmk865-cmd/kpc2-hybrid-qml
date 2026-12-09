@@ -13,7 +13,8 @@ Contract checked (from the module docstring and _get):
   no retry, no sleep;
 - transient statuses and requests exceptions are retried with backoff 2**attempt
   seconds (1.0, 2.0, ...) between attempts, never after the last one; max_retries is
-  the TOTAL number of attempts; exhaustion raises ChemblUnavailableError;
+  the TOTAL number of attempts; exhaustion raises ChemblUnavailableError; when
+  request exceptions exhaust the attempts, the final exception is its __cause__;
 - a success returns (response.json(), status) after one json() call;
 - other HTTP errors propagate from raise_for_status() without retry;
 - max_retries must be an integer >= 1 (bool and float rejected), checked before any
@@ -222,9 +223,38 @@ check("G. three exceptions with max_retries=3: exactly 3 attempts, sleeps [1.0, 
 check("G. ChemblUnavailableError naming the request URL, the attempt count and the final exception",
       type(err) is ChemblUnavailableError and URL in str(err) and "after 3 attempts" in str(err)
       and "SYN-final-connection-error" in str(err) and "SYN-t1" not in str(err), f"{err}")
+check("G. __cause__ is the exact final exception object (explicit chaining, context suppressed)",
+      err is not None and err.__cause__ is final_exc and err.__suppress_context__ is True,
+      f"{err.__cause__!r}" if err is not None else "no error")
+same_exc = [requests.Timeout(f"SYN-same-{i}") for i in range(4)]
+out, err = call_get(4, list(same_exc))
+check("G. four Timeouts with max_retries=4: 4 attempts, sleeps [1.0, 2.0, 4.0], cause is the 4th object",
+      type(err) is ChemblUnavailableError and len(state["calls"]) == 4
+      and state["sleeps"] == [1.0, 2.0, 4.0] and err.__cause__ is same_exc[3]
+      and all(err.__cause__ is not e for e in same_exc[:3]), f"{err.__cause__!r}")
+mixed_final = requests.ConnectionError("SYN-mixed-final-conn")
+mixed_first = requests.Timeout("SYN-mixed-first-timeout")
+out, err = call_get(2, [mixed_first, mixed_final])
+check("G. Timeout then ConnectionError (max_retries=2): cause is the final ConnectionError, not the Timeout",
+      type(err) is ChemblUnavailableError and err.__cause__ is mixed_final
+      and err.__cause__ is not mixed_first and type(err.__cause__) is requests.ConnectionError
+      and len(state["calls"]) == 2 and state["sleeps"] == [1.0], f"{err.__cause__!r}")
+check("G. mixed case message still names URL, attempt count and final exception text only",
+      err is not None and URL in str(err) and "after 2 attempts" in str(err)
+      and "SYN-mixed-final-conn" in str(err) and "SYN-mixed-first-timeout" not in str(err), f"{err}")
+out, err = call_get(1, [requests.ConnectionError("SYN-only")])
+check("G. max_retries=1 with one exception: one attempt, no sleep, that exception is the cause",
+      type(err) is ChemblUnavailableError and len(state["calls"]) == 1 and state["sleeps"] == []
+      and isinstance(err.__cause__, requests.ConnectionError) and str(err.__cause__) == "SYN-only")
 out, err = call_get(2, [requests.ConnectionError("SYN-c1"), FakeResponse(503)])
 check("G. an exception followed by an exhausted transient status: ChemblUnavailableError for the status",
       type(err) is ChemblUnavailableError and "HTTP 503" in str(err) and state["sleeps"] == [1.0])
+check("G. ... and that status error has no request-exception cause or context attached",
+      err is not None and err.__cause__ is None and err.__context__ is None,
+      f"cause={err.__cause__!r} context={err.__context__!r}" if err is not None else "")
+out, err = call_get(3, [FakeResponse(503), FakeResponse(503), FakeResponse(504)])
+check("E/G. pure transient-status exhaustion: no __cause__ and no __context__",
+      type(err) is ChemblUnavailableError and err.__cause__ is None and err.__context__ is None)
 
 # -- H. non-transient HTTP errors ------------------------------------------------------------------
 for status in (404, 400, 410):
