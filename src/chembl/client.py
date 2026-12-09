@@ -23,6 +23,7 @@ which `requests` honours automatically.
 from __future__ import annotations
 
 import json
+import numbers
 import pathlib
 import time
 from dataclasses import dataclass, field, asdict
@@ -72,6 +73,14 @@ class ChemblClient:
     def __init__(self, base_url: str = BASE_URL, *,
                  timeout: int = 60, max_retries: int = 4,
                  pause: float = 0.25) -> None:
+        # max_retries is the total number of request attempts per _get() call
+        # (range(max_retries)), so it must be an integer >= 1; 0 would mean no
+        # request at all. bool is rejected although it subclasses int.
+        if (isinstance(max_retries, bool) or not isinstance(max_retries, numbers.Integral)
+                or max_retries < 1):
+            raise ValueError(
+                f"ChemblClient: max_retries is the total number of request attempts and "
+                f"must be an integer >= 1, got {type(max_retries).__name__} {max_retries!r}")
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.max_retries = max_retries
