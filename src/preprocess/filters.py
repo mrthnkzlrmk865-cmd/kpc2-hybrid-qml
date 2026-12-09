@@ -21,7 +21,8 @@ from typing import Callable
 import pandas as pd
 
 __all__ = ["FilterLog", "FilterStep", "to_nM", "p_activity",
-           "basic_activity_filters", "D005Decision", "d005_decision"]
+           "basic_activity_filters", "REQUIRED_INPUT_COLUMNS",
+           "D005Decision", "d005_decision"]
 
 
 @dataclass
@@ -246,6 +247,14 @@ def d005_decision(n_unique_compounds: int) -> D005Decision:
 
 # -- the standard activity filter chain ------------------------------------
 
+# Columns basic_activity_filters() reads unconditionally, in the order the
+# chain first uses them. A missing-column error lists the missing ones in
+# this same order. Optional columns (data_validity_comment, the confidence
+# field) are not listed here: their absence is a logged skip, not an error.
+REQUIRED_INPUT_COLUMNS = ("standard_type", "standard_relation", "standard_value",
+                          "standard_units", "canonical_smiles")
+
+
 def basic_activity_filters(df: pd.DataFrame, log: FilterLog, *,
                            endpoint: str,
                            confidence_field: str | None = None,
@@ -271,7 +280,24 @@ def basic_activity_filters(df: pd.DataFrame, log: FilterLog, *,
     "unsupported units: ['ug.mL-1'] (2 row(s)); missing units: 1 row(s);
     invalid values with a supported unit: 1 row(s)". The detail is "" when
     nothing is removed.
+
+    Input contract: `df` must contain every column in REQUIRED_INPUT_COLUMNS
+    (standard_type, standard_relation, standard_value, standard_units,
+    canonical_smiles). This is checked before anything else: if any are
+    missing, ValueError is raised naming ALL missing columns, in the order of
+    REQUIRED_INPUT_COLUMNS, before any filter runs, before anything is added
+    to `log`, and without modifying `df`. Only column presence is checked,
+    not values or dtypes; a frame with every required column and zero rows
+    goes through the normal chain. data_validity_comment and the confidence
+    field remain optional (their absence is recorded as a SKIPPED step).
     """
+    missing = [c for c in REQUIRED_INPUT_COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError(
+            f"basic_activity_filters: missing required input column(s) {missing}; "
+            f"required columns are {list(REQUIRED_INPUT_COLUMNS)}. Nothing was filtered "
+            f"and nothing was logged.")
+
     d = df.copy()
 
     d = log.apply(d, "standard_type matches endpoint",

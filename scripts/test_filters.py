@@ -8,6 +8,7 @@ remove and that the audit trail adds up.
 
 Run:  python3 -I scripts/test_filters.py
 """
+import ast
 import math
 import pathlib
 import re
@@ -19,7 +20,7 @@ import pandas as pd
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from src.preprocess.filters import (  # noqa: E402
-    FilterLog, basic_activity_filters, d005_decision, p_activity, to_nM,
+    REQUIRED_INPUT_COLUMNS, FilterLog, basic_activity_filters, d005_decision, p_activity, to_nM,
 )
 
 results = []
@@ -298,6 +299,102 @@ d005_section = decisions_md.split("## D-005", 1)[1].split("\n## ", 1)[0]
 check("D-005 action texts equal the documented table rows",
       all(f"| {b.replace('>=', '>= ').replace('<1', '< 1')} | {t} |" in d005_section for b, t in D005_TEXT.items()))
 check("D-005 is still OPEN in the decision log", "**Status: OPEN**" in d005_section)
+
+# -- input contract: required columns ------------------------------------------
+# Synthetic SYN- placeholders only. The expected order is written out here, not
+# taken from the module, so a reordering of REQUIRED_INPUT_COLUMNS is caught.
+REQ = ("standard_type", "standard_relation", "standard_value", "standard_units", "canonical_smiles")
+check("REQUIRED_INPUT_COLUMNS is exactly the documented tuple, in chain order",
+      REQUIRED_INPUT_COLUMNS == REQ, f"{REQUIRED_INPUT_COLUMNS}")
+
+schema_base = pd.DataFrame([dict(syn_id=f"SYN-SCHEMA-{i}", standard_type="IC50", standard_relation="=",
+                                 standard_value=10.0 * i, standard_units="nM",
+                                 canonical_smiles=f"SYN-STRUCT-{i}") for i in (1, 2)])
+MISSING_MSG = re.compile(r"missing required input column\(s\) (\[[^\]]*\]);")
+
+
+def run_schema_case(df):
+    """Run the filters on `df` with a log that already holds one entry.
+    Returns (exception or None, names listed as missing, log unchanged?, df unchanged?)."""
+    before = df.copy(deep=True)
+    log_s = FilterLog()
+    log_s.note(df, "SYN pre-existing entry", "synthetic")
+    steps_before = list(log_s.steps)
+    err, listed = None, None
+    try:
+        basic_activity_filters(df, log_s, endpoint="IC50")
+    except Exception as e:  # noqa: BLE001
+        err = e
+        m = MISSING_MSG.search(str(e))
+        listed = ast.literal_eval(m.group(1)) if m else None
+    unchanged = (list(df.columns) == list(before.columns) and df.equals(before)
+                 and list(df.dtypes) == list(before.dtypes))
+    return err, listed, log_s.steps == steps_before, unchanged
+
+
+# 1 + 4: each required column missing on its own -> ValueError naming exactly that column
+for col in REQ:
+    err, listed, log_ok, df_ok = run_schema_case(schema_base.drop(columns=[col]))
+    check(f"schema: missing '{col}' alone -> ValueError naming exactly [{col!r}]",
+          type(err) is ValueError and listed == [col],
+          f"{type(err).__name__}: {err}" if err else "no error raised")
+    # 5 + 6
+    check(f"schema: missing '{col}' -> no FilterLog entry added, input frame unchanged",
+          log_ok and df_ok, f"log unchanged {log_ok}, frame unchanged {df_ok}")
+
+err_u, _, _, _ = run_schema_case(schema_base.drop(columns=["standard_units"]))
+check("schema: missing standard_units is a clear ValueError, not the former TypeError",
+      type(err_u) is ValueError and not isinstance(err_u, TypeError) and "standard_units" in str(err_u),
+      f"{type(err_u).__name__}")
+
+# 2: several missing together -> all of them listed
+err_m, listed_m, log_m, df_m = run_schema_case(
+    schema_base.drop(columns=["canonical_smiles", "standard_units", "standard_type"]))
+check("schema: three missing together -> ValueError listing all three",
+      type(err_m) is ValueError and listed_m == ["standard_type", "standard_units", "canonical_smiles"]
+      and log_m and df_m, f"{listed_m}")
+
+err_all, listed_all, log_all, _ = run_schema_case(pd.DataFrame())
+check("schema: frame with no columns -> all five listed, in REQUIRED_INPUT_COLUMNS order, nothing logged",
+      type(err_all) is ValueError and listed_all == list(REQ) and log_all, f"{listed_all}")
+
+# 3: order depends only on REQUIRED_INPUT_COLUMNS, not on frame column order or drop order
+drop_set = ["canonical_smiles", "standard_relation"]
+variants = []
+for frame_cols in (list(schema_base.columns), list(reversed(schema_base.columns))):
+    for drops in (drop_set, list(reversed(drop_set))):
+        e, lst, _, _ = run_schema_case(schema_base[frame_cols].drop(columns=drops))
+        variants.append((type(e).__name__, str(e), lst))
+check("schema: missing-column order and message are identical for any frame column order or drop order",
+      len({v[1] for v in variants}) == 1 and variants[0][2] == ["standard_relation", "canonical_smiles"]
+      and all(v[0] == "ValueError" for v in variants), f"{variants[0][2]}")
+
+# 7: an empty frame that HAS every required column follows the normal path
+log_e = FilterLog()
+out_e = basic_activity_filters(pd.DataFrame(columns=list(REQ)), log_e, endpoint="IC50")
+log_n = FilterLog()
+basic_activity_filters(schema_base, log_n, endpoint="IC50")
+check("schema: empty frame with all required columns -> no error, same 8 steps as a non-empty run, all zero",
+      [s.name for s in log_e.steps] == [s.name for s in log_n.steps] and len(log_e.steps) == 8
+      and all((s.n_before, s.n_removed, s.n_after) == (0, 0, 0) for s in log_e.steps)
+      and len(out_e) == 0 and {"value_nM", "pIC50"} <= set(out_e.columns),
+      f"{[s.name for s in log_e.steps]}")
+
+# 8: optional fields stay optional and keep their logged-skip behaviour
+opt_names = [s.name for s in log_n.steps]
+check("optional: no data_validity_comment / no confidence field -> both recorded as SKIPPED, no error",
+      "data_validity_comment filter SKIPPED" in opt_names and "confidence filter SKIPPED" in opt_names)
+log_c = FilterLog()
+out_c = basic_activity_filters(schema_base, log_c, endpoint="IC50", confidence_field="SYN_absent_confidence")
+conf_skip = [s for s in log_c.steps if s.name == "confidence filter SKIPPED"]
+check("optional: an explicitly requested but absent confidence field is a logged skip, not a required column",
+      len(conf_skip) == 1 and "SYN_absent_confidence" in conf_skip[0].reason and len(out_c) == 2,
+      f"{conf_skip[0].reason if conf_skip else 'no skip entry'}")
+log_v = FilterLog()
+basic_activity_filters(schema_base.assign(data_validity_comment=None), log_v, endpoint="IC50")
+v_names = [s.name for s in log_v.steps]
+check("optional: data_validity_comment present -> applied as a filter step, not skipped",
+      "no adverse data_validity_comment" in v_names and "data_validity_comment filter SKIPPED" not in v_names)
 
 print("\n--- rendered audit trail (synthetic data) ---")
 print(log.to_markdown())
