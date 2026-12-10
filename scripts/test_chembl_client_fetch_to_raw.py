@@ -14,7 +14,11 @@ created, no timestamp or provenance made, no chembl_release() / iter_records() /
 network call and no file written; max_records=0 still writes an empty data file and a
 provenance sidecar with the release and zero records; a positive limit writes exactly
 those records and the expected provenance fields; file naming and JSON layout follow
-the existing code.
+the existing code. Failure atomicity (real fetch_to_raw + real iter_records, only _get
+routed): a malformed first or second page raises iter_records' TypeError unchanged out of
+fetch_to_raw, no further page is requested, and neither a data file nor a provenance
+sidecar is written; an existing output directory's files are left byte-for-byte intact; a
+valid two-page retrieval writes all records and a correct sidecar.
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its schema or release
 endpoint; _get()'s retry/policy handling; nothing about T7h (SPEC_ONLY / NOT
@@ -58,6 +62,7 @@ FIRST_URL = f"{BASE}/{EP}.json"
 PAGE2_URL = f"{BASE}/{EP}.json?SYN_param=SYN-value-1&limit=2&offset=2"
 PAGES = {FIRST_URL: {"page_meta": {"total_count": 5, "next": PAGE2_URL}, EP: [R[0], R[1]]},
          PAGE2_URL: {"page_meta": {"total_count": 5, "next": None}, EP: [R[2], R[3], R[4]]}}
+STATUS = {}  # url -> HTTP status returned by the fake _get (default 200)
 STAMP_RE = r"\d{8}T\d{6}Z"
 UTC_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 
@@ -70,8 +75,9 @@ def reset_log():
 
 
 @contextlib.contextmanager
-def offline(iter_stub=None):
-    """Patch release, network guards and recorders; optionally replace iter_records."""
+def offline(iter_stub=None, pages=None, statuses=None):
+    """Patch release, network guards and recorders; optionally replace iter_records, and
+    add or override routed pages/statuses for this case only."""
     reset_log()
     real_strftime, real_utcnow, real_prov = client_mod.time.strftime, client_mod._utcnow, Provenance
 
@@ -81,7 +87,7 @@ def offline(iter_stub=None):
 
     def fake_get(self, url, params=None):
         log["get"].append((url, None if params is None else dict(params)))
-        return PAGES[url], 200
+        return PAGES[url], STATUS.get(url, 200)
 
     def guard(name):
         def g(*a, **k):
@@ -98,8 +104,9 @@ def offline(iter_stub=None):
         return real_utcnow()
 
     def rec_prov(*a, **k):
-        log["prov"].append(True)
-        return real_prov(*a, **k)
+        obj = real_prov(*a, **k)
+        log["prov"].append(obj)   # the real instance, so in-flight accounting is inspectable
+        return obj
 
     with contextlib.ExitStack() as st:
         st.enter_context(mock.patch.object(ChemblClient, "chembl_release", fake_release))
@@ -112,6 +119,8 @@ def offline(iter_stub=None):
         st.enter_context(mock.patch.object(client_mod.time, "sleep", lambda s: log["sleep"].append(s)))
         st.enter_context(mock.patch.object(client_mod, "_utcnow", rec_utcnow))
         st.enter_context(mock.patch.object(client_mod, "Provenance", rec_prov))
+        st.enter_context(mock.patch.dict(PAGES, pages or {}))
+        st.enter_context(mock.patch.dict(STATUS, statuses or {}))
         yield
 
 
@@ -251,6 +260,136 @@ with offline(iter_stub=recording_iter(R)):
 check("7. max_records=None (mocked iterator): all records written, n_records 5, None forwarded",
       json.loads(pathn.read_text(encoding="utf-8")) == R and provn.n_records == 5
       and log["iter"][0]["max_records"] is None)
+
+# -- 9-12. failure atomicity on malformed pages (real fetch_to_raw + real iter_records) -------
+PAGE3_URL = f"{BASE}/{EP}.json?SYN_param=SYN-value-1&limit=2&offset=4"  # never routed
+PROV_URL1 = f"{FIRST_URL}?SYN_param=SYN-value-1&limit=2&offset=0"
+BAD_PAGE1 = {"page_meta": {"total_count": 5, "next": PAGE2_URL}, EP: [R[0], "SYN-bad-record-1"]}
+BAD_PAGE2 = {"page_meta": {"total_count": 5, "next": PAGE3_URL}, EP: [R[2], R[3], 42]}
+
+
+def raised_in_iter_records(err):
+    """True if the innermost traceback frame is inside the real ChemblClient.iter_records."""
+    tb = err.__traceback__
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    return tb is not None and tb.tb_frame.f_code is ChemblClient.iter_records.__code__
+
+
+def direct_iter_error(pages):
+    """The TypeError the real iter_records raises on its own for the same pages."""
+    with offline(pages=pages):
+        try:
+            list(ChemblClient(base_url=BASE).iter_records(EP, PARAMS, page_size=2))
+        except TypeError as e:
+            return e
+    return None
+
+
+def run_fetch(out_dir, pages, **kw):
+    err = None
+    with offline(pages=pages, **kw):
+        try:
+            ChemblClient(base_url=BASE, pause=0.5).fetch_to_raw(EP, PARAMS, out_dir, "SYN-label",
+                                                                page_size=2)
+        except Exception as e:  # noqa: BLE001
+            err = e
+    return err
+
+
+def no_artifacts(out_dir):
+    return (out_dir.is_dir() and list(out_dir.glob("*.json")) == []
+            and list(out_dir.glob("SYN-label__*")) == [])
+
+
+# A. malformed first page
+outA = TMP / "SYN-out-bad-first"
+ref = direct_iter_error({FIRST_URL: BAD_PAGE1})
+err = run_fetch(outA, {FIRST_URL: BAD_PAGE1})
+check("9A. malformed first page -> TypeError from fetch_to_raw naming iter_records, endpoint, "
+      "index 1",
+      type(err) is TypeError and "iter_records" in str(err) and repr(EP) in str(err)
+      and "index 1" in str(err) and "dict" in str(err) and "str" in str(err), f"{err!r}")
+check("9A. same error as the real iter_records raises on its own, raised inside iter_records, "
+      "not wrapped or chained",
+      ref is not None and type(err) is type(ref) and str(err) == str(ref)
+      and raised_in_iter_records(err) and err.__cause__ is None and err.__context__ is None)
+check("9A. only the first page requested; release requested once; no pause",
+      log["get"] == [(FIRST_URL, {"SYN_param": "SYN-value-1", "limit": 2, "offset": 0})]
+      and log["release"] == [True] and log["sleep"] == [], f"{log['get']}")
+check("9A. output directory exists but holds no data file and no provenance sidecar",
+      no_artifacts(outA) and list(outA.iterdir()) == [], f"{tree(outA)}")
+check("9A. in-flight provenance: first page URL/status recorded, zero records delivered",
+      len(log["prov"]) == 1 and log["prov"][0].n_records == 0
+      and log["prov"][0].urls == [PROV_URL1] and log["prov"][0].http_statuses == [200])
+check("9A. no network method called", log["net"] == [])
+
+# B. malformed second page after a valid first page
+outB = TMP / "SYN-out-bad-second"
+ref = direct_iter_error({PAGE2_URL: BAD_PAGE2})
+err = run_fetch(outB, {PAGE2_URL: BAD_PAGE2}, statuses={PAGE2_URL: 203})
+check("10B. malformed second page -> TypeError naming iter_records, endpoint, index 2, int",
+      type(err) is TypeError and "iter_records" in str(err) and repr(EP) in str(err)
+      and "index 2" in str(err) and "int" in str(err), f"{err!r}")
+check("10B. error propagates unchanged from iter_records (same message, innermost frame in "
+      "iter_records, no cause/context)",
+      ref is not None and str(err) == str(ref) and raised_in_iter_records(err)
+      and err.__cause__ is None and err.__context__ is None)
+check("10B. both pages requested (page 2 with params None), page 3 never requested",
+      log["get"] == [(FIRST_URL, {"SYN_param": "SYN-value-1", "limit": 2, "offset": 0}),
+                     (PAGE2_URL, None)] and log["sleep"] == [0.5], f"{log['get']}")
+pv = log["prov"][0] if log["prov"] else None
+check("10B. page 1's two records were delivered to the list() consumer before the failure "
+      "(in-flight n_records 2, both pages' URL/status recorded, total from page 1)",
+      pv is not None and pv.n_records == 2 and pv.urls == [PROV_URL1, PAGE2_URL]
+      and pv.http_statuses == [200, 203] and pv.total_count_reported == 5
+      and pv.chembl_release == RELEASE and pv.finished_utc == "",  # never finished
+      f"{pv}")
+check("10B. no partial data file and no provenance sidecar; directory empty",
+      no_artifacts(outB) and list(outB.iterdir()) == [], f"{tree(outB)}")
+check("10B. no network method called", log["net"] == [])
+
+# C. existing output directory preserved
+outC = TMP / "SYN-out-existing-bad-second"
+outC.mkdir()
+sentinel = outC / "SYN-label__SYN-sentinel.json"   # matches the label glob on purpose
+sentinel_bytes = b'["SYN-SENTINEL", {"SYN-k": 1}]\n'
+sentinel.write_bytes(sentinel_bytes)
+other = outC / "SYN-other.txt"
+other.write_bytes(b"SYN-other-bytes")
+stat_before = {q.name: q.stat().st_mtime_ns for q in outC.iterdir()}
+err = run_fetch(outC, {PAGE2_URL: BAD_PAGE2})
+check("11C. existing directory: original TypeError propagates (index 2)",
+      type(err) is TypeError and "index 2" in str(err) and raised_in_iter_records(err), f"{err!r}")
+check("11C. sentinel files unchanged byte-for-byte and not rewritten (mtime unchanged)",
+      sentinel.read_bytes() == sentinel_bytes and other.read_bytes() == b"SYN-other-bytes"
+      and {q.name: q.stat().st_mtime_ns for q in outC.iterdir()} == stat_before)
+check("11C. no file added or removed (no data file, no provenance sidecar)",
+      sorted(q.name for q in outC.iterdir()) == sorted(stat_before)
+      and list(outC.glob("*.provenance.json")) == [], f"{tree(outC)}")
+
+# D. valid two-page retrieval regression (real methods, distinct statuses)
+outD = TMP / "SYN-out-valid-two-pages"
+with offline(statuses={FIRST_URL: 200, PAGE2_URL: 203}):
+    pathD, provD = ChemblClient(base_url=BASE, pause=0.5).fetch_to_raw(EP, PARAMS, outD,
+                                                                        "SYN-label", page_size=2)
+dataD, sideD = files_of(outD, "SYN-label")
+sideD_json = json.loads(sideD[0].read_text(encoding="utf-8")) if sideD else {}
+check("12D. valid two pages: both requested, all five records written in order",
+      log["get"] == [(FIRST_URL, {"SYN_param": "SYN-value-1", "limit": 2, "offset": 0}),
+                     (PAGE2_URL, None)]
+      and json.loads(pathD.read_text(encoding="utf-8")) == R and dataD == [pathD])
+check("12D. provenance sidecar exists: n_records 5, both URLs, statuses [200, 203], release",
+      len(sideD) == 1 and sideD_json == provD.to_dict() and sideD_json["n_records"] == 5
+      and sideD_json["urls"] == [PROV_URL1, PAGE2_URL] and sideD_json["http_statuses"] == [200, 203]
+      and sideD_json["chembl_release"] == RELEASE and sideD_json["total_count_reported"] == 5,
+      f"{sideD_json}")
+check("12D. exactly two files written and no network method called",
+      sorted(q.name for q in outD.iterdir()) == sorted([pathD.name, sideD[0].name])
+      and log["net"] == [])
+check("records unmodified by every case", R == [
+    {"SYN-id": f"SYN-RECORD-{i}", "SYN-field-A": i, "SYN-nested": {"SYN-list": [i]}}
+    for i in range(1, 6)])
 
 all_text = "".join(p.read_text(encoding="utf-8") for p in TMP.rglob("*.json"))
 check("8. every written file holds only synthetic placeholders (SYN-* values, no other host)",
