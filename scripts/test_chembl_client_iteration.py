@@ -15,7 +15,11 @@ page; unlimited iteration yields every record in page order; prov.n_records equa
 number of records delivered at every point (after one next(), after close(), at the
 limit, at normal completion); total_count_reported is taken from the first page; the
 request URLs/params, recorded URLs and HTTP statuses follow the existing pagination
-rules; records are yielded as the same, unmodified objects.
+rules; records are yielded as the same, unmodified objects. Malformed page shapes raise
+TypeError (non-dict payload, non-dict non-None page_meta, non-str non-None next, non-list
+exact endpoint collection without fallback, non-dict record with its index), and the whole
+page is checked before any of its records is yielded; records from earlier valid pages stay
+delivered and counted.
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its current schema,
 pagination format or availability; _get()'s retry/policy behaviour (it is mocked);
@@ -105,7 +109,8 @@ def run(max_records=None, consume=None, with_prov=True, pages=None):
             gen = c.iter_records(EP, {"SYN_param": "SYN-value-1"}, page_size=2,
                                  max_records=max_records, prov=prov)
             if consume is None:
-                got = list(gen)
+                for rec in gen:   # element by element, so records delivered before an error stay visible
+                    got.append(rec)
             else:
                 for _ in range(consume):
                     got.append(next(gen))
@@ -219,6 +224,121 @@ with mock.patch.object(ChemblClient, "_get", fake_get), \
                                                         prov=reused))
 check("a Provenance passed in with a stale count reports this iteration's count (0 for limit 0)",
       got == [] and reused.n_records == 0)
+
+# -- 11. malformed page shapes -------------------------------------------------------------------
+PROV_URL1 = f"{FIRST_URL}?SYN_param=SYN-value-1&limit=2&offset=0"
+
+
+def type_error_with(err, *fragments):
+    return type(err) is TypeError and all(fr in str(err) for fr in fragments)
+
+
+def nothing_from_bad_first_page(got, prov):
+    """First page malformed: its URL/status recorded, no record delivered, no pause."""
+    return (got == [] and prov.n_records == 0 and prov.urls == [PROV_URL1]
+            and prov.http_statuses == [200] and len(get_calls) == 1 and sleeps == [])
+
+
+# (1) non-dict top-level payloads
+for bad in (None, [R[0], R[1]], "SYN-string-payload-SYN_endpoint", 7, (R[0],)):
+    got, prov, _, err = run(pages={FIRST_URL: bad})
+    check(f"11.1 top-level {type(bad).__name__} payload -> TypeError naming iter_records, endpoint, "
+          f"dict and {type(bad).__name__}; nothing delivered",
+          type_error_with(err, "iter_records", repr(EP), "dict", type(bad).__name__)
+          and nothing_from_bad_first_page(got, prov), f"{err!r}")
+
+# (2) page_meta absent / None stay valid (treated as {} -> no next page)
+for label, page in (("absent", {EP: [R[0], R[1]]}), ("None", {"page_meta": None, EP: [R[0], R[1]]})):
+    got, prov, _, err = run(pages={FIRST_URL: page})
+    check(f"11.2 page_meta {label} -> valid: 2 records, no next page, total_count_reported None",
+          err is None and same_objects(got, [0, 1]) and prov.n_records == 2 and len(get_calls) == 1
+          and prov.total_count_reported is None and sleeps == [0.5], f"{err!r}")
+
+# (3) non-dict, non-None page_meta (falsy ones too: no silent replacement by {})
+for bad in ("SYN-meta", ["SYN"], 7, "", [], 0):
+    got, prov, _, err = run(pages={FIRST_URL: {"page_meta": bad, EP: [R[0], R[1]]}})
+    check(f"11.3 page_meta {bad!r} -> TypeError naming endpoint, page_meta, dict and "
+          f"{type(bad).__name__}; nothing delivered, total_count not set",
+          type_error_with(err, "iter_records", repr(EP), "page_meta", "dict", type(bad).__name__)
+          and nothing_from_bad_first_page(got, prov) and prov.total_count_reported is None,
+          f"{err!r}")
+
+# (4) missing / None / "" next stay valid termination cases (on the second page)
+for label, meta in (("missing", {"total_count": 999}), ("None", {"total_count": 999, "next": None}),
+                    ("empty string", {"total_count": 999, "next": ""})):
+    got, prov, _, err = run(pages={PAGE2_URL: {"page_meta": meta, EP: [R[2], R[3]]}})
+    check(f"11.4 next {label} -> pagination ends after page 2 with 4 records",
+          err is None and same_objects(got, [0, 1, 2, 3]) and prov.n_records == 4
+          and len(get_calls) == 2 and sleeps == [0.5, 0.5], f"{err!r}")
+
+# (5) non-str, non-None next
+for bad in (5, ["SYN"], {"SYN": PAGE2_URL}, True, b"https://SYN-host.invalid/x"):
+    got, prov, _, err = run(pages={FIRST_URL: {"page_meta": {"total_count": 5, "next": bad},
+                                               EP: [R[0], R[1]]}})
+    check(f"11.5 next {type(bad).__name__} -> TypeError naming endpoint, page_meta.next, str and "
+          f"{type(bad).__name__}; nothing from that page delivered",
+          type_error_with(err, "iter_records", repr(EP), "page_meta.next", "str",
+                          type(bad).__name__) and nothing_from_bad_first_page(got, prov), f"{err!r}")
+
+# (6) exact endpoint key with a non-list value: TypeError, no fallback
+for bad in (None, {"SYN-id": "SYN-RECORD-X"}, "SYN-str", 3, (R[0], R[1])):
+    page = {"SYN_valid_fallback": [R[0], R[1]], "page_meta": {"total_count": 5, "next": None}, EP: bad}
+    got, prov, _, err = run(pages={FIRST_URL: page})
+    check(f"11.6 exact endpoint key holding {type(bad).__name__} -> TypeError naming endpoint, "
+          f"collection key, list and {type(bad).__name__}; fallback list not used",
+          type_error_with(err, "iter_records", repr(EP), "collection key", "list",
+                          type(bad).__name__) and nothing_from_bad_first_page(got, prov), f"{err!r}")
+
+# (7) non-dict record at index 0 (fallback-selected collection)
+for bad in (None, "SYN-str", 9, ["SYN", "nested"]):
+    page = {"page_meta": {"total_count": 5, "next": None}, "SYN_fallback": [bad, R[0]]}
+    got, prov, _, err = run(pages={FIRST_URL: page})
+    check(f"11.7 {type(bad).__name__} record at index 0 of SYN_fallback -> TypeError naming "
+          f"endpoint, key, index 0, dict and {type(bad).__name__}",
+          type_error_with(err, "iter_records", repr(EP), "'SYN_fallback'", "index 0", "dict",
+                          type(bad).__name__) and nothing_from_bad_first_page(got, prov), f"{err!r}")
+
+# (8) + (9) non-dict record at a later index of the same page: index reported, nothing yielded
+page = {"page_meta": {"total_count": 5, "next": PAGE2_URL}, EP: [R[0], R[1], R[2], "SYN-bad", R[3]]}
+got, prov, _, err = run(pages={FIRST_URL: page})
+check("11.8 malformed record at index 3 -> TypeError reporting index 3 and str",
+      type_error_with(err, "iter_records", repr(EP), "index 3", "dict", "str")
+      and "index 0" not in str(err), f"{err!r}")
+check("11.9 ... and none of the three valid earlier records of that page was yielded "
+      "(page validated before delivery); n_records 0, page 2 not requested",
+      nothing_from_bad_first_page(got, prov), f"got {len(got)}, n_records {prov.n_records}")
+got, prov, before, err = run(consume=1, pages={FIRST_URL: page})
+check("11.9 same with a single next(): TypeError on the first next(), nothing delivered",
+      type_error_with(err, "index 3") and got == [] and prov.n_records == 0, f"{err!r}")
+
+# (10) malformed second page: first-page records stay delivered and counted
+for label, bad_page in (("record at index 1", {"page_meta": {"total_count": 999, "next": PAGE3_REL},
+                                               EP: [R[2], "SYN-bad"]}),
+                        ("non-dict payload", None),
+                        ("non-dict page_meta", {"page_meta": "SYN-meta", EP: [R[2], R[3]]})):
+    got, prov, _, err = run(pages={PAGE2_URL: bad_page})
+    check(f"11.10 malformed second page ({label}) -> TypeError; only page-1 records delivered, "
+          f"n_records 2, both pages' URL/status recorded, one pause",
+          type(err) is TypeError and same_objects(got, [0, 1]) and prov.n_records == 2
+          and prov.urls == [PROV_URL1, PAGE2_URL] and prov.http_statuses == [200, 203]
+          and prov.total_count_reported == 5 and len(get_calls) == 2 and sleeps == [0.5], f"{err!r}")
+
+# (11) valid empty page still terminates
+got, prov, _, err = run(pages={PAGE2_URL: {"page_meta": {"total_count": 999, "next": PAGE3_REL}, EP: []}})
+check("11.11 empty endpoint list on page 2 is valid and ends pagination (2 records, 2 requests)",
+      err is None and same_objects(got, [0, 1]) and prov.n_records == 2 and len(get_calls) == 2)
+
+# (12) no collection key -> empty page behaviour
+page = {"page_meta": {"total_count": 999, "next": PAGE3_REL}, "SYN_scalar": "x", "SYN_none": None}
+got, prov, _, err = run(pages={PAGE2_URL: page})
+check("11.12 page without any list collection is an empty page: ends pagination, no error",
+      err is None and same_objects(got, [0, 1]) and prov.n_records == 2 and len(get_calls) == 2
+      and sleeps == [0.5, 0.5], f"{err!r}")
+page = {"SYN_earlier": ["SYN-not-a-dict"], "page_meta": {"total_count": 5, "next": PAGE2_URL}, EP: [R[0], R[1]]}
+got, prov, _, err = run(max_records=2, pages={FIRST_URL: page})
+check("11.x valid endpoint list wins over an earlier (malformed) list, which is never inspected",
+      err is None and same_objects(got, [0, 1]), f"{err!r}")
+check("11.x records remain unmodified after all malformed-shape cases", R == ORIGINAL)
 
 # -- 10. no network ------------------------------------------------------------------------------
 check("10. requests.Session.get and socket.connect were never called", net_hits == [], f"{net_hits}")
