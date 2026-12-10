@@ -24,7 +24,9 @@ Contract checked (from the current code, unchanged by this test):
   key if present, else the first list-valued key other than page_meta in insertion
   order; fields maps every observed key, sorted, to the type name seen first;
   example_record is the first record; page_meta is passed through; the HTTP status
-  returned by _get does not affect the result.
+  returned by _get does not affect the result. Malformed shapes raise TypeError: a
+  non-dict payload, a selected collection that is not a list (an exact endpoint key is
+  never bypassed for a fallback list), or a non-dict record (the index is reported).
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its status payload,
 release naming or real record schemas; nothing about T7h (SPEC_ONLY / NOT CONFIRMED),
@@ -289,6 +291,57 @@ check("probe E: HTTP status from _get (200/203/299/404/503) does not alter the r
 exc = ChemblUnavailableError("SYN-down")
 out, err = run("probe_schema", [exc], EP)
 check("probe E: exception from _get propagates", err is exc and out is None)
+
+# -- probe_schema(): F. malformed payload shapes ------------------------------------------------
+def type_error_with(err, *fragments):
+    return type(err) is TypeError and all(fr in str(err) for fr in fragments)
+
+
+for bad in (None, [{"SYN_a": 1}], "SYN-string-payload-SYN_widget", 7, 3.5, ("SYN",)):
+    out, err = run("probe_schema", [(bad, 200)], EP)
+    check(f"probe F: top-level {type(bad).__name__} payload -> TypeError naming probe_schema, "
+          f"endpoint, dict and {type(bad).__name__}",
+          out is None and type_error_with(err, "probe_schema", EP, "dict", type(bad).__name__)
+          and len(state["calls"]) == 1, f"{err!r}")
+
+for bad in (None, {"SYN_a": 1}, "SYN-str", 5, ({"SYN_a": 1},)):
+    payload = {"SYN_valid_list": [{"SYN_a": 1}], EP: bad, "page_meta": {"SYN_total": 1}}
+    out, err = run("probe_schema", [(payload, 200)], EP)
+    check(f"probe F: exact endpoint key holding {type(bad).__name__} -> TypeError (no fallback to "
+          f"the other list), naming endpoint, key, list and {type(bad).__name__}",
+          out is None and type_error_with(err, "probe_schema", repr(EP), "collection key",
+                                          "list", type(bad).__name__), f"{err!r}")
+
+for bad in (None, "SYN-str", 9, ["SYN", "nested"]):
+    payload = {"page_meta": {"SYN_total": 1}, "SYN_fallback": [bad, {"SYN_a": 1}]}
+    out, err = run("probe_schema", [(payload, 200)], EP)
+    check(f"probe F: fallback list with a {type(bad).__name__} record at index 0 -> TypeError "
+          f"naming endpoint, key SYN_fallback, index 0, dict and {type(bad).__name__}",
+          out is None and type_error_with(err, "probe_schema", EP, "'SYN_fallback'", "index 0",
+                                          "dict", type(bad).__name__), f"{err!r}")
+
+payload = {EP: [{"SYN_a": 1}, {"SYN_b": 2}, {"SYN_c": 3}, "SYN-bad-record", {"SYN_d": 4}]}
+out, err = run("probe_schema", [(payload, 200)], EP)
+check("probe F: malformed record at a later position -> TypeError reporting index 3 and str",
+      out is None and type_error_with(err, repr(EP), "index 3", "dict", "str")
+      and "index 0" not in str(err), f"{err!r}")
+check("probe F: no partial result returned when a later record is malformed", out is None)
+
+recs = [{"SYN_ep": 1}]
+payload = {"SYN_earlier": [{"SYN_wrong": 1}], EP: recs}
+out, err = run("probe_schema", [(payload, 200)], EP)
+check("probe F: valid endpoint list still wins over an earlier fallback list",
+      err is None and out["collection_key"] == EP and out["example_record"] is recs[0]
+      and out["fields"] == {"SYN_ep": "int"}, f"{err!r}")
+out, err = run("probe_schema", [({"SYN_earlier": ["SYN-not-a-dict"], EP: []}, 200)], EP)
+check("probe F: empty endpoint list stays valid (earlier malformed fallback list never read)",
+      err is None and out["collection_key"] == EP and out["n_sampled"] == 0
+      and out["fields"] == {} and out["example_record"] is None, f"{err!r}")
+out, err = run("probe_schema", [({"page_meta": None, "SYN_scalar": "x", "SYN_none": None}, 200)], EP)
+check("probe F: no collection key stays a valid empty result",
+      err is None and out["collection_key"] is None and out["n_sampled"] == 0
+      and out["fields"] == {} and out["example_record"] is None and out["page_meta"] is None,
+      f"{err!r}")
 
 # -- network isolation and restoration ----------------------------------------------------------
 check("guards: socket.connect and Session.get never triggered in any case",
