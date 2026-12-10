@@ -24,7 +24,9 @@ from __future__ import annotations
 
 import json
 import numbers
+import os
 import pathlib
+import secrets
 import time
 from dataclasses import dataclass, field, asdict
 from typing import Any, Iterator
@@ -311,10 +313,52 @@ class ChemblClient:
         prov.finished_utc = _utcnow()
 
         data_path = out_dir / f"{label}__{stamp}.json"
-        if data_path.exists():  # defensive; timestamps make this near-impossible
-            raise FileExistsError(f"refusing to overwrite {data_path}")
-        data_path.write_text(json.dumps(records, indent=1))
-        (out_dir / f"{label}__{stamp}.provenance.json").write_text(
-            json.dumps(prov.to_dict(), indent=2)
-        )
+        prov_path = out_dir / f"{label}__{stamp}.provenance.json"
+        _publish_staged([(data_path, json.dumps(records, indent=1)),
+                         (prov_path, json.dumps(prov.to_dict(), indent=2))])
         return data_path, prov
+
+
+def _publish_staged(items: list[tuple[pathlib.Path, str]]) -> None:
+    """
+    Write each (final_path, text) pair to a uniquely named temporary file in
+    the final file's own directory, then, only once every temporary file is
+    complete, move each into place with os.replace (same directory, so same
+    filesystem).
+
+    No final path may already exist: FileExistsError is raised before
+    anything is written, and is re-checked just before each publish. If a
+    write or publish raises, every temporary file and every final file
+    published by this call is removed and the original exception re-raised;
+    files that existed beforehand are never touched.
+
+    This is rollback on a caught exception, not crash or power-loss
+    atomicity: two final names cannot be published in one filesystem
+    operation, and the re-check before os.replace narrows but does not close
+    the window in which another process could create the same final name.
+    """
+    for final, _ in items:
+        if final.exists():  # defensive; timestamps make this near-impossible
+            raise FileExistsError(f"refusing to overwrite {final}")
+    temps: list[pathlib.Path] = []
+    published: list[pathlib.Path] = []
+    try:
+        for final, text in items:
+            tmp = final.with_name(f".{final.name}.{secrets.token_hex(8)}.tmp")
+            temps.append(tmp)
+            # "x": never reuse or clobber an existing file; default encoding and
+            # permissions, as Path.write_text used before.
+            with tmp.open("x") as fh:
+                fh.write(text)
+        for (final, _), tmp in zip(items, temps):
+            if final.exists():
+                raise FileExistsError(f"refusing to overwrite {final}")
+            os.replace(tmp, final)
+            published.append(final)
+    except BaseException:
+        for path in published + temps:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass  # best effort; the original exception matters more
+        raise

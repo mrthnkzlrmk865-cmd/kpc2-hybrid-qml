@@ -18,7 +18,11 @@ the existing code. Failure atomicity (real fetch_to_raw + real iter_records, onl
 routed): a malformed first or second page raises iter_records' TypeError unchanged out of
 fetch_to_raw, no further page is requested, and neither a data file nor a provenance
 sidecar is written; an existing output directory's files are left byte-for-byte intact; a
-valid two-page retrieval writes all records and a correct sidecar.
+valid two-page retrieval writes all records and a correct sidecar. Staged publishing
+(13-19): injected OSErrors while writing either temporary file or during either
+os.replace leave no final artifact and no temporary file and re-raise the original
+error; an existing data or sidecar path is refused before any temporary file is created
+and left byte-for-byte intact; a successful run leaves exactly the two final files.
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its schema or release
 endpoint; _get()'s retry/policy handling; nothing about T7h (SPEC_ONLY / NOT
@@ -75,7 +79,7 @@ def reset_log():
 
 
 @contextlib.contextmanager
-def offline(iter_stub=None, pages=None, statuses=None):
+def offline(iter_stub=None, pages=None, statuses=None, stamp=None):
     """Patch release, network guards and recorders; optionally replace iter_records, and
     add or override routed pages/statuses for this case only."""
     reset_log()
@@ -97,6 +101,8 @@ def offline(iter_stub=None, pages=None, statuses=None):
 
     def rec_strftime(*a, **k):
         log["strftime"].append(a[:1])
+        if stamp is not None and a and a[0] == "%Y%m%dT%H%M%SZ":  # the file-name stamp only
+            return stamp
         return real_strftime(*a, **k)
 
     def rec_utcnow():
@@ -390,6 +396,209 @@ check("12D. exactly two files written and no network method called",
 check("records unmodified by every case", R == [
     {"SYN-id": f"SYN-RECORD-{i}", "SYN-field-A": i, "SYN-nested": {"SYN-list": [i]}}
     for i in range(1, 6)])
+
+# -- 13-19. staged writes: rollback on caught write/publish failures --------------------------
+FIXED = "20260101T000000Z"
+DATA_NAME, SIDE_NAME = f"SYN-label__{FIXED}.json", f"SYN-label__{FIXED}.provenance.json"
+real_path_open, real_replace = pathlib.Path.open, client_mod.os.replace
+io_log = {}
+
+
+def is_tmp(name):
+    return name.endswith(".tmp") or name.startswith(".")
+
+
+class HalfThenFail:
+    """File proxy: the first write() stores half of the text, then raises OSError."""
+
+    def __init__(self, fh, exc):
+        self.fh, self.exc = fh, exc
+
+    def write(self, text):
+        self.fh.write(text[: len(text) // 2])
+        self.fh.flush()
+        raise self.exc
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        self.fh.close()
+        return False
+
+
+@contextlib.contextmanager
+def inject(fail_open=None, fail_replace_call=None, after_replace=None, exc=None):
+    """fail_open: 'data' or 'provenance' -> that temporary file's write fails half-way.
+    fail_replace_call: n -> the n-th os.replace raises `exc` without moving anything.
+    after_replace: callable(n) run after a successful n-th os.replace."""
+    io_log.update(tmp_opens=[], replaces=[], seen_at_fail=None)
+
+    def spy_open(self, mode="r", *a, **k):
+        if is_tmp(self.name):
+            io_log["tmp_opens"].append((self.name, mode))
+            kind = "provenance" if ".provenance." in self.name else "data"
+            if kind == fail_open:
+                io_log["seen_at_fail"] = sorted(q.name for q in self.parent.iterdir())
+                return HalfThenFail(real_path_open(self, mode, *a, **k), exc)
+        return real_path_open(self, mode, *a, **k)
+
+    def spy_replace(src, dst, *a, **k):
+        n = len(io_log["replaces"]) + 1
+        io_log["replaces"].append((pathlib.Path(src).name, pathlib.Path(dst).name))
+        if n == fail_replace_call:
+            io_log["seen_at_fail"] = sorted(q.name for q in pathlib.Path(dst).parent.iterdir())
+            raise exc
+        out = real_replace(src, dst, *a, **k)
+        if after_replace is not None:
+            after_replace(n, pathlib.Path(dst))
+        return out
+
+    with mock.patch.object(pathlib.Path, "open", spy_open), \
+         mock.patch.object(client_mod.os, "replace", spy_replace):
+        yield
+
+
+def staged_run(out_dir, **inject_kw):
+    err, ret = None, None
+    with offline(stamp=FIXED), inject(**inject_kw):
+        try:
+            ret = ChemblClient(base_url=BASE).fetch_to_raw(EP, PARAMS, out_dir, "SYN-label",
+                                                           page_size=2)
+        except Exception as e:  # noqa: BLE001
+            err = e
+    return err, ret
+
+
+def listing(d):
+    return sorted(q.name for q in d.iterdir())
+
+
+# A. data temporary-file write fails
+outSA = TMP / "SYN-stage-data-write"
+exc = OSError("SYN-injected-data-write")
+err, _ = staged_run(outSA, fail_open="data", exc=exc)
+check("13A. data temp write OSError: the original exception object propagates",
+      err is exc and log["net"] == [], f"{err!r}")
+check("13A. no final data file, no sidecar and no temporary file remain (directory empty)",
+      listing(outSA) == [], f"{listing(outSA)}")
+check("13A. failure was inside the temporary write (one temp opened with 'x', no publish)",
+      len(io_log["tmp_opens"]) == 1 and io_log["tmp_opens"][0][1] == "x"
+      and io_log["tmp_opens"][0][0].startswith(f".{DATA_NAME}.") and io_log["replaces"] == [])
+
+# B. provenance temporary-file write fails after the data temp was written
+outSB = TMP / "SYN-stage-prov-write"
+exc = OSError("SYN-injected-prov-write")
+err, _ = staged_run(outSB, fail_open="provenance", exc=exc)
+check("14B. provenance temp write OSError: the original exception object propagates",
+      err is exc, f"{err!r}")
+check("14B. the data temp file had been written before the failure (seen in the directory)",
+      io_log["seen_at_fail"] is not None and any(n.startswith(f".{DATA_NAME}.") and is_tmp(n)
+                                                 for n in io_log["seen_at_fail"]),
+      f"{io_log['seen_at_fail']}")
+check("14B. no final artifact and both temporary files removed (directory empty), no publish",
+      listing(outSB) == [] and io_log["replaces"] == [], f"{listing(outSB)}")
+
+# C. first publish (data) fails
+outSC = TMP / "SYN-stage-publish-1"
+exc = OSError("SYN-injected-publish-1")
+err, _ = staged_run(outSC, fail_replace_call=1, exc=exc)
+check("15C. first os.replace OSError: original exception propagates",
+      err is exc and len(io_log["replaces"]) == 1 and io_log["replaces"][0][1] == DATA_NAME,
+      f"{err!r} {io_log['replaces']}")
+check("15C. both temps existed at the failure; afterwards no final artifact and no temp remain",
+      io_log["seen_at_fail"] is not None and len(io_log["seen_at_fail"]) == 2
+      and all(is_tmp(n) for n in io_log["seen_at_fail"]) and listing(outSC) == [],
+      f"{io_log['seen_at_fail']} -> {listing(outSC)}")
+
+# D. second publish (sidecar) fails after the data file was published
+outSD = TMP / "SYN-stage-publish-2"
+exc = OSError("SYN-injected-publish-2")
+err, _ = staged_run(outSD, fail_replace_call=2, exc=exc)
+check("16D. second os.replace OSError: original exception propagates",
+      err is exc and [d for _, d in io_log["replaces"]] == [DATA_NAME, SIDE_NAME],
+      f"{err!r} {io_log['replaces']}")
+check("16D. the data file had been published when the sidecar publish failed",
+      io_log["seen_at_fail"] is not None and DATA_NAME in io_log["seen_at_fail"],
+      f"{io_log['seen_at_fail']}")
+check("16D. published data file rolled back; no final artifact and no temp remain",
+      listing(outSD) == [], f"{listing(outSD)}")
+
+# E. existing data path
+outSE = TMP / "SYN-stage-collide-data"
+outSE.mkdir()
+(outSE / DATA_NAME).write_bytes(b'["SYN-PREEXISTING-DATA"]')
+mt = (outSE / DATA_NAME).stat().st_mtime_ns
+err, _ = staged_run(outSE)
+check("17E. existing data path -> FileExistsError naming it",
+      type(err) is FileExistsError and DATA_NAME in str(err), f"{err!r}")
+check("17E. existing data file unchanged byte-for-byte (and mtime); nothing added",
+      (outSE / DATA_NAME).read_bytes() == b'["SYN-PREEXISTING-DATA"]'
+      and (outSE / DATA_NAME).stat().st_mtime_ns == mt and listing(outSE) == [DATA_NAME],
+      f"{listing(outSE)}")
+check("17E. refused before any temporary file was created or published",
+      io_log["tmp_opens"] == [] and io_log["replaces"] == [])
+
+# F. existing sidecar path
+outSF = TMP / "SYN-stage-collide-sidecar"
+outSF.mkdir()
+(outSF / SIDE_NAME).write_bytes(b'{"SYN-preexisting": "sidecar"}')
+mt = (outSF / SIDE_NAME).stat().st_mtime_ns
+err, _ = staged_run(outSF)
+check("18F. existing sidecar path -> FileExistsError naming it",
+      type(err) is FileExistsError and SIDE_NAME in str(err), f"{err!r}")
+check("18F. existing sidecar unchanged byte-for-byte (and mtime); no data file or temp added",
+      (outSF / SIDE_NAME).read_bytes() == b'{"SYN-preexisting": "sidecar"}'
+      and (outSF / SIDE_NAME).stat().st_mtime_ns == mt and listing(outSF) == [SIDE_NAME],
+      f"{listing(outSF)}")
+check("18F. refused before any temporary file was created or published",
+      io_log["tmp_opens"] == [] and io_log["replaces"] == [])
+
+# F'. a sidecar appearing between the data publish and the sidecar publish
+outSF2 = TMP / "SYN-stage-collide-late"
+foreign = b'{"SYN-foreign": "late"}'
+
+
+def plant_sidecar(n, dst):
+    if n == 1:
+        (dst.parent / SIDE_NAME).write_bytes(foreign)
+
+
+err, _ = staged_run(outSF2, after_replace=plant_sidecar)
+check("18F'. sidecar created by someone else after the data publish -> FileExistsError, "
+      "not overwritten; data rolled back; temps removed",
+      type(err) is FileExistsError and SIDE_NAME in str(err) and len(io_log["replaces"]) == 1
+      and listing(outSF2) == [SIDE_NAME] and (outSF2 / SIDE_NAME).read_bytes() == foreign,
+      f"{err!r} {listing(outSF2)}")
+
+# G. success
+outSG = TMP / "SYN-stage-success"
+err, ret = staged_run(outSG)
+check("19G. success: exactly the two final files, no temporary file left",
+      err is None and listing(outSG) == sorted([DATA_NAME, SIDE_NAME]), f"{err!r} {listing(outSG)}")
+pathG, provG = ret if ret else (None, None)
+check("19G. returned path is the data file; data JSON identical to json.dumps(records, indent=1)",
+      pathG == outSG / DATA_NAME
+      and (outSG / DATA_NAME).read_text(encoding="utf-8") == json.dumps(R, indent=1))
+sideG = json.loads((outSG / SIDE_NAME).read_text(encoding="utf-8")) if pathG else {}
+check("19G. sidecar text identical to json.dumps(prov.to_dict(), indent=2); contract fields",
+      (outSG / SIDE_NAME).read_text(encoding="utf-8") == json.dumps(provG.to_dict(), indent=2)
+      and list(sideG) == PROV_FIELDS and sideG["n_records"] == 5 and sideG["chembl_release"] == RELEASE
+      and sideG["urls"] == [PROV_URL1, PAGE2_URL] and sideG["http_statuses"] == [200, 200]
+      and UTC_RE.fullmatch(sideG["finished_utc"]) is not None, f"{sideG}")
+check("19G. staged via two exclusive ('x') temp files in the output directory, then two "
+      "os.replace calls temp -> final",
+      [m for _, m in io_log["tmp_opens"]] == ["x", "x"]
+      and [d for _, d in io_log["replaces"]] == [DATA_NAME, SIDE_NAME]
+      and all(s_.startswith(f".{d}.") and s_.endswith(".tmp") for s_, d in io_log["replaces"]))
+probe = outSG / "SYN-permission-probe.txt"
+probe.write_text("SYN")
+check("19G. final files keep the permissions a plain Path.write_text would give",
+      (outSG / DATA_NAME).stat().st_mode == probe.stat().st_mode
+      == (outSG / SIDE_NAME).stat().st_mode, f"{oct(probe.stat().st_mode)}")
+probe.unlink()
+check("13-19. injection patches restored (Path.open, os.replace)",
+      pathlib.Path.open is real_path_open and client_mod.os.replace is real_replace)
 
 all_text = "".join(p.read_text(encoding="utf-8") for p in TMP.rglob("*.json"))
 check("8. every written file holds only synthetic placeholders (SYN-* values, no other host)",
