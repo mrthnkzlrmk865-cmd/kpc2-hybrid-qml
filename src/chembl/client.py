@@ -236,12 +236,34 @@ class ChemblClient:
                 prov.urls.append(url if "?" in url else
                                  f"{url}?{'&'.join(f'{k}={v}' for k, v in p.items())}")
                 prov.http_statuses.append(status)
-            meta = data.get("page_meta") or {}
+            # Validate the whole page before yielding any of its records.
+            where = f"iter_records({endpoint!r})"
+            if not isinstance(data, dict):
+                raise TypeError(f"{where}: expected each page payload to be a dict, "
+                                f"got {type(data).__name__}")
+            meta = data.get("page_meta")
+            if meta is None:
+                meta = {}
+            elif not isinstance(meta, dict):
+                raise TypeError(f"{where}: page_meta must be a dict or None, "
+                                f"got {type(meta).__name__}")
+            nxt = meta.get("next")
+            if nxt is not None and not isinstance(nxt, str):
+                raise TypeError(f"{where}: page_meta.next must be a str or None, "
+                                f"got {type(nxt).__name__}")
+            key = self._collection_key(endpoint, data)
+            records = data.get(key, []) if key else []
+            if not isinstance(records, list):
+                raise TypeError(f"{where}: collection key {key!r} must hold a list, "
+                                f"got {type(records).__name__}")
+            for i, rec in enumerate(records):
+                if not isinstance(rec, dict):
+                    raise TypeError(f"{where}: record at index {i} of collection key {key!r} "
+                                    f"must be a dict, got {type(rec).__name__}")
+
             if prov is not None and prov.total_count_reported is None:
                 prov.total_count_reported = meta.get("total_count")
 
-            key = self._collection_key(endpoint, data)
-            records = data.get(key, []) if key else []
             for rec in records:
                 fetched += 1
                 if prov is not None:
@@ -250,7 +272,6 @@ class ChemblClient:
                 if max_records is not None and fetched >= max_records:
                     return
 
-            nxt = meta.get("next")
             if not nxt or not records:
                 url = None
             else:
