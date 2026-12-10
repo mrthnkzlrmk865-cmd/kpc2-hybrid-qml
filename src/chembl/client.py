@@ -165,8 +165,21 @@ class ChemblClient:
         p = dict(params or {})
         p["limit"] = n
         data, _ = self._get(f"{self.base_url}/{endpoint}.json", p)
+        if not isinstance(data, dict):
+            raise TypeError(
+                f"probe_schema({endpoint!r}): expected the response payload to be a "
+                f"dict, got {type(data).__name__}")
         key = self._collection_key(endpoint, data)
         records = data.get(key, []) if key else []
+        if not isinstance(records, list):
+            raise TypeError(
+                f"probe_schema({endpoint!r}): collection key {key!r} must hold a list, "
+                f"got {type(records).__name__}")
+        for i, rec in enumerate(records):
+            if not isinstance(rec, dict):
+                raise TypeError(
+                    f"probe_schema({endpoint!r}): record at index {i} of collection key "
+                    f"{key!r} must be a dict, got {type(rec).__name__}")
         observed: dict[str, str] = {}
         for rec in records:
             for k, v in rec.items():
