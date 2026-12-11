@@ -52,17 +52,32 @@ SEARCH_TERMS = [
     "CTX-M-15",
 ]
 
-FIELDS = [
-    "search_term", "target_chembl_id", "pref_name", "target_type",
-    "organism", "tax_id", "species_group_flag", "n_components",
-    "component_accessions", "component_descriptions",
+# One row per distinct target_chembl_id. search_terms lists every search term that
+# returned the target, "|"-separated, in SEARCH_TERMS order. metadata_conflicts names
+# (in column order, "|"-separated) the fields where a later duplicate carried a
+# different non-empty value than the first-seen record, whose values are kept.
+METADATA = [
+    "pref_name", "target_type", "organism", "tax_id", "species_group_flag",
+    "n_components", "component_accessions", "component_descriptions",
 ]
+FIELDS = ["search_terms", "target_chembl_id", *METADATA, "metadata_conflicts"]
 
 
-def flatten(term: str, t: dict) -> dict:
+def target_id(t: object) -> str | None:
+    """The record's target_chembl_id if it is a non-empty string without surrounding
+    whitespace, else None. A missing or invalid ID is never coerced into one."""
+    tid = t.get("target_chembl_id") if isinstance(t, dict) else None
+    return tid if isinstance(tid, str) and tid and tid == tid.strip() else None
+
+
+def _is_empty(field: str, value: object) -> bool:
+    """No value reported: None, "", or zero components (no component list)."""
+    return value in (None, "") or (field == "n_components" and value == 0)
+
+
+def flatten(t: dict) -> dict:
     comps = t.get("target_components") or []
     return {
-        "search_term": term,
         "target_chembl_id": t.get("target_chembl_id"),
         "pref_name": t.get("pref_name"),
         "target_type": t.get("target_type"),
@@ -88,8 +103,10 @@ def main() -> int:
               "not be fully reproducible until this is recorded.")
 
     RAW.mkdir(parents=True, exist_ok=True)
-    rows: list[dict] = []
-    seen: set[tuple[str, str]] = set()
+    rows: dict[str, dict] = {}            # target_chembl_id -> row, first-seen order
+    terms: dict[str, set[str]] = {}       # target_chembl_id -> search terms
+    conflicts: dict[str, list[str]] = {}  # target_chembl_id -> conflicting fields
+    n_malformed = 0
 
     for term in SEARCH_TERMS:
         print(f"\n--- search: {term!r} ---")
@@ -108,13 +125,25 @@ def main() -> int:
 
         records = json.loads(path.read_text())
         print(f"  {len(records)} records -> {path.relative_to(ROOT)}")
-        for t in records:
-            r = flatten(term, t)
-            kid = (term, str(r["target_chembl_id"]))
-            if kid in seen:
+        for i, t in enumerate(records):
+            tid = target_id(t)
+            if tid is None:
+                n_malformed += 1
+                shown = t.get("target_chembl_id") if isinstance(t, dict) else t
+                print(f"  WARNING: skipping record #{i} of search {term!r}: no valid "
+                      f"target_chembl_id (got {shown!r}); it stays in the raw file")
                 continue
-            seen.add(kid)
-            rows.append(r)
+            r = flatten(t)
+            terms.setdefault(tid, set()).add(term)
+            if tid in rows:
+                first = rows[tid]
+                for f in METADATA:
+                    if (not _is_empty(f, r[f]) and r[f] != first[f]
+                            and f not in conflicts[tid]):
+                        conflicts[tid].append(f)
+                continue
+            rows[tid] = r
+            conflicts[tid] = []
             if r["target_type"] == "SINGLE PROTEIN":
                 print(f"  * {r['target_chembl_id']:<16} {r['target_type']:<16} "
                       f"{str(r['organism'])[:28]:<28} {str(r['pref_name'])[:40]}")
@@ -123,12 +152,20 @@ def main() -> int:
         print("\nNo candidates returned. Do not proceed; investigate the query.")
         return 4
 
+    for tid, row in rows.items():
+        row["search_terms"] = "|".join(t for t in SEARCH_TERMS if t in terms[tid])
+        fields = [f for f in METADATA if f in conflicts[tid]]
+        row["metadata_conflicts"] = "|".join(fields)
+        if fields:
+            print(f"WARNING: target {tid} was returned with conflicting metadata in "
+                  f"{', '.join(fields)}; the first-seen values are kept. Check it by hand.")
+
     REPORTS.mkdir(parents=True, exist_ok=True)
     out = REPORTS / "target_candidates.csv"
     with out.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
         w.writeheader()
-        w.writerows(rows)
+        w.writerows(rows.values())
 
     CONFIG.mkdir(parents=True, exist_ok=True)
     template = CONFIG / "targets_confirmed.template.json"
@@ -154,8 +191,10 @@ def main() -> int:
         }
     }, indent=2))
 
-    n_single = sum(1 for r in rows if r["target_type"] == "SINGLE PROTEIN")
+    n_single = sum(1 for r in rows.values() if r["target_type"] == "SINGLE PROTEIN")
     print(f"\n{len(rows)} unique candidates ({n_single} SINGLE PROTEIN)")
+    if n_malformed:
+        print(f"skipped {n_malformed} malformed records without a valid target_chembl_id")
     print(f"wrote {out.relative_to(ROOT)}")
     print(f"wrote {template.relative_to(ROOT)}")
     print("\nNEXT: verify candidates by hand, then create "
