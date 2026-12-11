@@ -54,38 +54,68 @@ def load_confirmed() -> dict:
         print(f"ERROR: 'targets' in {CONFIG.name} must be a dict of target entries, got "
               f"{type(targets).__name__}.", file=sys.stderr)
         raise SystemExit(2)
-    tid = (targets.get("primary", {}) or {}).get("target_chembl_id")
-    if not tid:
-        print("ERROR: targets.primary.target_chembl_id is empty. Fill in a "
-              "verified ChEMBL target ID before retrieving data.", file=sys.stderr)
-        raise SystemExit(2)
+    # primary is required by the project contract, whichever target is selected.
+    _require_target_entry(targets, "primary")
     return cfg
 
 
-def select_target(cfg: dict, key: str) -> dict:
+def _fail(message: str) -> None:
+    print(f"ERROR: {message}", file=sys.stderr)
+    raise SystemExit(2)
+
+
+def _require_target_entry(targets: dict, key: str) -> dict:
     """
-    Return targets[key] after checking that it is a dict whose target_chembl_id is a
-    non-empty string (ignoring surrounding whitespace). Exits with code 2 otherwise,
-    before any client is built or request made. The ID is returned unchanged; no
-    other target is ever substituted.
+    Return targets[key] after checking that it exists, is a dict and has a
+    target_chembl_id that is a non-empty string without surrounding whitespace.
+    Exits with code 2 otherwise. The ID is never normalised and no other target
+    is ever substituted.
     """
-    targets = cfg["targets"]  # a dict, checked by load_confirmed()
     if key not in targets:
-        print(f"ERROR: --target {key!r} is not a key under 'targets' in {CONFIG.name} "
-              f"(available: {', '.join(map(repr, targets)) or 'none'}).", file=sys.stderr)
-        raise SystemExit(2)
+        _fail(f"targets.{key} is missing: --target {key!r} is not a key under 'targets' in "
+              f"{CONFIG.name} (available: {', '.join(map(repr, targets)) or 'none'}).")
     entry = targets[key]
     if not isinstance(entry, dict):
-        print(f"ERROR: targets.{key} must be a dict with a target_chembl_id, got "
-              f"{type(entry).__name__}.", file=sys.stderr)
-        raise SystemExit(2)
+        _fail(f"targets.{key} must be a dict with a target_chembl_id, got "
+              f"{type(entry).__name__}.")
     tid = entry.get("target_chembl_id")
-    if not isinstance(tid, str) or not tid.strip():
-        print(f"ERROR: targets.{key}.target_chembl_id is missing, empty or not a string "
-              f"(got {tid!r}). Fill in a verified ChEMBL target ID before retrieving "
-              f"data; no other target is substituted.", file=sys.stderr)
-        raise SystemExit(2)
+    if not isinstance(tid, str) or not tid or tid != tid.strip():
+        _fail(f"targets.{key}.target_chembl_id must be a non-empty string without "
+              f"surrounding whitespace (got {tid!r}). Fill in a verified ChEMBL target ID "
+              f"before retrieving data; no other target is substituted.")
     return entry
+
+
+# Characters no label may contain: path separators (POSIX and Windows) and the other
+# characters Windows forbids in file names. Control characters are rejected separately.
+_LABEL_FORBIDDEN = set('/\\<>:"|?*')
+
+
+def resolve_label(entry: dict, key: str) -> str:
+    """
+    The label used for display and raw artifact names: entry["label"] if present,
+    else the target key (the existing fallback). Either way it must be a non-empty
+    string without surrounding whitespace, path separators, Windows-invalid or
+    control characters, and not "." or "..", so it is a single portable file-name
+    component. Exits with code 2 otherwise; a bad label is never rewritten.
+    """
+    field = (f"targets.{key}.label" if "label" in entry
+             else f"targets.{key}.label (absent, so the target key {key!r} is used)")
+    label = entry.get("label", key)
+    if not isinstance(label, str) or not label or label != label.strip():
+        _fail(f"{field} must be a non-empty string without surrounding whitespace "
+              f"(got {label!r}).")
+    bad = sorted({c for c in label if c in _LABEL_FORBIDDEN or ord(c) < 32 or ord(c) == 127})
+    if bad or label in (".", ".."):
+        _fail(f"{field} must be a single file-name component: no path separators, "
+              f"Windows-invalid or control characters, and not '.' or '..' "
+              f"(got {label!r}{', offending: ' + repr(bad) if bad else ''}).")
+    return label
+
+
+def select_target(cfg: dict, key: str) -> dict:
+    """The entry selected by --target, validated like primary (exit 2 if invalid)."""
+    return _require_target_entry(cfg["targets"], key)  # targets checked by load_confirmed()
 
 
 def probe(client: ChemblClient, target_id: str, endpoint_type: str) -> dict:
@@ -145,7 +175,7 @@ def main() -> int:
     cfg = load_confirmed()
     entry = select_target(cfg, args.target)
     target_id = entry["target_chembl_id"]
-    label = entry.get("label", args.target)
+    label = resolve_label(entry, args.target)  # validated before any client exists
     print(f"target: {label} ({target_id}), endpoint: {args.endpoint}")
     print(f"confirmed against ChEMBL release: "
           f"{cfg.get('chembl_release_verified')!r}\n")
@@ -164,7 +194,7 @@ def main() -> int:
             "activity",
             {"target_chembl_id": target_id, "standard_type": args.endpoint},
             RAW / "activities",
-            label=f"{label.replace('/', '-')}_{args.endpoint}",
+            label=f"{label}_{args.endpoint}",  # label has no path separators
             page_size=1000,
         )
         print(f"  retrieved {prov.n_records} records "

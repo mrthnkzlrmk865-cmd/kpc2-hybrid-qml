@@ -17,7 +17,12 @@ exits with code 2 and a target-specific stderr message, without constructing a
 client, probing, retrieving or writing any report or raw artifact; valid primary and
 transfer_eval targets pass their own ID unchanged to the activity schema probe and
 the retrieval query; --probe-only probes and writes the schema report but retrieves
-nothing.
+nothing. The primary entry is validated the same way whichever target is selected
+(it must exist, be a dict and hold a string ID with no surrounding whitespace), and the
+selected entry's label (or the target key it defaults to) must be a portable, non-empty
+file-name component: no surrounding whitespace, no / or \\, no Windows-invalid or
+control characters, not "." or "..". Invalid labels fail before any probe, also with
+--probe-only.
 
 WHAT THIS DOES NOT ESTABLISH: anything about real target IDs, the live ChEMBL API or
 the real confirmed-targets file; nothing about T7h (SPEC_ONLY / NOT CONFIRMED), D-005,
@@ -165,9 +170,10 @@ def fails_closed(case, rc, err, root, *fragments):
     check(f"{case}: no ChemblClient constructed, no probe_schema, no fetch_to_raw",
           log["constructed"] == 0 and log["probe"] == [] and log["fetch"] == [],
           f"{log['constructed']} {log['probe']} {log['fetch']}")
-    check(f"{case}: no schema report or raw artifact written (reports/, data/ absent)",
+    check(f"{case}: no schema report or raw artifact written (reports/, data/ absent), "
+          f"no network call",
           artifacts(root) == [] and not (root / "reports").exists()
-          and not (root / "data").exists(), f"{artifacts(root)}")
+          and not (root / "data").exists() and log["net"] == [], f"{artifacts(root)}")
 
 
 # -- A. valid primary target ----------------------------------------------------------------
@@ -250,6 +256,101 @@ check("G. --probe-only: exit 0, schema probed with the selected ID, no retrieval
 check("G. --probe-only: schema report written, no raw data directory",
       artifacts(root) == ["reports/activity_schema_IC50.json"]
       and not (root / "data").exists(), f"{artifacts(root)}")
+
+# -- H. primary entry validated whatever target is selected --------------------------------
+PRIMARY_BAD_ENTRIES = (("missing", None, "targets.primary"),
+                       ("string", "SYN-primary-as-string", "targets.primary"),
+                       ("list", [PRIMARY], "targets.primary"),
+                       ("int", 7, "targets.primary"),
+                       ("None", "EXPLICIT_NONE", "targets.primary"))
+for label, bad, frag in PRIMARY_BAD_ENTRIES:
+    targets = {"transfer_eval": TRANSFER}
+    if bad == "EXPLICIT_NONE":
+        targets["primary"] = None
+    elif bad is not None:
+        targets["primary"] = bad
+    for argv in ([], ["--target", "transfer_eval"]):
+        rc, out, err, root = run(cfg(targets), argv)
+        sel = argv[1] if argv else "primary"
+        fails_closed(f"H. primary entry {label} (selected: {sel})", rc, err, root, frag)
+
+PRIMARY_BAD_IDS = (("missing", "MISSING"), ("empty", ""), ("spaces", "   "),
+                   ("int", 12345), ("list", [PRIMARY_ID]), ("True", True), ("float", 1.5),
+                   ("leading space", " " + PRIMARY_ID), ("trailing space", PRIMARY_ID + " "),
+                   ("tab/newline around", "\t" + PRIMARY_ID + "\n"))
+for label, bad in PRIMARY_BAD_IDS:
+    entry = {"label": "SYN-p"} if bad == "MISSING" else {"target_chembl_id": bad, "label": "SYN-p"}
+    for argv in ([], ["--target", "transfer_eval"]):
+        rc, out, err, root = run(cfg({"primary": entry, "transfer_eval": TRANSFER}), argv)
+        sel = argv[1] if argv else "primary"
+        fails_closed(f"H. primary ID {label} (selected: {sel})", rc, err, root,
+                     "targets.primary.target_chembl_id")
+
+for label, bad in (("leading space", " " + TRANSFER_ID), ("trailing space", TRANSFER_ID + " ")):
+    rc, out, err, root = run(cfg({"primary": PRIMARY,
+                                  "transfer_eval": {"target_chembl_id": bad, "label": "SYN-t"}}),
+                             ["--target", "transfer_eval"])
+    fails_closed(f"H. transfer_eval ID with {label}", rc, err, root,
+                 "targets.transfer_eval.target_chembl_id")
+
+# -- I. labels ---------------------------------------------------------------------------------
+rc, out, err, root = run(cfg({"primary": PRIMARY,
+                              "transfer_eval": {"target_chembl_id": TRANSFER_ID}}),
+                         ["--target", "transfer_eval"])
+check("I. label absent -> falls back to the target key for display and artifact naming",
+      rc == 0 and f"transfer_eval ({TRANSFER_ID})" in out
+      and [c["label"] for c in log["fetch"]] == ["transfer_eval_IC50"], f"{rc!r} {log['fetch']}")
+rc, out, err, root = run(cfg({"primary": {"target_chembl_id": PRIMARY_ID}}), [])
+check("I. primary without a label -> 'primary' used, as before",
+      rc == 0 and [c["label"] for c in log["fetch"]] == ["primary_IC50"], f"{rc!r}")
+
+for key, lab, endpoint in (("primary", "KPC-2", "IC50"), ("transfer_eval", "NDM-1", "Ki"),
+                           ("transfer_eval", "SYN_label.v2", "Kd")):
+    targets = {"primary": dict(PRIMARY), "transfer_eval": dict(TRANSFER)}
+    targets[key]["label"] = lab
+    rc, out, err, root = run(cfg(targets), ["--target", key, "--endpoint", endpoint])
+    tid = PRIMARY_ID if key == "primary" else TRANSFER_ID
+    check(f"I. valid label {lab!r} on {key} with {endpoint}: unchanged ID, label used for "
+          f"display and as '{lab}_{endpoint}'",
+          rc == 0 and f"{lab} ({tid})" in out and log["probe"][0][1]["target_chembl_id"] == tid
+          and [c["label"] for c in log["fetch"]] == [f"{lab}_{endpoint}"]
+          and log["fetch"][0]["params"]["target_chembl_id"] == tid,
+          f"{rc!r} {err.strip()[:150]} {log['fetch']}")
+rc, out, err, root = run(cfg({"primary": PRIMARY, "transfer_eval": dict(TRANSFER, label="NDM-1")}),
+                         ["--target", "transfer_eval", "--probe-only", "--endpoint", "Ki"])
+check("I. valid label with --probe-only: probe with the selected ID, report written, no retrieval",
+      rc == 0 and log["fetch"] == [] and log["probe"][0][1] == {"target_chembl_id": TRANSFER_ID,
+                                                                "standard_type": "Ki"}
+      and artifacts(root) == ["reports/activity_schema_Ki.json"], f"{rc!r} {artifacts(root)}")
+
+BAD_LABELS = (
+    ("None", None), ("int", 5), ("float", 1.5), ("bool", True), ("list", ["SYN"]),
+    ("dict", {"SYN": 1}),
+    ("empty", ""), ("spaces", "   "), ("leading space", " SYN-L"), ("trailing space", "SYN-L "),
+    ("POSIX traversal", "../SYN"), ("POSIX nested traversal", "SYN/../../x"),
+    ("absolute POSIX", "/SYN"), ("slash inside", "SYN/L"),
+    ("Windows traversal", "..\\SYN"), ("backslash inside", "SYN\\L"),
+    ("Windows drive path", "C:\\SYN"),
+    *((f"Windows-invalid {c!r}", f"SYN{c}L") for c in '<>:"|?*'),
+    ("NUL", "SYN\x00L"), ("tab", "SYN\tL"), ("newline", "SYN\nL"), ("unit separator", "SYN\x1fL"),
+    ("DEL", "SYN\x7fL"),
+    ("dot", "."), ("dot-dot", ".."),
+)
+for label, bad in BAD_LABELS:
+    rc, out, err, root = run(cfg({"primary": PRIMARY,
+                                  "transfer_eval": dict(TRANSFER, label=bad)}),
+                             ["--target", "transfer_eval"])
+    fails_closed(f"I. label {label}", rc, err, root, "targets.transfer_eval.label")
+for label, bad in (("None", None), ("traversal", "../SYN"), ("backslash", "SYN\\L"),
+                   ("dot-dot", "..")):
+    rc, out, err, root = run(cfg({"primary": dict(PRIMARY, label=bad), "transfer_eval": TRANSFER}),
+                             ["--probe-only"])
+    fails_closed(f"I. primary label {label} with --probe-only (no schema probe)", rc, err, root,
+                 "targets.primary.label")
+rc, out, err, root = run(cfg({"primary": PRIMARY, "SYN/../bad": {"target_chembl_id": TRANSFER_ID}}),
+                         ["--target", "SYN/../bad"])
+fails_closed("I. absent label falls back to a target key that is not a safe name", rc, err, root,
+             "targets.SYN/../bad.label")
 
 # -- existing guard kept -------------------------------------------------------------------------
 rc, out, err, root = run(None, [])
