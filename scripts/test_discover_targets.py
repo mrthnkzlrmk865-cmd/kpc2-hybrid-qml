@@ -19,7 +19,11 @@ warning; the printed candidate count equals the number of distinct IDs; every me
 field is exported; each search term still gets its own retrieval and raw artifact;
 malformed records (non-dict, missing/invalid ID) are skipped explicitly, never merged
 into a shared "None" candidate; the no-candidates, policy and unavailable exits are
-unchanged.
+unchanged. Search completeness: every successful run writes reports/target_search_audit.csv
+with one row per search (term, page_size, max_records, n_records, total_count_reported,
+completeness_status); the status is COUNT_MATCH only for a valid (non-negative int, not
+bool) API total equal to the retrieved count, and truncation, count mismatches and
+unknown totals are classified and warned about; failed runs (exit 2/3) write no audit.
 
 WHAT THIS DOES NOT ESTABLISH: anything about real ChEMBL targets, search behaviour or
 which candidate is correct (that remains a human decision); nothing about T7h
@@ -102,11 +106,17 @@ class FakeClient:
         item = FakeClient.responses.get(params.get("q"), [])
         if isinstance(item, BaseException):
             raise item
+        # A plain list: the API total equals its length. A dict: {"records": [...],
+        # "total": <any value; key absent = not reported>, "n_records": <override>}.
+        records, total = item, len(item)
+        if isinstance(item, dict):
+            records, total = item["records"], item.get("total")
         out_dir = pathlib.Path(out_dir)
         path = out_dir / f"{label}__SYN-STAMP.json"
-        path.write_text(json.dumps(item, indent=1))
+        path.write_text(json.dumps(records, indent=1))
         prov = Provenance(endpoint=endpoint, params=dict(params))
-        prov.n_records = len(item)
+        prov.n_records = item.get("n_records", len(records)) if isinstance(item, dict) else len(records)
+        prov.total_count_reported = total
         (out_dir / f"{label}__SYN-STAMP.provenance.json").write_text(
             json.dumps(prov.to_dict(), indent=2))
         return path, prov
@@ -344,6 +354,199 @@ check("K. summary reports the number of skipped malformed records",
 rc, out, err, root, rows, header = run({TERMS[0]: [missing, None]})
 check("K. only malformed records -> treated as no candidates (exit 4, no CSV)",
       rc == 4 and rows is None and "No candidates returned" in out, f"{rc!r}")
+
+# -- L-T. search completeness audit -----------------------------------------------------------
+AUDIT_HEADER = ["search_term", "page_size", "max_records", "n_records", "total_count_reported",
+                "completeness_status"]
+
+
+def audit(root):
+    path = root / "reports" / "target_search_audit.csv"
+    if not path.exists():
+        return None, None
+    with REAL["open"](path, newline="") as fh:
+        reader = csv.DictReader(fh)
+        return list(reader), reader.fieldnames
+
+
+def many(n, prefix):
+    return [tgt(0, target_chembl_id=f"SYN-{prefix}{i}") for i in range(n)]
+
+
+def status_of(arows, term):
+    hit = [r for r in arows or [] if r["search_term"] == term]
+    return hit[0] if len(hit) == 1 else None
+
+
+def term_warnings(out, term):
+    return [ln for ln in out.splitlines() if "WARNING" in ln and repr(term) in ln]
+
+
+# A. count match
+rc, out, err, root, rows, header = run({TERMS[0]: {"records": many(3, "A"), "total": 3}})
+arows, aheader = audit(root)
+row = status_of(arows, TERMS[0])
+check("L-A. retrieved == valid API total -> COUNT_MATCH, no warning for that search",
+      rc == 0 and row is not None and row["completeness_status"] == "COUNT_MATCH"
+      and row["n_records"] == "3" and row["total_count_reported"] == "3"
+      and term_warnings(out, TERMS[0]) == [], f"{row} {term_warnings(out, TERMS[0])}")
+
+# B. truncated at the cap
+rc, out, err, root, rows, header = run({TERMS[1]: {"records": many(200, "B"), "total": 650}})
+arows, _ = audit(root)
+row = status_of(arows, TERMS[1])
+w = term_warnings(out, TERMS[1])
+check("L-B. 200 retrieved (cap), API total 650 -> TRUNCATED_AT_LIMIT",
+      rc == 0 and row is not None and row["completeness_status"] == "TRUNCATED_AT_LIMIT"
+      and row["n_records"] == "200" and row["total_count_reported"] == "650", f"{row}")
+check("L-B. explicit warning naming the search term, 650 and 200",
+      len(w) == 1 and "650" in w[0] and "200" in w[0], f"{w}")
+check("L-B. the 200 retrieved records still become candidates (cap unchanged, nothing dropped)",
+      rows is not None and len(rows) == 200)
+
+# C. cap reached, total unknown
+rc, out, err, root, rows, header = run({TERMS[2]: {"records": many(200, "C")}})
+arows, _ = audit(root)
+row = status_of(arows, TERMS[2])
+w = term_warnings(out, TERMS[2])
+check("L-C. 200 retrieved (cap), API total absent -> CAP_REACHED_COUNT_UNKNOWN",
+      rc == 0 and row is not None and row["completeness_status"] == "CAP_REACHED_COUNT_UNKNOWN"
+      and row["total_count_reported"] == "", f"{row}")
+check("L-C. explicit warning that the search may be truncated",
+      len(w) == 1 and "may be truncated" in w[0] and "200" in w[0], f"{w}")
+
+# D. below cap, total unknown
+rc, out, err, root, rows, header = run({TERMS[3]: {"records": many(5, "D")}})
+arows, _ = audit(root)
+row = status_of(arows, TERMS[3])
+lines = [ln for ln in out.splitlines() if repr(TERMS[3]) in ln]
+check("L-D. 5 retrieved, API total absent -> TOTAL_UNREPORTED",
+      rc == 0 and row is not None and row["completeness_status"] == "TOTAL_UNREPORTED", f"{row}")
+check("L-D. no truncation warning, and the output says completeness is not verified "
+      "(never 'complete')",
+      term_warnings(out, TERMS[3]) == [] and any("not independently verified" in ln for ln in lines)
+      and not any("complete" in ln.lower() and "not" not in ln.lower() for ln in lines), f"{lines}")
+
+# E. fewer than total, below cap
+rc, out, err, root, rows, header = run({TERMS[4]: {"records": many(5, "E"), "total": 9}})
+arows, _ = audit(root)
+row = status_of(arows, TERMS[4])
+w = term_warnings(out, TERMS[4])
+check("L-E. 5 retrieved < API total 9, cap not reached -> INCOMPLETE_COUNT_MISMATCH + warning",
+      rc == 0 and row is not None and row["completeness_status"] == "INCOMPLETE_COUNT_MISMATCH"
+      and len(w) == 1 and "9" in w[0] and "5" in w[0], f"{row} {w}")
+
+# F. more than total
+rc, out, err, root, rows, header = run({TERMS[5]: {"records": many(5, "F"), "total": 3}})
+arows, _ = audit(root)
+row = status_of(arows, TERMS[5])
+w = term_warnings(out, TERMS[5])
+check("L-F. 5 retrieved > API total 3 -> COUNT_MISMATCH + warning",
+      rc == 0 and row is not None and row["completeness_status"] == "COUNT_MISMATCH"
+      and len(w) == 1 and "3" in w[0] and "5" in w[0], f"{row} {w}")
+rc, out, err, root, rows, header = run({TERMS[5]: {"records": many(200, "F2"), "total": 150}})
+arows, _ = audit(root)
+check("L-F. 200 retrieved (cap) > API total 150 -> COUNT_MISMATCH, not a truncation status",
+      status_of(arows, TERMS[5]) is not None
+      and status_of(arows, TERMS[5])["completeness_status"] == "COUNT_MISMATCH")
+rc, out, err, root, rows, header = run({TERMS[5]: {"records": many(200, "F3"), "total": 200}})
+arows, _ = audit(root)
+check("L-F. 200 retrieved == API total 200 (cap reached exactly) -> COUNT_MATCH",
+      status_of(arows, TERMS[5]) is not None
+      and status_of(arows, TERMS[5])["completeness_status"] == "COUNT_MATCH"
+      and term_warnings(out, TERMS[5]) == [])
+
+# G. invalid API totals: never a verified match
+for n, total, expected in ((5, True, "TOTAL_UNREPORTED"), (1, True, "TOTAL_UNREPORTED"),
+                           (0, False, "TOTAL_UNREPORTED"), (5, "5", "TOTAL_UNREPORTED"),
+                           (5, -1, "TOTAL_UNREPORTED"), (5, 5.0, "TOTAL_UNREPORTED"),
+                           (5, None, "TOTAL_UNREPORTED"), (5, [5], "TOTAL_UNREPORTED"),
+                           (200, True, "CAP_REACHED_COUNT_UNKNOWN"),
+                           (200, "200", "CAP_REACHED_COUNT_UNKNOWN"),
+                           (200, -5, "CAP_REACHED_COUNT_UNKNOWN"),
+                           (200, 200.0, "CAP_REACHED_COUNT_UNKNOWN"),
+                           (200, None, "CAP_REACHED_COUNT_UNKNOWN")):
+    rc, out, err, root, rows, header = run({TERMS[6]: {"records": many(n, "G"), "total": total}})
+    arows, _ = audit(root)
+    row = status_of(arows, TERMS[6])
+    check(f"L-G. n={n}, invalid API total {total!r} ({type(total).__name__}) -> {expected}, "
+          f"never COUNT_MATCH",
+          rc == (4 if n == 0 else 0)  # n=0: no candidates at all -> the existing exit 4
+          and row is not None and row["completeness_status"] == expected, f"{rc!r} {row}")
+
+# H. eight ordered audit rows with counts and statuses
+resp = {TERMS[0]: {"records": many(3, "H0"), "total": 3},
+        TERMS[1]: {"records": many(200, "H1"), "total": 650},
+        TERMS[2]: {"records": many(200, "H2")},
+        TERMS[3]: {"records": many(4, "H3")},
+        TERMS[4]: {"records": many(5, "H4"), "total": 9},
+        TERMS[5]: {"records": many(5, "H5"), "total": 3},
+        TERMS[6]: {"records": many(2, "H6"), "total": "2"},
+        TERMS[7]: []}
+rc, out, err, root, rows, header = run(resp)
+arows, aheader = audit(root)
+expected = [(TERMS[0], "3", "3", "COUNT_MATCH"), (TERMS[1], "200", "650", "TRUNCATED_AT_LIMIT"),
+            (TERMS[2], "200", "", "CAP_REACHED_COUNT_UNKNOWN"),
+            (TERMS[3], "4", "", "TOTAL_UNREPORTED"),
+            (TERMS[4], "5", "9", "INCOMPLETE_COUNT_MISMATCH"),
+            (TERMS[5], "5", "3", "COUNT_MISMATCH"), (TERMS[6], "2", "2", "TOTAL_UNREPORTED"),
+            (TERMS[7], "0", "0", "COUNT_MATCH")]
+check("L-H. audit header is exactly the documented columns", aheader == AUDIT_HEADER, f"{aheader}")
+check("L-H. exactly eight rows, in SEARCH_TERMS order, with page_size 100 and max_records 200",
+      arows is not None and [r["search_term"] for r in arows] == TERMS
+      and all(r["page_size"] == "100" and r["max_records"] == "200" for r in arows),
+      f"{[r['search_term'] for r in arows or []]}")
+check("L-H. per-search n_records, total_count_reported and completeness_status",
+      arows is not None and [(r["search_term"], r["n_records"], r["total_count_reported"],
+                              r["completeness_status"]) for r in arows] == expected,
+      f"{[(r['n_records'], r['total_count_reported'], r['completeness_status']) for r in arows or []]}")
+check("L-H. a string API total that looks equal ('2') is not a verified match",
+      arows is not None and arows[6]["completeness_status"] == "TOTAL_UNREPORTED")
+check("L-H. candidate CSV schema unchanged by the audit",
+      header == ["search_terms", "target_chembl_id", *META, "metadata_conflicts"], f"{header}")
+rc, out, err, root, rows, header = run({TERMS[0]: {"records": many(3, "N"), "total": 3,
+                                                   "n_records": 2}})
+arows, _ = audit(root)
+row = status_of(arows, TERMS[0])
+check("L-H. provenance n_records (2) is what is audited and compared with the API total (3)",
+      row is not None and row["n_records"] == "2"
+      and row["completeness_status"] == "INCOMPLETE_COUNT_MISMATCH", f"{row}")
+
+# I. no candidates: exit 4, audit written, no CSV/template
+rc, out, err, root, rows, header = run({})
+arows, aheader = audit(root)
+check("L-I. no candidates: exit 4 unchanged, no candidate CSV, no template",
+      rc == 4 and rows is None and not (root / "config").exists(), f"{rc!r}")
+check("L-I. ... but the audit of the eight completed (empty) searches is written",
+      arows is not None and len(arows) == 8
+      and all(r["n_records"] == "0" and r["completeness_status"] == "COUNT_MATCH" for r in arows),
+      f"{arows}")
+
+# J. failures: no audit
+rc, out, err, root, rows, header = run({TERMS[0]: [tgt(1)], TERMS[2]: ChemblPolicyError("SYN-blocked")})
+check("L-J. policy failure: exit 2, no audit file (no misleading complete audit)",
+      rc == 2 and audit(root) == (None, None)
+      and not (root / "reports" / "target_search_audit.csv").exists(), f"{rc!r}")
+rc, out, err, root, rows, header = run({TERMS[7]: ChemblUnavailableError("SYN-down")})
+check("L-J. unavailable on the last search: exit 3, no audit file",
+      rc == 3 and audit(root) == (None, None) and len(log["fetch"]) == 8, f"{rc!r}")
+
+# K. dedup, conflicts and malformed handling unchanged with dict responses
+rc, out, err, root, rows, header = run({TERMS[0]: {"records": [tgt(1), None], "total": 2},
+                                        TERMS[1]: {"records": [tgt(1, pref_name="SYN x")],
+                                                   "total": 1}})
+check("L-K. dedup, conflict reporting and malformed skipping unchanged alongside the audit",
+      rc == 0 and rows is not None and len(rows) == 1
+      and rows[0]["search_terms"] == f"{TERMS[0]}|{TERMS[1]}"
+      and rows[0]["metadata_conflicts"] == "pref_name"
+      and any("skipping record #1" in ln for ln in out.splitlines())
+      and audit(root)[0] is not None
+      and status_of(audit(root)[0], TERMS[0])["n_records"] == "2", f"{rows}")
+
+# L. retrieval arguments unchanged
+check("L-L. every retrieval still uses page_size=100 and max_records=200 (no silent cap change)",
+      len(log["fetch"]) == 8
+      and all(c["page_size"] == 100 and c["max_records"] == 200 for c in log["fetch"]))
 
 # -- isolation ------------------------------------------------------------------------------------
 outside = [(k, str(p)) for k, p in touched
