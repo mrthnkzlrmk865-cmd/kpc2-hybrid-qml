@@ -49,12 +49,43 @@ def load_confirmed() -> dict:
               "will not guess a target ID.", file=sys.stderr)
         raise SystemExit(2)
     cfg = json.loads(CONFIG.read_text())
-    tid = (cfg.get("targets", {}).get("primary", {}) or {}).get("target_chembl_id")
+    targets = cfg.get("targets") if isinstance(cfg, dict) else None
+    if not isinstance(targets, dict):
+        print(f"ERROR: 'targets' in {CONFIG.name} must be a dict of target entries, got "
+              f"{type(targets).__name__}.", file=sys.stderr)
+        raise SystemExit(2)
+    tid = (targets.get("primary", {}) or {}).get("target_chembl_id")
     if not tid:
         print("ERROR: targets.primary.target_chembl_id is empty. Fill in a "
               "verified ChEMBL target ID before retrieving data.", file=sys.stderr)
         raise SystemExit(2)
     return cfg
+
+
+def select_target(cfg: dict, key: str) -> dict:
+    """
+    Return targets[key] after checking that it is a dict whose target_chembl_id is a
+    non-empty string (ignoring surrounding whitespace). Exits with code 2 otherwise,
+    before any client is built or request made. The ID is returned unchanged; no
+    other target is ever substituted.
+    """
+    targets = cfg["targets"]  # a dict, checked by load_confirmed()
+    if key not in targets:
+        print(f"ERROR: --target {key!r} is not a key under 'targets' in {CONFIG.name} "
+              f"(available: {', '.join(map(repr, targets)) or 'none'}).", file=sys.stderr)
+        raise SystemExit(2)
+    entry = targets[key]
+    if not isinstance(entry, dict):
+        print(f"ERROR: targets.{key} must be a dict with a target_chembl_id, got "
+              f"{type(entry).__name__}.", file=sys.stderr)
+        raise SystemExit(2)
+    tid = entry.get("target_chembl_id")
+    if not isinstance(tid, str) or not tid.strip():
+        print(f"ERROR: targets.{key}.target_chembl_id is missing, empty or not a string "
+              f"(got {tid!r}). Fill in a verified ChEMBL target ID before retrieving "
+              f"data; no other target is substituted.", file=sys.stderr)
+        raise SystemExit(2)
+    return entry
 
 
 def probe(client: ChemblClient, target_id: str, endpoint_type: str) -> dict:
@@ -112,7 +143,7 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = load_confirmed()
-    entry = cfg["targets"][args.target]
+    entry = select_target(cfg, args.target)
     target_id = entry["target_chembl_id"]
     label = entry.get("label", args.target)
     print(f"target: {label} ({target_id}), endpoint: {args.endpoint}")
