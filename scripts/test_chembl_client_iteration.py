@@ -19,7 +19,10 @@ rules; records are yielded as the same, unmodified objects. Malformed page shape
 TypeError (non-dict payload, non-dict non-None page_meta, non-str non-None next, non-list
 exact endpoint collection without fallback, non-dict record with its index), and the whole
 page is checked before any of its records is yielded; records from earlier valid pages stay
-delivered and counted.
+delivered and counted. Per-page totals (12): prov.total_count_observations keeps one
+entry per successfully parsed page ({page, url, total_count_present, total_count}), in
+page order, with the raw value and its JSON type, absent kept apart from null, and only
+for pages actually requested; total_count_reported keeps its first-non-None meaning.
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its current schema,
 pagination format or availability; _get()'s retry/policy behaviour (it is mocked);
@@ -339,6 +342,128 @@ got, prov, _, err = run(max_records=2, pages={FIRST_URL: page})
 check("11.x valid endpoint list wins over an earlier (malformed) list, which is never inspected",
       err is None and same_objects(got, [0, 1]), f"{err!r}")
 check("11.x records remain unmodified after all malformed-shape cases", R == ORIGINAL)
+
+# -- 12. per-page total_count observations -------------------------------------------------------
+PROV_URLS = [PROV_URL1, PAGE2_URL, PAGE3_URL]
+
+
+def obs(page, present, value):
+    return {"page": page, "url": PROV_URLS[page - 1], "total_count_present": present,
+            "total_count": value}
+
+
+def raw_identical(a, b):
+    """Equal and of exactly the same JSON type at every position (1 == True == 1.0 is not enough)."""
+    return len(a) == len(b) and all(
+        x.keys() == y.keys() and all(type(x[k]) is type(y[k]) and x[k] == y[k] for k in x)
+        for x, y in zip(a, b))
+
+
+check("12. Provenance has total_count_observations as its last field, an empty list by default, "
+      "not shared between instances",
+      list(Provenance.__dataclass_fields__)[-1] == "total_count_observations"
+      and Provenance(endpoint=EP, params={}).total_count_observations == []
+      and Provenance(endpoint=EP, params={}).total_count_observations
+      is not Provenance(endpoint=EP, params={}).total_count_observations)
+got, prov, _, err = run(max_records=None)
+TCO = getattr(prov, "total_count_observations", None)
+check("12.A every page's total_count is preserved in page order (5, 999, 998)",
+      err is None and isinstance(TCO, list) and [o.get("total_count") for o in TCO] == [5, 999, 998],
+      f"{TCO}")
+check("12.A each observation is exactly {page, url, total_count_present, total_count}",
+      TCO is not None and raw_identical(TCO, [obs(1, True, 5), obs(2, True, 999), obs(3, True, 998)]),
+      f"{TCO}")
+check("12.B total_count_reported keeps its legacy meaning: the first page's value (5)",
+      prov.total_count_reported == 5 and same_objects(got, [0, 1, 2, 3, 4]) and prov.n_records == 5)
+check("12.E page numbers are 1-based and each observation's url is the prov.urls entry of that page",
+      TCO is not None and [o.get("page") for o in TCO] == [1, 2, 3]
+      and [o.get("url") for o in TCO] == prov.urls == PROV_URLS, f"{TCO}")
+
+# C. absent vs explicit null
+pages = {FIRST_URL: {"page_meta": {"next": PAGE2_URL}, EP: [R[0], R[1]]},
+         PAGE2_URL: {"page_meta": {"total_count": None, "next": PAGE3_REL}, EP: [R[2], R[3]]}}
+got, prov, _, err = run(pages=pages)
+TCO = getattr(prov, "total_count_observations", None)
+check("12.C absent total_count -> present False; explicit null -> present True, value None; "
+      "later valid page kept",
+      err is None and TCO is not None
+      and raw_identical(TCO, [obs(1, False, None), obs(2, True, None), obs(3, True, 998)]), f"{TCO}")
+check("12.C legacy total_count_reported skips absent/null pages and takes the first non-None (998)",
+      prov.total_count_reported == 998, f"{prov.total_count_reported!r}")
+got, prov, _, err = run(pages={FIRST_URL: {EP: [R[0], R[1]]}})
+TCO = getattr(prov, "total_count_observations", None)
+check("12.C page_meta absent entirely -> one observation with present False",
+      err is None and TCO is not None and raw_identical(TCO, [obs(1, False, None)]), f"{TCO}")
+got, prov, _, err = run(pages={FIRST_URL: {"page_meta": None, EP: [R[0], R[1]]}})
+TCO = getattr(prov, "total_count_observations", None)
+check("12.C page_meta None -> one observation with present False",
+      err is None and TCO is not None and raw_identical(TCO, [obs(1, False, None)]), f"{TCO}")
+
+# D. invalid values preserved raw, with their JSON types
+pages = {FIRST_URL: {"page_meta": {"total_count": True, "next": PAGE2_URL}, EP: [R[0], R[1]]},
+         PAGE2_URL: {"page_meta": {"total_count": -3, "next": PAGE3_REL}, EP: [R[2], R[3]]},
+         PAGE3_URL: {"page_meta": {"total_count": 5.0, "next": None}, EP: [R[4]]}}
+got, prov, _, err = run(pages=pages)
+TCO = getattr(prov, "total_count_observations", None)
+check("12.D bool True, negative int and float totals are stored raw with their types "
+      "(True stays bool, 5.0 stays float, -3 stays -3)",
+      err is None and TCO is not None
+      and raw_identical(TCO, [obs(1, True, True), obs(2, True, -3), obs(3, True, 5.0)]), f"{TCO}")
+check("12.D records are still delivered unchanged despite invalid totals",
+      same_objects(got, [0, 1, 2, 3, 4]) and prov.n_records == 5)
+pages = {FIRST_URL: {"page_meta": {"total_count": "5", "next": PAGE2_URL}, EP: [R[0], R[1]]},
+         PAGE2_URL: {"page_meta": {"total_count": False, "next": PAGE3_REL}, EP: [R[2], R[3]]},
+         PAGE3_URL: {"page_meta": {"total_count": "SYN-many", "next": None}, EP: [R[4]]}}
+got, prov, _, err = run(pages=pages)
+TCO = getattr(prov, "total_count_observations", None)
+check("12.D string and False totals are stored raw (\"5\" stays str, False stays bool)",
+      err is None and TCO is not None
+      and raw_identical(TCO, [obs(1, True, "5"), obs(2, True, False), obs(3, True, "SYN-many")]),
+      f"{TCO}")
+check("12.D legacy total_count_reported is the first non-None raw value, unchanged (\"5\")",
+      prov.total_count_reported == "5" and type(prov.total_count_reported) is str)
+
+# F. prov=None
+got, prov, _, err = run(max_records=None, with_prov=False)
+check("12.F prov=None: iteration unchanged, all records, same requests",
+      err is None and prov is None and same_objects(got, [0, 1, 2, 3, 4]) and len(get_calls) == 3)
+
+# G. max_records=0
+got, prov, _, err = run(max_records=0)
+check("12.G max_records=0 -> no request, no observation",
+      err is None and get_calls == [] and getattr(prov, "total_count_observations", None) == [])
+
+# H. only pages actually requested
+got, prov, before, err = run(consume=1)
+TCO = getattr(prov, "total_count_observations", None)
+check("12.H one next() then close(): only page 1 observed",
+      err is None and TCO is not None and raw_identical(TCO, [obs(1, True, 5)])
+      and len(get_calls) == 1, f"{TCO}")
+got, prov, before, err = run(consume=3)
+TCO = getattr(prov, "total_count_observations", None)
+check("12.H three next() across a page boundary then close(): pages 1 and 2 observed, not 3",
+      err is None and TCO is not None and raw_identical(TCO, [obs(1, True, 5), obs(2, True, 999)])
+      and len(get_calls) == 2, f"{TCO}")
+got, prov, _, err = run(max_records=3)
+TCO = getattr(prov, "total_count_observations", None)
+check("12.H max_records=3 stops on page 2: pages 1 and 2 observed",
+      err is None and TCO is not None and raw_identical(TCO, [obs(1, True, 5), obs(2, True, 999)]),
+      f"{TCO}")
+got, prov, _, err = run(max_records=1)
+TCO = getattr(prov, "total_count_observations", None)
+check("12.H max_records=1 stops inside page 1: page 1 observed (it was requested and parsed)",
+      err is None and TCO is not None and raw_identical(TCO, [obs(1, True, 5)]), f"{TCO}")
+got, prov, _, err = run(pages={PAGE2_URL: {"page_meta": "SYN-meta", EP: [R[2], R[3]]}})
+TCO = getattr(prov, "total_count_observations", None)
+check("12.H malformed page 2 (TypeError): only the successfully parsed page 1 is observed, "
+      "while its URL/status are still recorded as before",
+      type(err) is TypeError and TCO is not None and raw_identical(TCO, [obs(1, True, 5)])
+      and prov.urls == [PROV_URL1, PAGE2_URL], f"{TCO}")
+got, prov, _, err = run(pages={PAGE2_URL: {"page_meta": {"total_count": 999, "next": PAGE3_REL}, EP: []}})
+TCO = getattr(prov, "total_count_observations", None)
+check("12.H a valid empty page is a parsed page: observed, and pagination still ends there",
+      err is None and TCO is not None and raw_identical(TCO, [obs(1, True, 5), obs(2, True, 999)])
+      and len(get_calls) == 2, f"{TCO}")
 
 # -- 10. no network ------------------------------------------------------------------------------
 check("10. requests.Session.get and socket.connect were never called", net_hits == [], f"{net_hits}")
