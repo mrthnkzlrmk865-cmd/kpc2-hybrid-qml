@@ -1182,3 +1182,107 @@ provenance intact.
 **Next project gate:** Phase 1 / **D-005** (ChEMBL data feasibility,
 `docs/LOCAL_EXECUTION_GUIDE.md` §4). D-005 remains **OPEN**. This decision
 does not start or complete any later phase.
+
+## D-043 — Synthetic optimizer-update and trajectory validation, narrow scope
+**Status: CONFIRMED** (narrow synthetic optimizer-update and trajectory mechanics; architecture F, n = 4, L = 2, one fixed synthetic batch, two parameter points, two device/method pairs) — **technical classification: PASS WITH CAVEATS**
+
+**Supersedes only** the statement in D-042 caveat 2 that "No optimizer step,
+training or optimizer trajectory was tested", and only for the configuration
+below. D-042 is preserved as written. Its statevector numerical-parity scope
+is unchanged. D-005 is unaffected and remains **OPEN**.
+
+### Test and configuration
+
+`scripts/test_pennylane_optimizer_trajectory.py` (Git blob `b24446e1…`,
+SHA-256 `003a6ce6…`, introduced in commit `e982afb`).
+
+| Item | Value |
+|---|---|
+| Architecture | F (`F_corr_range1_2p`), n = 4 qubits, L = 2 layers, `final_rot="rz_ry"` |
+| Data | one fixed synthetic batch of 6 samples (seeded abstract numbers) |
+| Parameter points | two: P0 (seeds 81003/81004) and P2 (seeds 81023/81024) |
+| Optimization vector | 25 coordinates: 20 trainable circuit parameters, 4 readout weights, 1 bias |
+| Optimizer | the actual PennyLane API, `qml.GradientDescentOptimizer`, via `step_and_cost()` |
+| Steps / step size | 8 steps, 1e-3 |
+| Objective | full-batch MSE of a linear readout of ⟨Z_q⟩, float64 |
+| Device/method pairs | `default.qubit` + `backprop`; `lightning.qubit` + `adjoint` |
+| Reference | an independent, device-free NumPy gradient-descent trajectory from the same start |
+
+At every step the test checks:
+- the objective value against NumPy;
+- the PennyLane gradient against the NumPy analytic gradient;
+- the update returned by `step_and_cost()` against the NumPy update
+  `p − 1e-3 · grad_NumPy(p)`, computed from the same current point.
+
+For each point and pair, it then checks the whole nine-state trajectory against
+the NumPy trajectory, and the two pairs against each other.
+
+Tolerances were frozen before the first run:
+
+| Check | backprop | adjoint |
+|---|---|---|
+| Objective value | 1e-10 | 1e-10 |
+| Gradient | 1e-10 | 1e-8 |
+| Update | 1e-12 | 1e-10 |
+| Trajectory vs NumPy | 1e-9 | 1e-7 |
+| backprop vs adjoint (trajectory) | 1e-7 | 1e-7 |
+
+**D-017 masking rule.** The four unused final-layer ω slots
+(`w[1, q, 2]`, q = 0..3) are excluded from the optimizer vector. They are held
+fixed while the full (2, 4, 3) tensor is rebuilt inside the objective. The test
+checks that the vector has exactly 25 coordinates, and that the four slots are
+exactly equal (`np.array_equal`) before and after the 8 steps. This is how
+Phase 6 must treat these slots (D-042 caveat 7), shown here for this
+configuration only.
+
+### Result
+
+**154/154 checks**: exit 0, empty stderr, no warnings (run with
+`-W error::Warning`), on 2026-12-11.
+- Environment: Linux, Python 3.11.18, NumPy 2.4.6, SciPy 1.17.1,
+  PennyLane 0.45.1, PennyLane-Lightning 0.45.0, Autograd 1.8.0.
+- Largest observed errors, over both points and both pairs:
+  - gradient 5.551e-16;
+  - update 2.776e-17;
+  - objective 2.220e-16;
+  - trajectory vs NumPy 2.776e-17;
+  - backprop vs adjoint 2.776e-17.
+- Loss values are printed as observations only. No check asserts that the
+  loss decreases.
+- **Evidence:** `reports/d043_optimizer_trajectory/` holds the verbatim
+  stdout and stderr, `run_metadata.txt` and `MANIFEST_SHA256.txt`.
+- Two earlier runs of the same test blob are in
+  `reports/d042_optimizer_trajectory/` (commit `e4e9236`). Both were 154/154,
+  but were archived without metadata or hashes and were not adopted by any
+  entry.
+  - Against them, the only differing stdout lines (apart from runtime) are
+    adjoint/`lightning.qubit` float64 last-digit differences, at most a few
+    1e-16 (D-042 caveat 5).
+  - The NumPy-reference and backprop output is identical.
+  - They corroborate this result; the adopted evidence is the D-043 archive.
+
+### What this does NOT establish
+
+- convergence or successful optimization. The 8 steps at 1e-3 make this an
+  update-correctness check, not an optimization run;
+- predictive performance or model quality;
+- a complete Phase 6 hybrid model (**Phase 6 remains not started**);
+- the classical encoder, the Torch interface or `qml.qnn.TorchLayer`;
+- native batch execution;
+- the 6-qubit default configuration or the depth-4 configuration (D-038),
+  any other architecture, size, optimizer, step size, device or
+  differentiation method;
+- real biological data or chemistry;
+- quantum hardware, shots or noisy simulation;
+- quantum advantage (D-015 stands);
+- anything about D-005, which remains **OPEN**.
+
+### Caveats
+
+1. Two parameter points and one batch. This is agreement at sampled points
+   over 8 steps, not a proof for all inputs or horizons.
+2. Default threading. The adjoint/`lightning.qubit` output is not
+   byte-identical between runs; it agrees well within tolerance.
+3. The interpreter was a session-local pip venv with the versions above. The
+   project's `environment.yml` is still not built or verified (D-042
+   caveat 3).

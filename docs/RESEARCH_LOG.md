@@ -5,6 +5,45 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-11 — synthetic optimizer-update and trajectory validation archived (D-043)
+
+**Purpose.** To preserve, as adopted evidence, the existing
+`scripts/test_pennylane_optimizer_trajectory.py` result. The test drives the
+real `qml.GradientDescentOptimizer` with the full-MSE gradients from Session 8
+and checks it against independent NumPy gradient descent. It is engineering
+validation on abstract numbers only.
+
+**Configuration.**
+- Architecture F, n = 4, L = 2; one fixed six-sample synthetic batch.
+- Two parameter points, P0 and P2.
+- 25 optimized coordinates (20 circuit, 4 readout, 1 bias), with the four
+  unused final-ω slots masked out (D-017).
+- 8 steps at step size 1e-3.
+- Pairs: `backprop` on `default.qubit`, and `adjoint` on `lightning.qubit`.
+
+**Run.**
+- Result: **154/154 checks**, exit 0, empty stderr, no warnings under
+  `-W error::Warning`.
+- Commit `5c284eb`; Python 3.11.18, NumPy 2.4.6, PennyLane 0.45.1,
+  PennyLane-Lightning 0.45.0.
+- Largest errors: update 2.776e-17, trajectory vs NumPy 2.776e-17,
+  gradient 5.551e-16.
+- The ω slots were exactly unchanged after 8 steps.
+- Evidence: `reports/d043_optimizer_trajectory/` (manifest-verified).
+- Compared with the earlier unadopted runs in
+  `reports/d042_optimizer_trajectory/`, only adjoint/lightning lines differ,
+  and only in float64 last digits.
+
+**Limitations.**
+- This is update and trajectory mechanics at two points over 8 steps. It is
+  not convergence, training or model quality.
+- Not covered: the encoder, Torch or `TorchLayer`, native batching, n = 6,
+  depth 4, shots, noise or hardware, and biological data.
+- Phase 6 is not started. D-005 remains OPEN, and this is not evidence of
+  quantum advantage (D-015).
+
+---
+
 ## 2026-12-06 — Session 8 — synthetic full-MSE gradient chain at five parameter points
 
 **Purpose.** Session 7 checked the circuit Jacobian. This session checks the

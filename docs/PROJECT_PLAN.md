@@ -203,11 +203,27 @@ was checked for architecture F, n = 4, L = 2, at five fixed parameter points
 (`reports/d042_full_mse_gradient/`). These are numerical-parity results only,
 not hardware, model-performance or quantum-advantage results.
 
-Remaining: no full hybrid-model training or optimizer-trajectory validation
-(the circuit Jacobian was evaluated at two fixed weight points; no optimizer trajectory was tested); shot-noise and
-hardware-noise conditions remain untested. The full-MSE gradient was likewise
-checked only at five fixed parameter points, with no optimizer step. D-005
-remains OPEN.
+Optimizer trajectory, narrow synthetic scope (D-043):
+`qml.GradientDescentOptimizer` was checked for the same two pairs:
+- Configuration: architecture F, n = 4, L = 2, one fixed six-sample synthetic
+  batch, two parameter points.
+- Optimizer: 8 steps at step size 1e-3, over the 25-coordinate vector, with
+  the four unused ω slots masked (D-017).
+- Result: every update, and the whole trajectory, matches an independent
+  NumPy gradient-descent reference (154/154; `reports/d043_optimizer_trajectory/`).
+
+This is update and trajectory mechanics only. It is not training, convergence
+or model quality.
+
+Remaining:
+- no full hybrid-model training. Phase 6 is not started; no encoder,
+  Torch/`TorchLayer`, native batching, n = 6 or depth-4 configuration has
+  been run through an optimizer;
+- the circuit Jacobian was evaluated at two fixed weight points;
+- the full-MSE gradient was checked at five fixed parameter points;
+- shot-noise and hardware-noise conditions remain untested.
+
+D-005 remains OPEN.
 
 Language discipline: distinguish theoretical expectation, numerical
 observation, and supported conclusion. Never claim barren plateaus were

@@ -1,0 +1,93 @@
+D-043 evidence: PennyLane optimizer-trajectory validation (synthetic, narrow scope)
+===================================================================================
+
+Run
+---
+command            : /tmp/claude-0/-home-user/cb51387f-8fdd-5c3b-8443-0704e6a5b142/scratchpad/plenv/bin/python -I -B -W error::Warning scripts/test_pennylane_optimizer_trajectory.py
+interpreter (venv) : /tmp/claude-0/-home-user/cb51387f-8fdd-5c3b-8443-0704e6a5b142/scratchpad/plenv/bin/python
+                     (session-local pip venv in a scratch directory outside the repository, not a
+                     project-defined environment; its python symlink resolves to /usr/bin/python3.11)
+working directory  : repository root
+run started (UTC)  : 2026-12-11T14:33:34Z
+run finished (UTC) : 2026-12-11T14:33:49Z
+wall time          : 15.50 s (process start to exit, measured by the shell)
+script runtime     : 8.52 s (as printed by the script, in stdout.txt)
+exit code          : 0
+stdout             : stdout.txt, 24303 bytes, 197 lines, captured verbatim
+stderr             : stderr.txt, 0 bytes (empty)
+warnings           : none (run with -W error::Warning, which turns any Python warning into an error)
+check totals       : 154/154 checks passed; [PASS] lines 154, [FAIL] lines 0, skipped 0, BLOCKED no
+
+Code under test
+---------------
+git commit (HEAD)  : 5c284eb75d0c17bbbd736bd87a952987759330db   (merge of PR #27 into main)
+test file          : scripts/test_pennylane_optimizer_trajectory.py
+test SHA-256       : 003a6ce6ceeb70fe64c9cf244f969f87ac14cadf85df6f3b913c5e23d1f84b97
+test git blob      : b24446e122627dc6872751c522f0a08229c4d5e2   (introduced in commit e982afb)
+tree state         : clean working tree (git status --short --ignored empty) before the run
+
+Environment
+-----------
+OS / platform      : Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39
+Python             : 3.11.18 (main, Oct 26 2026, 15:28:55) [GCC 13.3.0]
+NumPy              : 2.4.6
+PennyLane          : 0.45.1
+PennyLane-Lightning: 0.45.0
+Autograd           : 1.8.0
+SciPy              : 1.17.1
+threading          : default (OMP_NUM_THREADS not set)
+(versions read with importlib.metadata from the same interpreter; Python, NumPy,
+PennyLane and Lightning are also printed by the test itself in stdout.txt)
+
+Tested configuration (from the test and its stdout)
+---------------------------------------------------
+architecture       : F_corr_range1_2p, n_qubits = 4, n_layers = 2, final_rot = rz_ry
+batch              : one fixed synthetic batch, B = 6 (x seed 81001, y seed 81002)
+parameter points   : P0 = (81003, 81004), P2 = (81023, 81024)
+optimization vector: 25 coordinates = 20 trainable circuit parameters + 4 readout weights + 1 bias
+D-017 masking      : the 4 unused final-layer omega slots (l=1, q=0..3, k=2) are not in the
+                     optimizer vector; checked exactly unchanged after 8 steps (max|delta| 0)
+optimizer          : qml.GradientDescentOptimizer, step size 1e-3, 8 steps (opt.step_and_cost)
+objective          : L = (1/B) sum_i (v . z(x_i) + b - y_i)^2, float64
+device/method pairs: default.qubit + backprop ; lightning.qubit + adjoint
+reference          : independent device-free NumPy gradient-descent trajectory from the same start
+tolerances (frozen): value 1e-10; gradient backprop 1e-10 / adjoint 1e-8; update backprop 1e-12 /
+                     adjoint 1e-10; trajectory backprop 1e-9 / adjoint 1e-7; backprop-vs-adjoint 1e-7
+
+Observed maxima (SUMMARY block of stdout.txt)
+---------------------------------------------
+P0 backprop : grad 5.551e-16  update 6.939e-18  loss 2.220e-16  trajectory-vs-NumPy 6.939e-18
+P0 adjoint  : grad 4.441e-16  update 6.939e-18  loss 1.943e-16  trajectory-vs-NumPy 6.939e-18
+P0 backprop-vs-adjoint trajectory 0.000e+00
+P2 backprop : grad 3.608e-16  update 0.000e+00  loss 1.527e-16  trajectory-vs-NumPy 0.000e+00
+P2 adjoint  : grad 4.996e-16  update 2.776e-17  loss 1.943e-16  trajectory-vs-NumPy 2.776e-17
+P2 backprop-vs-adjoint trajectory 2.776e-17
+
+Comparison with the earlier, unadopted runs in reports/d042_optimizer_trajectory/
+---------------------------------------------------------------------------------
+Same test blob. Apart from the runtime line, every stdout line that differs from
+run3.stdout and run4.stdout is an adjoint/lightning.qubit line, with float64
+last-digit differences (at most a few 1e-16), consistent with D-042 caveat 5
+(default multithreading). The NumPy-reference, backprop and structural lines,
+and the NumPy-reference and backprop fingerprints, are identical.
+
+Scope: what this establishes
+----------------------------
+For the configuration above only: PennyLane's actual GradientDescentOptimizer
+update (step_and_cost) equals the independent NumPy gradient-descent update at
+each of the 8 steps, and the whole 8-step trajectory matches the independent
+NumPy trajectory, for both device/method pairs and both parameter points; the
+two pairs agree with each other; the 4 unused omega slots stay exactly fixed.
+
+Scope: what this does NOT establish
+-----------------------------------
+- convergence or successful optimization (loss values are observations only);
+- predictive performance or model quality;
+- a complete Phase 6 hybrid model (Phase 6 is not started);
+- the classical encoder, Torch or qml.qnn.TorchLayer integration;
+- native batch execution;
+- the 6-qubit default configuration or the depth-4 configuration;
+- real biological data or chemistry (all inputs are seeded abstract numbers);
+- hardware, shots or noisy simulation;
+- quantum advantage (D-015 stands);
+- anything about D-005 (remains OPEN) or T7h.
