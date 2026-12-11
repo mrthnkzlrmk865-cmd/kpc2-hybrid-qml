@@ -24,6 +24,11 @@ with one row per search (term, page_size, max_records, n_records, total_count_re
 completeness_status); the status is COUNT_MATCH only for a valid (non-negative int, not
 bool) API total equal to the retrieved count, and truncation, count mismatches and
 unknown totals are classified and warned about; failed runs (exit 2/3) write no audit.
+Per-page totals: the audit also records page_count, every page's total_count observation
+(compact JSON, page order, raw JSON types, absent kept apart from null) and a
+page_total_consistency class (NO_OBSERVATIONS, SINGLE_PAGE, CONSISTENT, INCONSISTENT,
+UNREPORTED, PARTIAL); disagreeing pages print a WARNING and partly reported pages a NOTE,
+and neither changes the completeness status, the candidates or the exit code.
 
 WHAT THIS DOES NOT ESTABLISH: anything about real ChEMBL targets, search behaviour or
 which candidate is correct (that remains a human decision); nothing about T7h
@@ -90,6 +95,9 @@ def tgt(i, **over):
     return rec
 
 
+ABSENT = object()  # a page whose page_meta has no total_count key
+
+
 class FakeClient:
     responses = {}
 
@@ -107,16 +115,26 @@ class FakeClient:
         if isinstance(item, BaseException):
             raise item
         # A plain list: the API total equals its length. A dict: {"records": [...],
-        # "total": <any value; key absent = not reported>, "n_records": <override>}.
+        # "total": <any value; key absent = not reported>, "n_records": <override>,
+        # "pages": [<raw per-page total_count, or ABSENT>, ...]}. Without "pages" a single
+        # page reports the total (absent if "total" is absent).
         records, total = item, len(item)
+        pages = [total]
         if isinstance(item, dict):
-            records, total = item["records"], item.get("total")
+            records, total = item["records"], item.get("total", ABSENT)
+            pages = item.get("pages", [total])
+            if "total" not in item:  # legacy rule: first non-null page value
+                total = next((v for v in pages if v is not ABSENT and v is not None), None)
         out_dir = pathlib.Path(out_dir)
         path = out_dir / f"{label}__SYN-STAMP.json"
         path.write_text(json.dumps(records, indent=1))
         prov = Provenance(endpoint=endpoint, params=dict(params))
         prov.n_records = item.get("n_records", len(records)) if isinstance(item, dict) else len(records)
         prov.total_count_reported = total
+        prov.total_count_observations = [
+            {"page": i, "url": f"https://SYN-host.invalid/api/data/{endpoint}.json?SYN-page={i}",
+             "total_count_present": v is not ABSENT, "total_count": None if v is ABSENT else v}
+            for i, v in enumerate(pages, 1)]
         (out_dir / f"{label}__SYN-STAMP.provenance.json").write_text(
             json.dumps(prov.to_dict(), indent=2))
         return path, prov
@@ -357,7 +375,8 @@ check("K. only malformed records -> treated as no candidates (exit 4, no CSV)",
 
 # -- L-T. search completeness audit -----------------------------------------------------------
 AUDIT_HEADER = ["search_term", "page_size", "max_records", "n_records", "total_count_reported",
-                "completeness_status"]
+                "completeness_status", "page_count", "page_total_observations",
+                "page_total_consistency"]
 
 
 def audit(root):
@@ -547,6 +566,163 @@ check("L-K. dedup, conflict reporting and malformed skipping unchanged alongside
 check("L-L. every retrieval still uses page_size=100 and max_records=200 (no silent cap change)",
       len(log["fetch"]) == 8
       and all(c["page_size"] == 100 and c["max_records"] == 200 for c in log["fetch"]))
+
+# -- M-U. per-page total_count observations ------------------------------------------------------
+def page_lines(out, term, kind):
+    return [ln for ln in out.splitlines() if kind in ln and repr(term) in ln and "page" in ln]
+
+
+def one_term(term, item):
+    rc, out, err, root, rows, header = run({term: item})
+    arows, aheader = audit(root)
+    return rc, out, rows, status_of(arows, term), aheader
+
+
+def obs_of(row):
+    try:
+        return json.loads(row["page_total_observations"])
+    except Exception:  # noqa: BLE001 - old code has no such column
+        return None
+
+
+# M. consistent
+rc, out, rows, row, aheader = one_term(TERMS[0], {"records": many(7, "M"), "pages": [7, 7, 7]})
+check("M. three pages all reporting 7 -> CONSISTENT, page_count 3, no page warning or note",
+      rc == 0 and row is not None and row.get("page_total_consistency") == "CONSISTENT"
+      and row.get("page_count") == "3" and page_lines(out, TERMS[0], "WARNING") == []
+      and page_lines(out, TERMS[0], "NOTE") == [], f"{row}")
+check("M. completeness status still from the legacy total (7 == 7 -> COUNT_MATCH)",
+      row is not None and row["completeness_status"] == "COUNT_MATCH" and row["total_count_reported"] == "7")
+
+# N. inconsistent
+rc, out, rows, row, aheader = one_term(TERMS[1], {"records": many(5, "N"), "pages": [5, 999, 998]})
+w = page_lines(out, TERMS[1], "WARNING")
+check("N. pages reporting 5, 999, 998 -> INCONSISTENT",
+      row is not None and row.get("page_total_consistency") == "INCONSISTENT", f"{row}")
+check("N. exactly one WARNING naming the search term and every per-page value",
+      len(w) == 1 and all(v in w[0] for v in ("5", "999", "998")), f"{w}")
+check("N. disagreeing totals discard nothing and raise nothing: exit 0, all 5 records are "
+      "candidates, legacy total 5 -> COUNT_MATCH",
+      rc == 0 and rows is not None and len(rows) == 5 and row is not None
+      and row["total_count_reported"] == "5" and row["completeness_status"] == "COUNT_MATCH", f"{rc!r}")
+rc, out, rows, row, _ = one_term(TERMS[1], {"records": many(5, "N2"), "pages": [5, ABSENT, 6, "7"]})
+check("N. two distinct valid totals among missing/invalid ones -> INCONSISTENT (not PARTIAL)",
+      row is not None and row.get("page_total_consistency") == "INCONSISTENT"
+      and len(page_lines(out, TERMS[1], "WARNING")) == 1, f"{row}")
+
+# O. partial
+for pages in ([5, ABSENT], [5, None, 5], [5, "5"], [5, True], [ABSENT, 5, -5, 5.0]):
+    rc, out, rows, row, _ = one_term(TERMS[2], {"records": many(5, "O"), "pages": pages})
+    notes = page_lines(out, TERMS[2], "NOTE")
+    check(f"O. pages {[('ABSENT' if v is ABSENT else v) for v in pages]} -> PARTIAL, one NOTE that "
+          f"cross-page consistency could not be verified, no page WARNING",
+          rc == 0 and row is not None and row.get("page_total_consistency") == "PARTIAL"
+          and len(notes) == 1 and "could not be verified" in notes[0]
+          and page_lines(out, TERMS[2], "WARNING") == [], f"{row} {notes}")
+
+# P. unreported
+for pages in ([ABSENT, ABSENT], [None, None], [ABSENT, None, "3", -1, 2.0, True, False]):
+    rc, out, rows, row, _ = one_term(TERMS[3], {"records": many(4, "P"), "pages": pages})
+    check(f"P. pages {[('ABSENT' if v is ABSENT else v) for v in pages]} -> UNREPORTED, no page "
+          f"warning or note",
+          rc == 0 and row is not None and row.get("page_total_consistency") == "UNREPORTED"
+          and page_lines(out, TERMS[3], "WARNING") == [] and page_lines(out, TERMS[3], "NOTE") == [],
+          f"{row}")
+
+# Q. single page
+for pages in ([4], [ABSENT], [True]):
+    rc, out, rows, row, _ = one_term(TERMS[4], {"records": many(4, "Q"), "pages": pages})
+    check(f"Q. one page ({'ABSENT' if pages[0] is ABSENT else pages[0]!r}) -> SINGLE_PAGE, "
+          f"page_count 1, no page warning or note",
+          row is not None and row.get("page_total_consistency") == "SINGLE_PAGE"
+          and row.get("page_count") == "1" and page_lines(out, TERMS[4], "WARNING") == []
+          and page_lines(out, TERMS[4], "NOTE") == [], f"{row}")
+
+# R. no observations
+rc, out, rows, row, _ = one_term(TERMS[5], {"records": many(2, "R"), "pages": []})
+check("R. no observations -> NO_OBSERVATIONS, page_count 0, observations '[]'",
+      rc == 0 and row is not None and row.get("page_total_consistency") == "NO_OBSERVATIONS"
+      and row.get("page_count") == "0" and row.get("page_total_observations") == "[]", f"{row}")
+
+# S. the full audit CSV: header, page order, raw JSON types, compact JSON
+resp = {TERMS[0]: {"records": many(3, "S0"), "pages": [3, 3]},
+        TERMS[1]: {"records": many(5, "S1"), "pages": [5, 999, 998]},
+        TERMS[2]: {"records": many(4, "S2"), "pages": [4, ABSENT, None]},
+        TERMS[3]: {"records": many(4, "S3"), "pages": [ABSENT, None, "4", True, 4.0, -4]},
+        TERMS[4]: {"records": many(4, "S4"), "pages": [4]},
+        TERMS[5]: {"records": many(2, "S5"), "pages": []},
+        TERMS[6]: {"records": many(2, "S6"), "pages": [2, False]},
+        TERMS[7]: []}
+rc, out, err, root, rows, header = run(resp)
+arows, aheader = audit(root)
+check("S. audit header is exactly the six original columns plus page_count, "
+      "page_total_observations, page_total_consistency", aheader == AUDIT_HEADER, f"{aheader}")
+check("S. per-search page_total_consistency and page_count",
+      arows is not None and [(r.get("page_count"), r.get("page_total_consistency")) for r in arows] == [
+          ("2", "CONSISTENT"), ("3", "INCONSISTENT"), ("3", "PARTIAL"), ("6", "UNREPORTED"),
+          ("1", "SINGLE_PAGE"), ("0", "NO_OBSERVATIONS"), ("2", "PARTIAL"), ("1", "SINGLE_PAGE")],
+      f"{[(r.get('page_count'), r.get('page_total_consistency')) for r in arows or []]}")
+o3 = obs_of(arows[3]) if arows else None
+check("S. observations keep page order, presence and raw JSON types "
+      "(absent, null, \"4\", true, 4.0, -4)",
+      o3 is not None and [o["page"] for o in o3] == [1, 2, 3, 4, 5, 6]
+      and [o["total_count_present"] for o in o3] == [False, True, True, True, True, True]
+      and [(type(o["total_count"]).__name__, o["total_count"]) for o in o3] == [
+          ("NoneType", None), ("NoneType", None), ("str", "4"), ("bool", True),
+          ("float", 4.0), ("int", -4)]
+      and [o["url"] for o in o3] == [f"https://SYN-host.invalid/api/data/target.json?SYN-page={i}"
+                                     for i in range(1, 7)], f"{o3}")
+o1 = obs_of(arows[1]) if arows else None
+check("S. inconsistent search keeps all three page values in order (5, 999, 998)",
+      o1 is not None and [o["total_count"] for o in o1] == [5, 999, 998], f"{o1}")
+check("S. page_total_observations is compact JSON (no spaces after separators) and round-trips",
+      arows is not None and all(
+          r.get("page_total_observations") == json.dumps(obs_of(r), separators=(",", ":"))
+          and ", " not in r["page_total_observations"] and ": " not in r["page_total_observations"]
+          for r in arows), f"{[r.get('page_total_observations') for r in arows or []][:2]}")
+check("S. the 4.0 float is written as 4.0, not 4, and true as true, not 1",
+      arows is not None and '"total_count":4.0' in arows[3].get("page_total_observations", "")
+      and '"total_count":true' in arows[3].get("page_total_observations", ""))
+check("S. one page WARNING (the inconsistent search) and two page NOTEs (the partial searches)",
+      len([ln for ln in out.splitlines() if "WARNING" in ln and "page" in ln]) == 1
+      and len([ln for ln in out.splitlines() if "NOTE" in ln and "could not be verified" in ln]) == 2,
+      f"{[ln for ln in out.splitlines() if 'page' in ln]}")
+
+# T. the six completeness statuses are unchanged by the page columns
+check("T. completeness statuses unchanged and still from total_count_reported",
+      arows is not None and [r["completeness_status"] for r in arows] == [
+          "COUNT_MATCH", "COUNT_MATCH", "COUNT_MATCH", "TOTAL_UNREPORTED", "COUNT_MATCH",
+          "TOTAL_UNREPORTED", "COUNT_MATCH", "COUNT_MATCH"]
+      and set(mod.completeness_status(n, t, 200) for n, t in (
+          (3, 3, ), (200, 650), (200, None), (4, None), (5, 9), (5, 3))) == {
+          "COUNT_MATCH", "TRUNCATED_AT_LIMIT", "CAP_REACHED_COUNT_UNKNOWN", "TOTAL_UNREPORTED",
+          "INCOMPLETE_COUNT_MISMATCH", "COUNT_MISMATCH"},
+      f"{[r['completeness_status'] for r in arows or []]}")
+
+# U. everything else unchanged alongside the page audit
+check("U. eight retrievals with page_size 100 / max_records 200, exit 0, every record a candidate, "
+      "candidate CSV schema unchanged",
+      rc == 0 and len(log["fetch"]) == 8
+      and all(c["page_size"] == 100 and c["max_records"] == 200 for c in log["fetch"])
+      and rows is not None and len(rows) == 3 + 5 + 4 + 4 + 4 + 2 + 2
+      and header == ["search_terms", "target_chembl_id", *META, "metadata_conflicts"], f"{rc!r}")
+rc, out, err, root, rows, header = run({TERMS[0]: {"records": [tgt(1), None], "pages": [2, 7]},
+                                        TERMS[1]: {"records": [tgt(1, pref_name="SYN x")],
+                                                   "pages": [1, ABSENT]}})
+check("U. dedup, conflicts and malformed skipping unchanged with inconsistent/partial pages",
+      rc == 0 and rows is not None and len(rows) == 1
+      and rows[0]["search_terms"] == f"{TERMS[0]}|{TERMS[1]}"
+      and rows[0]["metadata_conflicts"] == "pref_name"
+      and any("skipping record #1" in ln for ln in out.splitlines()), f"{rows}")
+rc, out, err, root, rows, header = run({TERMS[0]: {"records": many(3, "U"), "pages": [3, 9]},
+                                        TERMS[2]: ChemblPolicyError("SYN-blocked")})
+check("U. policy failure after an inconsistent search: exit 2, no audit", rc == 2
+      and audit(root) == (None, None), f"{rc!r}")
+rc, out, err, root, rows, header = run({TERMS[0]: {"records": [], "pages": [0, 4]}})
+check("U. inconsistent pages but no candidates: exit 4 unchanged, audit written",
+      rc == 4 and audit(root)[0] is not None
+      and status_of(audit(root)[0], TERMS[0]).get("page_total_consistency") == "INCONSISTENT",
+      f"{rc!r}")
 
 # -- isolation ------------------------------------------------------------------------------------
 outside = [(k, str(p)) for k, p in touched

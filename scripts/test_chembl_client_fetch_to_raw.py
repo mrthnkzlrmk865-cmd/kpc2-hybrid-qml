@@ -25,8 +25,10 @@ error; an existing data or sidecar path is refused before any temporary file is 
 and left byte-for-byte intact; a successful run leaves exactly the two final files.
 Collisions (20-24): a dangling symlink at either final path, or one appearing between
 the two publishes, is refused and left unchanged (lexists, not exists); a directory and
-a symlink to an existing file are refused too. Symlink cases are reported as [SKIP] with
-a reason, never as passes, if the platform cannot create symlinks.
+a symlink to an existing file are refused too. Per-page totals (25): the sidecar gains
+total_count_observations as its last key (existing keys and values unchanged), with raw
+JSON types and absent/null kept apart across a five-page retrieval. Symlink cases are
+reported as [SKIP] with a reason, never as passes, if the platform cannot create symlinks.
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its schema or release
 endpoint; _get()'s retry/policy handling; nothing about T7h (SPEC_ONLY / NOT
@@ -700,6 +702,64 @@ check("19G. final files keep the permissions a plain Path.write_text would give"
 probe.unlink()
 check("13-19. injection patches restored (Path.open, os.replace)",
       pathlib.Path.open is real_path_open and client_mod.os.replace is real_replace)
+
+# -- 25. per-page total_count observations in the sidecar --------------------------------------
+LEGACY_FIELDS = ["endpoint", "params", "urls", "started_utc", "finished_utc", "http_statuses",
+                 "n_records", "total_count_reported", "chembl_release", "client_version"]
+check("25.I sidecar (max_records=3 run) has total_count_observations as its last key, one entry "
+      "per page requested, with page, url, presence and raw value",
+      list(side3_json)[-1:] == ["total_count_observations"]
+      and side3_json.get("total_count_observations") == [
+          {"page": 1, "url": PROV_URL1, "total_count_present": True, "total_count": 5},
+          {"page": 2, "url": PAGE2_URL, "total_count_present": True, "total_count": 5}],
+      f"{side3_json.get('total_count_observations')}")
+check("25.J the existing sidecar keys keep their order and values; the new key is purely additive",
+      list(side3_json)[:len(LEGACY_FIELDS)] == LEGACY_FIELDS
+      and list(side3_json) == LEGACY_FIELDS + ["total_count_observations"]
+      and side3_json["total_count_reported"] == 5 and side3_json["n_records"] == 3
+      and side3_json["http_statuses"] == [200, 200] and side3_json["client_version"] == "0.1",
+      f"{list(side3_json)}")
+check("25.J max_records=0 sidecar: total_count_observations is an empty list",
+      side0_json.get("total_count_observations") == []
+      and json.loads(json.dumps(prov0b.to_dict())).get("total_count_observations") == [])
+
+PAGE4_URL = f"{BASE}/{EP}.json?SYN_param=SYN-value-1&limit=2&offset=6"
+PAGE5_URL = f"{BASE}/{EP}.json?SYN_param=SYN-value-1&limit=2&offset=8"
+MULTI = {FIRST_URL: {"page_meta": {"total_count": 5, "next": PAGE2_URL}, EP: [R[0]]},
+         PAGE2_URL: {"page_meta": {"next": PAGE3_URL}, EP: [R[1]]},
+         PAGE3_URL: {"page_meta": {"total_count": None, "next": PAGE4_URL}, EP: [R[2]]},
+         PAGE4_URL: {"page_meta": {"total_count": True, "next": PAGE5_URL}, EP: [R[3]]},
+         PAGE5_URL: {"page_meta": {"total_count": "5.0", "next": None}, EP: [R[4]]}}
+outK = TMP / "SYN-out-multi-observations"
+with offline(pages=MULTI, statuses={PAGE2_URL: 203}):
+    pathK, provK = ChemblClient(base_url=BASE).fetch_to_raw(EP, PARAMS, outK, "SYN-label",
+                                                            page_size=2)
+_, sideK = files_of(outK, "SYN-label")
+sideK_text = sideK[0].read_text(encoding="utf-8")
+sideK_json = json.loads(sideK_text)
+want_K = [{"page": 1, "url": PROV_URL1, "total_count_present": True, "total_count": 5},
+          {"page": 2, "url": PAGE2_URL, "total_count_present": False, "total_count": None},
+          {"page": 3, "url": PAGE3_URL, "total_count_present": True, "total_count": None},
+          {"page": 4, "url": PAGE4_URL, "total_count_present": True, "total_count": True},
+          {"page": 5, "url": PAGE5_URL, "total_count_present": True, "total_count": "5.0"}]
+got_K = sideK_json.get("total_count_observations")
+check("25.K five-page sidecar: one observation per page, in page order, absent vs null kept apart",
+      got_K == want_K, f"{got_K}")
+check("25.K raw JSON types survive serialization (true stays bool, \"5.0\" stays a string, "
+      "null stays null)",
+      got_K is not None and len(got_K) == 5
+      and type(got_K[3]["total_count"]) is bool and type(got_K[4]["total_count"]) is str
+      and type(got_K[0]["total_count"]) is int and got_K[2]["total_count"] is None
+      and '"total_count": true' in sideK_text and '"total_count": "5.0"' in sideK_text,
+      f"{got_K}")
+check("25.K observation urls equal the sidecar urls list, statuses unchanged, legacy total is the "
+      "first page's (5)",
+      got_K is not None and [o["url"] for o in got_K] == sideK_json["urls"]
+      and sideK_json["http_statuses"] == [200, 203, 200, 200, 200]
+      and sideK_json["total_count_reported"] == 5 and sideK_json["n_records"] == 5)
+check("25.K sidecar text is still exactly json.dumps(prov.to_dict(), indent=2); data file unchanged",
+      sideK_text == json.dumps(provK.to_dict(), indent=2)
+      and pathK.read_text(encoding="utf-8") == json.dumps(R, indent=1))
 
 all_text = "".join(p.read_text(encoding="utf-8") for p in TMP.rglob("*.json")
                    if p.is_file() and not p.is_symlink())  # skip collision fixtures

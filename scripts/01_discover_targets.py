@@ -54,11 +54,17 @@ SEARCH_TERMS = [
 
 # Every search retrieves at most MAX_RECORDS records, PAGE_SIZE per page. The cap is
 # deliberate; reports/target_search_audit.csv records, per search, whether the API's
-# reported total shows that the cap (or anything else) left records unexamined.
+# reported total shows that the cap (or anything else) left records unexamined, and
+# every page's reported total with whether those per-page values agree.
 PAGE_SIZE = 100
 MAX_RECORDS = 200
 AUDIT_FIELDS = ["search_term", "page_size", "max_records", "n_records",
-                "total_count_reported", "completeness_status"]
+                "total_count_reported", "completeness_status",
+                "page_count", "page_total_observations", "page_total_consistency"]
+
+
+def _valid_total(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
 def completeness_status(n_records: int, total: object, max_records: int) -> str:
@@ -69,13 +75,51 @@ def completeness_status(n_records: int, total: object, max_records: int) -> str:
     could confirm the count: it does not prove completeness.
     """
     cap_reached = n_records >= max_records
-    if isinstance(total, int) and not isinstance(total, bool) and total >= 0:
+    if _valid_total(total):
         if total == n_records:
             return "COUNT_MATCH"
         if total > n_records:
             return "TRUNCATED_AT_LIMIT" if cap_reached else "INCOMPLETE_COUNT_MISMATCH"
         return "COUNT_MISMATCH"
     return "CAP_REACHED_COUNT_UNKNOWN" if cap_reached else "TOTAL_UNREPORTED"
+
+
+def page_total_consistency(observations: list) -> str:
+    """
+    Agreement of the per-page total_count values (prov.total_count_observations).
+    Only valid totals (non-negative int, not bool) are compared; absent, null and
+    invalid values are never coerced. Informational only: it changes neither the
+    completeness status nor which records are kept.
+    """
+    if not observations:
+        return "NO_OBSERVATIONS"
+    if len(observations) == 1:
+        return "SINGLE_PAGE"
+    valid = [o["total_count"] for o in observations
+             if isinstance(o, dict) and o.get("total_count_present")
+             and _valid_total(o.get("total_count"))]
+    if len(set(valid)) > 1:
+        return "INCONSISTENT"
+    if not valid:
+        return "UNREPORTED"
+    return "PARTIAL" if len(valid) < len(observations) else "CONSISTENT"
+
+
+def _page_values(observations: list) -> str:
+    return ", ".join(
+        f"page {o.get('page')}: "
+        + (repr(o.get("total_count")) if o.get("total_count_present") else "absent")
+        for o in observations)
+
+
+def report_page_consistency(term: str, observations: list, consistency: str) -> None:
+    if consistency == "INCONSISTENT":
+        print(f"  WARNING: search {term!r}: the API reported different total_count values on "
+              f"different pages ({_page_values(observations)}); total_count_reported keeps the "
+              f"first non-null page value")
+    elif consistency == "PARTIAL":
+        print(f"  NOTE: search {term!r}: only some pages reported a valid total_count "
+              f"({_page_values(observations)}); cross-page consistency could not be verified")
 
 
 def report_completeness(term: str, n: int, total: object, status: str) -> None:
@@ -172,10 +216,16 @@ def main() -> int:
         print(f"  {len(records)} records -> {path.relative_to(ROOT)}")
         status = completeness_status(prov.n_records, prov.total_count_reported, MAX_RECORDS)
         report_completeness(term, prov.n_records, prov.total_count_reported, status)
+        observations = prov.total_count_observations
+        consistency = page_total_consistency(observations)
+        report_page_consistency(term, observations, consistency)
         audit.append({"search_term": term, "page_size": PAGE_SIZE, "max_records": MAX_RECORDS,
                       "n_records": prov.n_records,
                       "total_count_reported": prov.total_count_reported,
-                      "completeness_status": status})
+                      "completeness_status": status,
+                      "page_count": len(observations),
+                      "page_total_observations": json.dumps(observations, separators=(",", ":")),
+                      "page_total_consistency": consistency})
         for i, t in enumerate(records):
             tid = target_id(t)
             if tid is None:

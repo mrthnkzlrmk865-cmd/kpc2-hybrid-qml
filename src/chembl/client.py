@@ -62,6 +62,11 @@ class Provenance:
     total_count_reported: int | None = None
     chembl_release: str | None = None
     client_version: str = "0.1"
+    # One entry per successfully parsed page, in page order: {"page": 1-based number,
+    # "url": that page's prov.urls entry, "total_count_present": whether page_meta had
+    # the key, "total_count": its raw value (None if absent)}. total_count_reported
+    # keeps its legacy meaning (first non-None value); this keeps every page's value.
+    total_count_observations: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -231,12 +236,15 @@ class ChemblClient:
         p.setdefault("offset", 0)
         url: str | None = f"{self.base_url}/{endpoint}.json"
         fetched = 0
+        page_no = 0
 
         while url:
             data, status = self._get(url, p if "?" not in url else None)
+            page_no += 1
+            recorded_url = (url if "?" in url else
+                            f"{url}?{'&'.join(f'{k}={v}' for k, v in p.items())}")
             if prov is not None:
-                prov.urls.append(url if "?" in url else
-                                 f"{url}?{'&'.join(f'{k}={v}' for k, v in p.items())}")
+                prov.urls.append(recorded_url)
                 prov.http_statuses.append(status)
             # Validate the whole page before yielding any of its records.
             where = f"iter_records({endpoint!r})"
@@ -263,8 +271,13 @@ class ChemblClient:
                     raise TypeError(f"{where}: record at index {i} of collection key {key!r} "
                                     f"must be a dict, got {type(rec).__name__}")
 
-            if prov is not None and prov.total_count_reported is None:
-                prov.total_count_reported = meta.get("total_count")
+            if prov is not None:
+                prov.total_count_observations.append({
+                    "page": page_no, "url": recorded_url,
+                    "total_count_present": "total_count" in meta,
+                    "total_count": meta.get("total_count")})
+                if prov.total_count_reported is None:
+                    prov.total_count_reported = meta.get("total_count")
 
             for rec in records:
                 fetched += 1
