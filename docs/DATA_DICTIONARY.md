@@ -25,6 +25,7 @@ a sibling `<label>__<timestamp>.provenance.json`:
 | `total_count_reported` | int \| null | API's own `page_meta.total_count` |
 | `chembl_release` | str \| null | **Critical for reproducibility** — activity records change between releases |
 | `client_version` | str | Client version that produced the file |
+| `total_count_observations` | list[object] | One entry per successfully parsed page, in page order. Each entry has: `page` (int, 1-based page number); `url` (str, that page's entry in `urls`); `total_count_present` (bool, whether that page's `page_meta` had a `total_count` key); `total_count` (that page's raw value, with its JSON type kept, uncoerced and unvalidated). An absent key is recorded as `total_count_present: false, total_count: null`. An explicit `null` is recorded as `total_count_present: true, total_count: null`. The list is empty when no page was requested. This field is additive and comes last (PR #27); `total_count_reported` keeps its meaning (first non-null value) |
 
 A raw file whose `chembl_release` is null is not fully reproducible; re-retrieve
 it once the status endpoint is reachable.
