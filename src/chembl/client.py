@@ -326,7 +326,8 @@ def _publish_staged(items: list[tuple[pathlib.Path, str]]) -> None:
     complete, move each into place with os.replace (same directory, so same
     filesystem).
 
-    No final path may already exist: FileExistsError is raised before
+    No final path may already exist, as a file, directory or symlink
+    (dangling ones included): FileExistsError is raised before
     anything is written, and is re-checked just before each publish. If a
     write or publish raises, every temporary file and every final file
     published by this call is removed and the original exception re-raised;
@@ -338,7 +339,8 @@ def _publish_staged(items: list[tuple[pathlib.Path, str]]) -> None:
     the window in which another process could create the same final name.
     """
     for final, _ in items:
-        if final.exists():  # defensive; timestamps make this near-impossible
+        # lexists, not Path.exists: a dangling symlink is a collision too.
+        if os.path.lexists(final):  # defensive; timestamps make this near-impossible
             raise FileExistsError(f"refusing to overwrite {final}")
     temps: list[pathlib.Path] = []
     published: list[pathlib.Path] = []
@@ -351,7 +353,7 @@ def _publish_staged(items: list[tuple[pathlib.Path, str]]) -> None:
             with tmp.open("x") as fh:
                 fh.write(text)
         for (final, _), tmp in zip(items, temps):
-            if final.exists():
+            if os.path.lexists(final):
                 raise FileExistsError(f"refusing to overwrite {final}")
             os.replace(tmp, final)
             published.append(final)

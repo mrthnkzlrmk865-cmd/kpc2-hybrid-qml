@@ -23,6 +23,10 @@ valid two-page retrieval writes all records and a correct sidecar. Staged publis
 os.replace leave no final artifact and no temporary file and re-raise the original
 error; an existing data or sidecar path is refused before any temporary file is created
 and left byte-for-byte intact; a successful run leaves exactly the two final files.
+Collisions (20-24): a dangling symlink at either final path, or one appearing between
+the two publishes, is refused and left unchanged (lexists, not exists); a directory and
+a symlink to an existing file are refused too. Symlink cases are reported as [SKIP] with
+a reason, never as passes, if the platform cannot create symlinks.
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its schema or release
 endpoint; _get()'s retry/policy handling; nothing about T7h (SPEC_ONLY / NOT
@@ -34,6 +38,7 @@ declared project dependency; makes no network call)
 import contextlib
 import dataclasses
 import json
+import os
 import pathlib
 import re
 import socket
@@ -571,6 +576,102 @@ check("18F'. sidecar created by someone else after the data publish -> FileExist
       and listing(outSF2) == [SIDE_NAME] and (outSF2 / SIDE_NAME).read_bytes() == foreign,
       f"{err!r} {listing(outSF2)}")
 
+# -- 20-24. symlink and directory collisions -----------------------------------------------------
+skipped = []
+
+
+def symlinks_supported():
+    probe_dir = TMP / "SYN-symlink-probe"
+    probe_dir.mkdir()
+    try:
+        os.symlink(probe_dir / "SYN-missing", probe_dir / "SYN-link")
+        return True, ""
+    except (OSError, NotImplementedError, AttributeError) as e:
+        return False, f"{type(e).__name__}: {e}"
+
+
+def is_same_link(path, target):
+    return path.is_symlink() and os.readlink(path) == str(target) and not os.path.exists(target)
+
+
+SYMLINKS_OK, SYMLINK_WHY = symlinks_supported()
+if SYMLINKS_OK:
+    # A. dangling symlink at the data path
+    outLA = TMP / "SYN-link-data"
+    outLA.mkdir()
+    tgtA = outLA / "SYN-nonexistent-target-A"
+    os.symlink(tgtA, outLA / DATA_NAME)
+    err, _ = staged_run(outLA)
+    check("20A. dangling symlink at the data path -> FileExistsError naming it",
+          type(err) is FileExistsError and DATA_NAME in str(err), f"{err!r}")
+    check("20A. symlink kept, same target, target still absent; no sidecar or temp added",
+          is_same_link(outLA / DATA_NAME, tgtA) and listing(outLA) == [DATA_NAME],
+          f"{listing(outLA)}")
+    check("20A. refused before any temporary file was created or published",
+          io_log["tmp_opens"] == [] and io_log["replaces"] == [])
+
+    # B. dangling symlink at the sidecar path
+    outLB = TMP / "SYN-link-sidecar"
+    outLB.mkdir()
+    tgtB = outLB / "SYN-nonexistent-target-B"
+    os.symlink(tgtB, outLB / SIDE_NAME)
+    err, _ = staged_run(outLB)
+    check("21B. dangling symlink at the sidecar path -> FileExistsError naming it",
+          type(err) is FileExistsError and SIDE_NAME in str(err), f"{err!r}")
+    check("21B. symlink kept, same target, target still absent; no data file or temp added",
+          is_same_link(outLB / SIDE_NAME, tgtB) and listing(outLB) == [SIDE_NAME],
+          f"{listing(outLB)}")
+    check("21B. refused before any temporary file was created or published",
+          io_log["tmp_opens"] == [] and io_log["replaces"] == [])
+
+    # C. dangling symlink appears between the two publishes
+    outLC = TMP / "SYN-link-late"
+    tgtC = TMP / "SYN-nonexistent-target-C"
+
+    def plant_dangling(n, dst):
+        if n == 1:
+            os.symlink(tgtC, dst.parent / SIDE_NAME)
+
+    err, _ = staged_run(outLC, after_replace=plant_dangling)
+    check("22C. dangling sidecar symlink created after the data publish -> FileExistsError from "
+          "the pre-publish re-check (only one os.replace ran)",
+          type(err) is FileExistsError and SIDE_NAME in str(err) and len(io_log["replaces"]) == 1,
+          f"{err!r} {io_log['replaces']}")
+    check("22C. foreign symlink unchanged; this call's data file rolled back; temps removed",
+          is_same_link(outLC / SIDE_NAME, tgtC) and listing(outLC) == [SIDE_NAME],
+          f"{listing(outLC)}")
+
+    # live symlink to an existing file (behaviour preserved)
+    outLD = TMP / "SYN-link-live"
+    outLD.mkdir()
+    real_target = TMP / "SYN-live-target.json"
+    real_target.write_bytes(b'["SYN-live-target"]')
+    os.symlink(real_target, outLD / SIDE_NAME)
+    err, _ = staged_run(outLD)
+    check("23. symlink to an existing file at the sidecar path -> FileExistsError; link and "
+          "target unchanged; nothing added",
+          type(err) is FileExistsError and (outLD / SIDE_NAME).is_symlink()
+          and os.readlink(outLD / SIDE_NAME) == str(real_target)
+          and real_target.read_bytes() == b'["SYN-live-target"]' and listing(outLD) == [SIDE_NAME]
+          and io_log["tmp_opens"] == [], f"{err!r} {listing(outLD)}")
+else:
+    for name in ("20A. dangling symlink at the data path", "21B. dangling symlink at the sidecar path",
+                 "22C. dangling symlink between the publishes", "23. symlink to an existing file"):
+        skipped.append(name)
+        print(f"[SKIP] {name}  (symlinks unsupported here: {SYMLINK_WHY})")
+
+# directory at the data path (behaviour preserved; no symlink needed)
+outLE = TMP / "SYN-dir-collision"
+outLE.mkdir()
+(outLE / DATA_NAME).mkdir()
+(outLE / DATA_NAME / "SYN-inner.txt").write_bytes(b"SYN-inner")
+err, _ = staged_run(outLE)
+check("24. directory at the data path -> FileExistsError; directory and its content unchanged; "
+      "nothing added",
+      type(err) is FileExistsError and (outLE / DATA_NAME).is_dir()
+      and (outLE / DATA_NAME / "SYN-inner.txt").read_bytes() == b"SYN-inner"
+      and listing(outLE) == [DATA_NAME] and io_log["tmp_opens"] == [], f"{err!r} {listing(outLE)}")
+
 # G. success
 outSG = TMP / "SYN-stage-success"
 err, ret = staged_run(outSG)
@@ -600,7 +701,8 @@ probe.unlink()
 check("13-19. injection patches restored (Path.open, os.replace)",
       pathlib.Path.open is real_path_open and client_mod.os.replace is real_replace)
 
-all_text = "".join(p.read_text(encoding="utf-8") for p in TMP.rglob("*.json"))
+all_text = "".join(p.read_text(encoding="utf-8") for p in TMP.rglob("*.json")
+                   if p.is_file() and not p.is_symlink())  # skip collision fixtures
 check("8. every written file holds only synthetic placeholders (SYN-* values, no other host)",
       "SYN-RECORD-" in all_text and RELEASE in all_text and "ebi.ac.uk" not in all_text
       and all(v.startswith("SYN") for rec in written3 for v in [rec["SYN-id"]]))
@@ -618,5 +720,7 @@ tmp_ctx.cleanup()
 check("temporary directory removed", not TMP.exists())
 
 n_pass = sum(results)
+if skipped:
+    print(f"\n{len(skipped)} symlink-specific case(s) SKIPPED: {SYMLINK_WHY}")
 print(f"\n{n_pass}/{len(results)} checks passed")
 sys.exit(0 if n_pass == len(results) else 1)
