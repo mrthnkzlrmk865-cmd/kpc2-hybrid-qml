@@ -29,6 +29,8 @@ a symlink to an existing file are refused too. Per-page totals (25): the sidecar
 total_count_observations as its last key (existing keys and values unchanged), with raw
 JSON types and absent/null kept apart across a five-page retrieval. Symlink cases are
 reported as [SKIP] with a reason, never as passes, if the platform cannot create symlinks.
+Nested search endpoint (26): fetch_to_raw("target/search", ...) requests /target/search.json,
+follows the next link and records endpoint, params and both URLs in the sidecar.
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its schema or release
 endpoint; _get()'s retry/policy handling; nothing about T7h (SPEC_ONLY / NOT
@@ -760,6 +762,35 @@ check("25.K observation urls equal the sidecar urls list, statuses unchanged, le
 check("25.K sidecar text is still exactly json.dumps(prov.to_dict(), indent=2); data file unchanged",
       sideK_text == json.dumps(provK.to_dict(), indent=2)
       and pathK.read_text(encoding="utf-8") == json.dumps(R, indent=1))
+
+# -- 26. nested search endpoint ---------------------------------------------------------------------
+S_FIRST = f"{BASE}/target/search.json"
+S_PAGE2 = f"{BASE}/target/search.json?limit=2&offset=2&q=SYN-query"  # absolute next (relative: see iteration 13)
+S_PAGES = {S_FIRST: {"page_meta": {"limit": 2, "offset": 0, "total_count": 3,
+                                   "next": S_PAGE2},
+                     "targets": [R[0], R[1]]},
+           S_PAGE2: {"page_meta": {"limit": 2, "offset": 2, "total_count": 3, "next": None},
+                     "targets": [R[2]]}}
+outS = TMP / "SYN-out-search"
+with offline(pages=S_PAGES):
+    pathS, provS = ChemblClient(base_url=BASE).fetch_to_raw(
+        "target/search", {"q": "SYN-query"}, outS, "target_search_SYN-query", page_size=2)
+_, sideS = files_of(outS, "target_search_SYN-query")
+sideS_json = json.loads(sideS[0].read_text(encoding="utf-8")) if sideS else {}
+check("26. fetch_to_raw('target/search'): requests /target/search.json with q, then the "
+      "next link; writes the three records in order",
+      log["get"] == [(S_FIRST, {"q": "SYN-query", "limit": 2, "offset": 0}), (S_PAGE2, None)]
+      and json.loads(pathS.read_text(encoding="utf-8")) == R[:3], f"{log['get']}")
+check("26. sidecar records endpoint 'target/search', params {'q': ...}, both search URLs, total 3",
+      sideS_json.get("endpoint") == "target/search" and sideS_json.get("params") == {"q": "SYN-query"}
+      and sideS_json.get("urls") == [f"{S_FIRST}?q=SYN-query&limit=2&offset=0", S_PAGE2]
+      and sideS_json.get("n_records") == 3 and sideS_json.get("total_count_reported") == 3
+      and sideS_json == provS.to_dict(), f"{sideS_json.get('urls')}")
+check("26. the slash in the endpoint name does not leak into file names: one data file and one "
+      "sidecar directly in the output directory",
+      sorted(p.name for p in outS.iterdir()) == sorted([pathS.name, sideS[0].name])
+      and pathS.parent == outS and re.fullmatch(rf"target_search_SYN-query__{STAMP_RE}\.json", pathS.name)
+      is not None)
 
 all_text = "".join(p.read_text(encoding="utf-8") for p in TMP.rglob("*.json")
                    if p.is_file() and not p.is_symlink())  # skip collision fixtures

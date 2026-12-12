@@ -23,6 +23,8 @@ delivered and counted. Per-page totals (12): prov.total_count_observations keeps
 entry per successfully parsed page ({page, url, total_count_present, total_count}), in
 page order, with the raw value and its JSON type, absent kept apart from null, and only
 for pages actually requested; total_count_reported keeps its first-non-None meaning.
+Nested endpoints (13): "target/search" requests <base>/target/search.json, finds the
+"targets" list in a ChEMBL-shaped search payload and follows its relative, URL-encoded next.
 
 WHAT THIS DOES NOT ESTABLISH: anything about the live ChEMBL API, its current schema,
 pagination format or availability; _get()'s retry/policy behaviour (it is mocked);
@@ -464,6 +466,61 @@ TCO = getattr(prov, "total_count_observations", None)
 check("12.H a valid empty page is a parsed page: observed, and pagination still ends there",
       err is None and TCO is not None and raw_identical(TCO, [obs(1, True, 5), obs(2, True, 999)])
       and len(get_calls) == 2, f"{TCO}")
+
+# -- 13. nested search endpoint ("target/search") with a ChEMBL-shaped response ----------------------
+SEARCH_EP = "target/search"
+S_FIRST = f"{BASE}/target/search.json"
+S_NEXT_REL = "/chembl/api/data/target/search.json?limit=2&offset=2&q=SYN+query+term"
+S_PAGE2 = f"https://www.ebi.ac.uk{S_NEXT_REL}"
+T = [{"target_chembl_id": f"SYN-T{i}", "pref_name": f"SYN target {i}", "score": 1.0,
+      "target_type": "SINGLE PROTEIN", "organism": "SYN organism", "tax_id": 999001,
+      "target_components": [{"accession": f"SYN-ACC-{i}", "component_id": i}]} for i in range(3)]
+S_PAGES = {
+    S_FIRST: {"page_meta": {"limit": 2, "next": S_NEXT_REL, "offset": 0, "previous": None,
+                            "total_count": 3}, "targets": [T[0], T[1]]},
+    S_PAGE2: {"page_meta": {"limit": 2, "next": None, "offset": 2,
+                            "previous": "/chembl/api/data/target/search.json?limit=2&offset=0&q=SYN+query+term",
+                            "total_count": 3}, "targets": [T[2]]},
+}
+s_calls = []
+
+
+def fake_search_get(self, url, params=None):
+    s_calls.append((url, None if params is None else dict(params)))
+    return S_PAGES[url], 200
+
+
+sprov = Provenance(endpoint=SEARCH_EP, params={"q": "SYN query term"})
+with mock.patch.object(ChemblClient, "_get", fake_search_get), \
+     mock.patch.object(client_mod.time, "sleep", lambda s: None), \
+     mock.patch.object(requests.Session, "get", guard_session_get), \
+     mock.patch.object(socket.socket, "connect", guard_connect):
+    sgot = list(ChemblClient(base_url=BASE).iter_records(
+        SEARCH_EP, {"q": "SYN query term"}, page_size=2, prov=sprov))
+check("13. nested endpoint 'target/search' -> first request to <base>/target/search.json with "
+      "q, limit and offset as params",
+      s_calls[:1] == [(S_FIRST, {"q": "SYN query term", "limit": 2, "offset": 0})], f"{s_calls}")
+check("13. the 'targets' list is found although the endpoint name is not a payload key "
+      "(page_meta is skipped); records yielded unchanged, in order",
+      len(sgot) == 3 and all(g is t for g, t in zip(sgot, T)), f"{[g.get('target_chembl_id') for g in sgot]}")
+check("13. relative page_meta.next (URL-encoded q) is followed on www.ebi.ac.uk without re-sending "
+      "params; pagination stops at next=None",
+      s_calls[1:] == [(S_PAGE2, None)] and len(s_calls) == 2, f"{s_calls}")
+check("13. provenance: both search URLs, statuses, n_records 3, total 3 on both pages",
+      sprov.urls == [f"{S_FIRST}?q=SYN query term&limit=2&offset=0", S_PAGE2]
+      and sprov.http_statuses == [200, 200] and sprov.n_records == 3
+      and sprov.total_count_reported == 3
+      and [o["total_count"] for o in sprov.total_count_observations] == [3, 3], f"{sprov.urls}")
+with mock.patch.object(ChemblClient, "_get", fake_search_get), \
+     mock.patch.object(client_mod.time, "sleep", lambda s: None), \
+     mock.patch.object(requests.Session, "get", guard_session_get), \
+     mock.patch.object(socket.socket, "connect", guard_connect), \
+     mock.patch.dict(S_PAGES, {S_FIRST: {"page_meta": {"limit": 2, "next": None, "offset": 0,
+                                                       "total_count": 0}, "targets": []}}):
+    s_calls.clear()
+    empty = list(ChemblClient(base_url=BASE).iter_records(SEARCH_EP, {"q": "SYN none"}, page_size=2))
+check("13. a search with no hits ('targets': []) yields nothing after one request",
+      empty == [] and len(s_calls) == 1)
 
 # -- 10. no network ------------------------------------------------------------------------------
 check("10. requests.Session.get and socket.connect were never called", net_hits == [], f"{net_hits}")
