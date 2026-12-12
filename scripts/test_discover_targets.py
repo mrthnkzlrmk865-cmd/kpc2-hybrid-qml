@@ -24,6 +24,11 @@ with one row per search (term, page_size, max_records, n_records, total_count_re
 completeness_status); the status is COUNT_MATCH only for a valid (non-negative int, not
 bool) API total equal to the retrieved count, and truncation, count mismatches and
 unknown totals are classified and warned about; failed runs (exit 2/3) write no audit.
+Search endpoint (V): with the real ChemblClient and fetch_to_raw over a mocked
+requests.Session.get, every search goes to /target/search.json with its own q (first page
+as params, later pages through the relative, URL-encoded page_meta.next link); the old
+unfiltered /target.json list, which ignores q, is never requested; per-term results stay
+per-term, so search_terms names only the searches that really returned a target.
 Per-page totals: the audit also records page_count, every page's total_count observation
 (compact JSON, page order, raw JSON types, absent kept apart from null) and a
 page_total_consistency class (NO_OBSERVATIONS, SINGLE_PAGE, CONSISTENT, INCONSISTENT,
@@ -317,9 +322,10 @@ check("G. every metadata field exported with the existing flattening rules",
 # -- H. eight retrievals, eight raw artifacts -------------------------------------------------------
 rc, out, err, root, rows, header = run({t: [tgt(1)] for t in TERMS})
 raw = root / "data" / "raw" / "target_discovery"
-check("H. one fetch_to_raw per search term, in order, with the existing arguments",
+check("H. one fetch_to_raw per search term, in order, on the full-text search endpoint "
+      "'target/search' (not the unfiltered 'target' list), with the existing arguments",
       [c["params"] for c in log["fetch"]] == [{"q": t} for t in TERMS]
-      and all(c["endpoint"] == "target" and c["out_dir"] == raw and c["page_size"] == 100
+      and all(c["endpoint"] == "target/search" and c["out_dir"] == raw and c["page_size"] == 100
               and c["max_records"] == 200 for c in log["fetch"])
       and [c["label"] for c in log["fetch"]] == [
           "target_search_" + t.replace(" ", "_").replace("/", "-") for t in TERMS],
@@ -670,7 +676,7 @@ check("S. observations keep page order, presence and raw JSON types "
       and [(type(o["total_count"]).__name__, o["total_count"]) for o in o3] == [
           ("NoneType", None), ("NoneType", None), ("str", "4"), ("bool", True),
           ("float", 4.0), ("int", -4)]
-      and [o["url"] for o in o3] == [f"https://SYN-host.invalid/api/data/target.json?SYN-page={i}"
+      and [o["url"] for o in o3] == [f"https://SYN-host.invalid/api/data/target/search.json?SYN-page={i}"
                                      for i in range(1, 7)], f"{o3}")
 o1 = obs_of(arows[1]) if arows else None
 check("S. inconsistent search keeps all three page values in order (5, 999, 998)",
@@ -723,6 +729,202 @@ check("U. inconsistent pages but no candidates: exit 4 unchanged, audit written"
       rc == 4 and audit(root)[0] is not None
       and status_of(audit(root)[0], TERMS[0]).get("page_total_consistency") == "INCONSISTENT",
       f"{rc!r}")
+
+# -- V. HTTP layer: real ChemblClient + fetch_to_raw, mocked requests.Session.get ---------------
+import urllib.parse  # noqa: E402
+
+from src.chembl import client as client_mod  # noqa: E402
+
+API = "https://www.ebi.ac.uk/chembl/api/data"
+
+
+def api_target(tid, name, organism="SYN organism", acc=None, ttype="SINGLE PROTEIN", score=1.0):
+    """A synthetic record in the shape of a ChEMBL target resource (+ search score)."""
+    comps = [] if acc is None else [{
+        "accession": acc, "component_description": f"SYN component of {name}",
+        "component_id": 1, "component_type": "PROTEIN", "relationship": "SINGLE PROTEIN",
+        "target_component_synonyms": [{"component_synonym": name, "syn_type": "SYN"}],
+        "target_component_xrefs": []}]
+    return {"cross_references": [], "organism": organism, "pref_name": name,
+            "score": score, "species_group_flag": False, "target_chembl_id": tid,
+            "target_components": comps, "target_type": ttype, "tax_id": 999001}
+
+
+KPC = api_target("SYN-T-KPC2", "SYN class A carbapenemase", acc="SYN-ACC-KPC2")
+NDM = api_target("SYN-T-NDM1", "SYN metallo-beta-lactamase", acc="SYN-ACC-NDM1")
+SHARED = api_target("SYN-T-CLASSA", "SYN class A beta-lactamase family", ttype="PROTEIN FAMILY")
+TEM = api_target("SYN-T-TEM1", "SYN TEM-like beta-lactamase", acc="SYN-ACC-TEM1")
+SHV = api_target("SYN-T-SHV1", "SYN SHV-like beta-lactamase", acc="SYN-ACC-SHV1")
+KPC_FILLER = [api_target(f"SYN-T-KX{i:03d}", f"SYN KPC-2 hit {i}", acc=f"SYN-ACC-KX{i:03d}",
+                         score=0.5) for i in range(129)]
+SEARCH = {  # q -> ordered search hits (what /target/search.json would return)
+    "KPC-2": [KPC, *KPC_FILLER],            # 130 hits -> two pages of 100
+    "KPC beta-lactamase": [KPC, SHARED],
+    "carbapenemase": [KPC, NDM],
+    "NDM-1": [NDM],
+    "beta-lactamase NDM": [NDM],
+    "TEM-1 beta-lactamase": [TEM, SHARED],
+    "SHV-1 beta-lactamase": [SHV],
+    "CTX-M-15": [],                          # no hit at all
+}
+GENERIC = [api_target(f"SYN-T-GEN{i}", f"SYN unrelated target {i}", acc=f"SYN-ACC-GEN{i}")
+           for i in range(3)]               # /target.json ignores q, like the real list endpoint
+http_log = []
+
+
+class FakeResponse:
+    def __init__(self, url, payload, status=200):
+        self.url, self._payload, self.status_code = url, payload, status
+
+    def json(self):
+        return json.loads(json.dumps(self._payload))  # a fresh decoded copy, like requests
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(f"SYN HTTP {self.status_code}")
+
+
+def fake_http_get(self, url, params=None, timeout=None, **kw):
+    http_log.append((url, None if params is None else dict(params)))
+    parts = urllib.parse.urlsplit(url)
+    query = {k: v[0] for k, v in urllib.parse.parse_qs(parts.query).items()}
+    query.update({k: str(v) for k, v in (params or {}).items()})
+    path = parts.path
+    if path == "/chembl/api/data/status.json":
+        return FakeResponse(url, {"chembl_db_version": "SYN-RELEASE-1", "status": "UP"})
+    if path == "/chembl/api/data/target/search.json":
+        hits = SEARCH.get(query.get("q"), [])
+    elif path == "/chembl/api/data/target.json":
+        hits = GENERIC
+    else:
+        return FakeResponse(url, {"error_message": "SYN not found"}, 404)
+    limit, offset = int(query.get("limit", 20)), int(query.get("offset", 0))
+    nxt = None
+    if offset + limit < len(hits):
+        nxt = path + "?" + urllib.parse.urlencode(
+            {"limit": limit, "offset": offset + limit, **({"q": query["q"]} if "q" in query else {})})
+    return FakeResponse(url, {"page_meta": {"limit": limit, "next": nxt, "offset": offset,
+                                            "previous": None, "total_count": len(hits)},
+                              "targets": hits[offset:offset + limit]})
+
+
+def run_http():
+    log.update(constructed=0, fetch=[], net=[])
+    http_log.clear()
+    root = pathlib.Path(tempfile.mkdtemp(prefix="syn_discover_http_", dir=TMP))
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.ExitStack() as st:
+        st.enter_context(mock.patch.object(mod, "ROOT", root))
+        st.enter_context(mock.patch.object(mod, "RAW", root / "data" / "raw" / "target_discovery"))
+        st.enter_context(mock.patch.object(mod, "REPORTS", root / "reports"))
+        st.enter_context(mock.patch.object(mod, "CONFIG", root / "config"))
+        st.enter_context(mock.patch.object(requests.Session, "get", fake_http_get))
+        st.enter_context(mock.patch.object(socket.socket, "connect", guard("socket.connect")))
+        st.enter_context(mock.patch.object(client_mod.time, "sleep", lambda s: None))
+        for name in REAL:
+            st.enter_context(mock.patch.object(pathlib.Path, name, spy(name)))
+        st.enter_context(contextlib.redirect_stdout(out))
+        st.enter_context(contextlib.redirect_stderr(err))
+        try:
+            rc = mod.main()
+        except SystemExit as e:
+            rc = e.code
+        except Exception as e:  # noqa: BLE001
+            rc = e
+    rows, header = None, None
+    csv_path = root / "reports" / "target_candidates.csv"
+    if csv_path.exists():
+        with REAL["open"](csv_path, newline="") as fh:
+            reader = csv.DictReader(fh)
+            rows, header = list(reader), reader.fieldnames
+    return rc, out.getvalue(), err.getvalue(), root, rows, header
+
+
+rc, out, err, root, rows, header = run_http()
+check("V. real client over the mocked HTTP layer: exit 0, the real ChemblClient was used",
+      rc == 0 and mod.ChemblClient is real_client_cls, f"{rc!r} {err[-300:]}")
+data_calls = [(u, p) for u, p in http_log if not u.endswith("/status.json")]
+first_pages = [(u, p) for u, p in data_calls if p is not None]
+check("V.2 every search's first request goes to /target/search.json with q = that term "
+      "(and limit 100, offset 0) as request params",
+      first_pages == [(f"{API}/target/search.json", {"q": t, "limit": 100, "offset": 0})
+                      for t in TERMS], f"{first_pages[:3]}")
+later = [u for u, p in data_calls if p is None]
+check("V.2 the second KPC-2 page follows page_meta.next: /target/search.json, q preserved, "
+      "offset 100, no params re-sent",
+      len(later) == 1 and urllib.parse.urlsplit(later[0]).path == "/chembl/api/data/target/search.json"
+      and urllib.parse.parse_qs(urllib.parse.urlsplit(later[0]).query) == {
+          "limit": ["100"], "offset": ["100"], "q": ["KPC-2"]}, f"{later}")
+check("V.2 the unfiltered /target.json list endpoint (which ignores q) is never requested",
+      data_calls != [] and all("/target/search.json" in u for u, _ in data_calls)
+      and not any(urllib.parse.urlsplit(u).path.endswith("/target.json") for u, _ in http_log),
+      f"{[u for u, _ in data_calls][:3]}")
+rawdir = root / "data" / "raw" / "target_discovery"
+sides = {}
+for t in TERMS:
+    label = "target_search_" + t.replace(" ", "_").replace("/", "-")
+    hit = [p for p in rawdir.glob(f"{label}__*.provenance.json")] if rawdir.exists() else []
+    sides[t] = (json.loads(REAL["read_text"](hit[0])), hit[0]) if len(hit) == 1 else (None, None)
+check("V.3 every provenance sidecar: endpoint 'target/search', params {'q': term}, every URL "
+      "on /target/search.json",
+      all(sd is not None and sd["endpoint"] == "target/search" and sd["params"] == {"q": t}
+          and sd["urls"] and all("/target/search.json" in u for u in sd["urls"])
+          for t, (sd, _) in sides.items()),
+      f"{[(t, sd and sd['endpoint'], sd and sd['urls'][:1]) for t, (sd, _) in sides.items()][:2]}")
+kp = sides["KPC-2"][0] or {}
+check("V.3 KPC-2 (130 hits) is paginated through page_meta.next: 2 pages, 130 records in "
+      "order, total 130 on both pages",
+      kp.get("n_records") == 130 and len(kp.get("urls", [])) == 2
+      and [o["total_count"] for o in kp.get("total_count_observations", [])] == [130, 130]
+      and [r["target_chembl_id"] for r in json.loads(REAL["read_text"](
+          sides["KPC-2"][1].with_name(sides["KPC-2"][1].name.replace(".provenance.json", ".json"))))]
+      == [r["target_chembl_id"] for r in SEARCH["KPC-2"]], f"{kp.get('urls')}")
+raws = {}
+for t, (sd, sp) in sides.items():
+    if sp is not None:
+        raws[t] = REAL["read_text"](sp.with_name(sp.name.replace(".provenance.json", ".json")))
+check("V.3 raw files hold each search's own hits (not one shared list); the empty search is []",
+      len(raws) == 8 and json.loads(raws["CTX-M-15"]) == []
+      and [r["target_chembl_id"] for r in json.loads(raws["NDM-1"])] == ["SYN-T-NDM1"]
+      and len(set(raws.values())) == 7, f"{len(set(raws.values()))} distinct of {len(raws)}")
+arows, _ = audit(root)
+check("V.3 audit recomputed from the search responses: KPC-2 COUNT_MATCH over 2 CONSISTENT "
+      "pages; CTX-M-15 0 records COUNT_MATCH, SINGLE_PAGE",
+      arows is not None and status_of(arows, "KPC-2")["completeness_status"] == "COUNT_MATCH"
+      and status_of(arows, "KPC-2")["page_count"] == "2"
+      and status_of(arows, "KPC-2")["page_total_consistency"] == "CONSISTENT"
+      and status_of(arows, "CTX-M-15")["n_records"] == "0"
+      and status_of(arows, "CTX-M-15")["completeness_status"] == "COUNT_MATCH"
+      and status_of(arows, "CTX-M-15")["page_total_consistency"] == "SINGLE_PAGE", f"{arows}")
+bid = by_id(rows)
+want = {"SYN-T-KPC2": "KPC-2|KPC beta-lactamase|carbapenemase",
+        "SYN-T-NDM1": "carbapenemase|NDM-1|beta-lactamase NDM",
+        "SYN-T-CLASSA": "KPC beta-lactamase|TEM-1 beta-lactamase",
+        "SYN-T-TEM1": "TEM-1 beta-lactamase", "SYN-T-SHV1": "SHV-1 beta-lactamase"}
+check("V.4 overlapping searches deduplicate: 134 unique candidates (5 named + 129 KPC-2-only hits)",
+      rows is not None and len(rows) == 134 and len(bid) == 134
+      and count_line(out)[:1] == ["134 unique candidates (133 SINGLE PROTEIN)"], f"{count_line(out)}")
+check("V.5 search_terms names exactly the searches that returned each target",
+      all(bid.get(k, {}).get("search_terms") == v for k, v in want.items())
+      and all(bid[f"SYN-T-KX{i:03d}"]["search_terms"] == "KPC-2" for i in range(129))
+      and not any(r["target_chembl_id"].startswith("SYN-T-GEN") for r in rows or []),
+      f"{[(k, bid.get(k, {}).get('search_terms')) for k in want]}")
+check("V.5 no candidate is attributed to every search (the symptom of an ignored query)",
+      rows is not None and not any(r["search_terms"].count("|") == len(TERMS) - 1 for r in rows))
+check("V. SINGLE PROTEIN, organism and UniProt-style accession travel into the CSV for review",
+      bid.get("SYN-T-KPC2", {}).get("target_type") == "SINGLE PROTEIN"
+      and bid.get("SYN-T-KPC2", {}).get("organism") == "SYN organism"
+      and bid.get("SYN-T-KPC2", {}).get("component_accessions") == "SYN-ACC-KPC2"
+      and bid.get("SYN-T-CLASSA", {}).get("component_accessions") == "", f"{bid.get('SYN-T-KPC2')}")
+tpl = json.loads(REAL["read_text"](root / "config" / "targets_confirmed.template.json")) \
+    if (root / "config" / "targets_confirmed.template.json").exists() else None
+check("V. template still carries no target ID or accession; no targets_confirmed.json is written",
+      tpl is not None and tpl["chembl_release_verified"] == "SYN-RELEASE-1"
+      and all(tpl["targets"][k]["target_chembl_id"] is None
+              and tpl["targets"][k]["uniprot_accession"] is None
+              for k in ("primary", "transfer_eval"))
+      and not (root / "config" / "targets_confirmed.json").exists(), f"{tpl}")
+check("V. mocked Session.get restored", requests.Session.get is real_session_get)
 
 # -- isolation ------------------------------------------------------------------------------------
 outside = [(k, str(p)) for k, p in touched

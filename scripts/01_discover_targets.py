@@ -52,6 +52,11 @@ SEARCH_TERMS = [
     "CTX-M-15",
 ]
 
+# Full-text target search. The plain "target" list endpoint (/target.json) does not
+# apply `q`: it returns the same unfiltered target list for every term, so each
+# "search" would silently retrieve identical records. /target/search.json applies q.
+SEARCH_ENDPOINT = "target/search"
+
 # Every search retrieves at most MAX_RECORDS records, PAGE_SIZE per page. The cap is
 # deliberate; reports/target_search_audit.csv records, per search, whether the API's
 # reported total shows that the cap (or anything else) left records unexamined, and
@@ -201,7 +206,7 @@ def main() -> int:
         print(f"\n--- search: {term!r} ---")
         try:
             path, prov = client.fetch_to_raw(
-                "target", {"q": term}, RAW,
+                SEARCH_ENDPOINT, {"q": term}, RAW,
                 label=f"target_search_{term.replace(' ', '_').replace('/', '-')}",
                 page_size=PAGE_SIZE, max_records=MAX_RECORDS,
             )
