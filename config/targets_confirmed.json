@@ -1,0 +1,30 @@
+{
+  "_instructions": [
+    "This file records the human-verified ChEMBL target IDs that produce the",
+    "dataset. It is part of the reproducibility record (see .gitignore) and is",
+    "committed deliberately. IDs are never auto-generated or substituted by any",
+    "script; they are filled in only after manual identity verification against",
+    "UniProt and ChEMBL (see reports/target_identity_review.md) and an explicit",
+    "selection decision (see reports/target_selection_proposal.md, approved by",
+    "the researcher). D-003 in docs/SCIENTIFIC_DECISIONS.md is the governing",
+    "decision; D-005 (sufficiency of KPC-2 data) remains OPEN."
+  ],
+  "chembl_release_verified": "ChEMBL_37",
+  "verified_date": "2026-12-13",
+  "verified_by": "researcher (explicit approval of the selection proposal; identity confirmed against UniProt reviewed records and ChEMBL target entries)",
+  "targets": {
+    "primary": {
+      "target_chembl_id": "CHEMBL6132",
+      "label": "KPC-2",
+      "uniprot_accession": "Q9F663",
+      "notes": "Primary target. Klebsiella pneumoniae carbapenemase KPC-2, a class A serine carbapenemase (Ambler class A, bla-KPC). Confirmed against a single reviewed (Swiss-Prot) UniProt record Q9F663 and the single corresponding reviewed ChEMBL single-protein target CHEMBL6132. Organism of origin: Klebsiella pneumoniae. This is the single reviewed KPC-2 record selected as the modelling target per D-003; no other KPC/class-A records are pooled into it."
+    },
+    "transfer_eval": {
+      "target_chembl_id": "CHEMBL1667695",
+      "label": "NDM-1",
+      "uniprot_accession": "C7C422",
+      "notes": "External transfer-evaluation target ONLY; never mixed into KPC-2 training data (D-003, D-006). New Delhi metallo-beta-lactamase NDM-1, a class B di-zinc metallo-beta-lactamase (Ambler class B, bla-NDM). Confirmed against the reviewed UniProt record C7C422 and the corresponding reviewed ChEMBL single-protein target CHEMBL1667695. Organism of origin: Klebsiella pneumoniae. Held out to test cross-mechanism generalization; its activities are NOT retrieved at this stage."
+    }
+  },
+  "optional_classA_pool": []
+}

@@ -49,11 +49,25 @@ being wrong is an unnecessarily old interpreter.
 ---
 
 ## D-003 — KPC-2 primary, NDM-1 as external transfer evaluation
-**Status: ASSUMPTION** (the rationale is sound; the data to support it is OPEN)
+**Status: CONFIRMED (target identity and selection)** — the data-sufficiency
+question it depends on, D-005, remains OPEN.
 
 KPC-2 (class A serine carbapenemase) is the primary target; NDM-1 (class B
 metallo-beta-lactamase) is held out as an external generalization test and is
 **not** mixed into KPC-2 training data.
+
+Confirmed targets (recorded in `config/targets_confirmed.json`, verified
+against ChEMBL_37 on 2026-12-13; see `reports/target_identity_review.md` and
+the researcher-approved `reports/target_selection_proposal.md`):
+
+| role | ChEMBL target | enzyme | UniProt | note |
+|---|---|---|---|---|
+| primary | `CHEMBL6132` | KPC-2 | `Q9F663` | single reviewed KPC-2 single-protein record; the modelling target |
+| transfer_eval | `CHEMBL1667695` | NDM-1 | `C7C422` | separate reviewed NDM-1 record; external evaluation only, never pooled |
+
+The two are distinct reviewed records and are **not** pooled: NDM-1 is used
+only for the cross-mechanism transfer test. No class A pooling is adopted here
+(that is D-004, a contingency, still UNVERIFIED).
 
 Rationale: the two enzymes use different catalytic mechanisms (serine
 nucleophile vs. a di-zinc centre), so a model trained on one has no mechanistic
@@ -62,7 +76,7 @@ additionally has no clinically approved inhibitor, which motivates the
 secondary analysis.
 
 **What is NOT established:** whether either target has enough usable data.
-That is D-005, and it is OPEN.
+That is D-005, and it is OPEN — confirming the IDs does not close it.
 
 ---
 
