@@ -203,5 +203,73 @@ with tempfile.TemporaryDirectory() as _td:
         feas.REPORTS = _orig
 
 
+# -- D-044 mass-unit -> nM upper-bound sensitivity --------------------------
+# Two compounds: one already in nM (usable at baseline), one in ug.mL-1
+# (dropped at baseline, admitted only under the D-044 conversion). Benzene's
+# average MW is ~78.11 g/mol; 0.078 ug/mL -> 0.078 * 1e6 / 78.11 ~= 998.6 nM.
+with tempfile.TemporaryDirectory() as _td2:
+    tmp2 = pathlib.Path(_td2)
+    acts = [
+        _activity("N1", "SYN-MOL-N", SM_A, 10.0, "nM", "SYN-AS-HI"),
+        _activity("M1", "SYN-MOL-M", SM_B, 0.078, "ug.mL-1", "SYN-AS-HI"),
+    ]
+    assays = [_assay("SYN-AS-HI", 9)]
+    apath2 = tmp2 / "SYN_IC50.json"
+    spath2 = tmp2 / "SYN_assays.json"
+    apath2.write_text(json.dumps(acts, indent=1))
+    spath2.write_text(json.dumps(assays, indent=1))
+
+    base = feas.run("IC50", apath2, spath2)
+    check("baseline (no D-044) drops the ug.mL-1 compound -> 1 usable",
+          base["n_unique_usable_compounds"] == 1,
+          detail=f"got {base['n_unique_usable_compounds']}")
+
+    # the conversion helper itself
+    df_raw = feas.load_raw_records(apath2)
+    conv, detail, n_conv = feas._mw_convert_mass_units(df_raw)
+    check("_mw_convert_mass_units converts exactly the 1 mass-unit row", n_conv == 1,
+          detail=detail)
+    mrow = conv[conv["mw_converted"]].iloc[0]
+    check("converted row: units become 'nM'", mrow["standard_units"] == "nM")
+    check("converted row: MW is benzene-like (~78.1 g/mol)",
+          77.9 <= float(mrow["mw_g_per_mol"]) <= 78.3,
+          detail=f"mw={float(mrow['mw_g_per_mol']):.3f}")
+    check("converted row: value ~= 998.6 nM (0.078 ug/mL via MW)",
+          990.0 <= float(mrow["standard_value"]) <= 1008.0,
+          detail=f"nM={float(mrow['standard_value']):.2f}")
+    nrow = conv[~conv["mw_converted"]].iloc[0]
+    check("non-mass (nM) row left untouched by the converter",
+          nrow["standard_units"] == "nM" and float(nrow["standard_value"]) == 10.0
+          and nrow["_mw_orig_units"] == "nM")
+
+    ub = feas.run_mw_sensitivity("IC50", apath2, spath2)
+    check("D-044 upper bound admits the converted compound -> 2 usable",
+          ub["n_unique_usable_compounds_upper_bound"] == 2,
+          detail=f"got {ub['n_unique_usable_compounds_upper_bound']}")
+    check("D-044 upper bound reports the conversion count and a band",
+          ub["n_mass_unit_rows_converted"] == 1 and ub["d005_band_upper_bound"] == "<150")
+    check("upper bound (2) >= baseline (1)",
+          ub["n_unique_usable_compounds_upper_bound"] >= base["n_unique_usable_compounds"])
+
+    # report isolation: the sensitivity writer touches ONLY sensitivity files
+    rep_dir2 = tmp2 / "reports"
+    _orig2 = feas.REPORTS
+    try:
+        feas.REPORTS = rep_dir2
+        feas.write_reports(base)                      # primary files
+        before = {p.name: p.read_bytes() for p in rep_dir2.iterdir()}
+        written_ub = feas.write_mw_sensitivity_reports(ub)
+        check("sensitivity writer emits exactly the two d005_sensitivity_mw_IC50 files",
+              {p.name for p in written_ub} ==
+              {"d005_sensitivity_mw_IC50.json", "d005_sensitivity_mw_IC50.md"})
+        after_primary = {n: b for n, b in
+                         {p.name: p.read_bytes() for p in rep_dir2.iterdir()}.items()
+                         if n.startswith("d005_feasibility_") or n.startswith("d005_unique_")}
+        check("primary feasibility files are byte-identical after the sensitivity write",
+              all(after_primary[n] == before[n] for n in after_primary))
+    finally:
+        feas.REPORTS = _orig2
+
+
 print(f"\n{sum(results)}/{len(results)} checks passed")
 sys.exit(0 if all(results) else 1)

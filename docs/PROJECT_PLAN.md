@@ -26,7 +26,7 @@ molecules are never described as drugs or as validated inhibitors.
 | Phase | Description | Gate to enter | Status |
 |---|---|---|---|
 | 0 | Environment, structure, docs | — | **done** |
-| 1 | Target identification + data feasibility | network access to ChEMBL | **BLOCKED** (D-001) |
+| 1 | Target identification + data feasibility | network access to ChEMBL | **done — D-005 CLOSED NEGATIVE** (D-045): KPC-2 ChEMBL_37 retrieved; 5 usable IC50 / 2 Ki compounds, `< 150`; single-target modelling not defensible |
 | 2 | Standardization + dataset construction | Phase 1 raw data committed | code written, unrun |
 | 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | designed |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | splitter written + tested |
@@ -52,10 +52,26 @@ Key findings recorded: no ChEMBL access, no package installs, Python 3.13 in
 the scaffolding session (3.11 targeted instead, D-002), 2 CPUs / 7 GiB / no
 GPU — sufficient for the project as scoped.
 
-## Phase 1 — Target and data feasibility 🚫 BLOCKED
+## Phase 1 — Target and data feasibility ✔ done — D-005 CLOSED NEGATIVE
 
-See `reports/data_feasibility_report.md` for the blocking detail and the
-seven-step unblock procedure.
+**Outcome (2026-12-15, D-045).** Targets were confirmed (D-003:
+primary CHEMBL6132 / KPC-2, transfer-eval CHEMBL1667695 / NDM-1) and ChEMBL_37
+was retrieved for KPC-2. The audited 12-stage count gives **5** unique usable
+IC50 compounds (`reports/d005_feasibility_IC50.md`), **2** Ki
+(`reports/d005_feasibility_Ki.md`; both already in the IC50 set — 5 distinct
+compounds across both endpoints), and a mass-unit upper bound of **15**
+(D-044, `reports/d005_sensitivity_mw_IC50.md`). All are in the `< 150` band, so
+**single-target KPC-2 modelling is not defensible** and D-005 is closed
+negative. This is a data-quantity/format result, not evidence of inactivity.
+
+**Consequence for downstream phases.** Phases 2–7, 9 and 10 are gated on a
+usable KPC-2 dataset that does not exist, so they do not proceed on this
+target. The primary deliverable is reframed to the data-independent methods
+work (D-046). A project-scope question (prediction vs. protein design) is open
+for the owner (D-047). The research question is **not** changed unilaterally
+and D-004 pooling is **not** activated.
+
+The rules below were the governing rules for this phase and were followed:
 
 Non-negotiable rules for this phase:
 - No target ID is hardcoded. `config/targets_confirmed.json` is written by a

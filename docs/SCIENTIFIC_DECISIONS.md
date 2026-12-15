@@ -1300,3 +1300,236 @@ configuration only.
 3. The interpreter was a session-local pip venv with the versions above. The
    project's `environment.yml` is still not built or verified (D-042
    caveat 3).
+
+---
+
+# Phase 1.4–1.5 additions (2026-12-13 to 2026-12-15)
+
+D-001 to D-043 are PRESERVED AS WRITTEN. Phase 1.4 performed the first real
+ChEMBL retrieval in this environment; Phase 1.5 adds the mass-unit sensitivity,
+the Ki endpoint, and closes D-005. Where these change an earlier conclusion, a
+new entry below supersedes the old one; the old entry is not edited (D-035).
+
+---
+
+## D-044 — Mass-unit → nM conversion is a separate assumption, used only as an UPPER BOUND
+**Status: CONFIRMED (method + scope)** — the conversion is defined and
+implemented, but it is **not** part of the primary D-005 count. D-005 itself is
+closed separately (D-045).
+
+### The problem
+
+The primary KPC-2 IC50 retrieval (ChEMBL_37, 17 records) loses 11 of 17 records
+at the unit stage because they are reported in `ug.mL-1`, a **mass**
+concentration. The frozen `to_nM` contract (`src/preprocess/filters.py`, D-007)
+deliberately refuses mass units: converting one to a molar concentration needs
+the compound's molecular weight, which is an added assumption, so those records
+are dropped and counted, never silently converted.
+
+### What is assumed
+
+A `ug.mL-1` value is converted with
+
+```
+nM = value[ug/mL] * (1e-3 g/L per ug/mL) / MW[g/mol] * 1e9
+   = value[ug/mL] * 1e6 / MW[g/mol].
+```
+
+- **MW is RDKit `Descriptors.MolWt`, the AVERAGE molar mass.** This is the
+  correct quantity for a bulk mass concentration weighed on a balance.
+  `ExactMolWt` (the monoisotopic mass) is a mass-spectrometry quantity and is
+  **wrong** here; it is not used.
+- MW is taken from the **raw ChEMBL `canonical_smiles`** (the parent
+  structure), before standardization.
+
+### Error sources this introduces (why it is only an upper bound)
+
+1. **Salt / free-base form.** The material actually weighed in the assay may be
+   a salt (higher MW) while ChEMBL stores the parent structure. The true molar
+   concentration is then lower than computed, so the converted potency is
+   optimistic.
+2. **Purity.** A mass concentration assumes 100% pure compound; it rarely is.
+3. **Assay format.** `ug.mL-1` is common in whole-cell / MIC-style readouts,
+   whose relationship to a purified-enzyme IC50 is not one-to-one. Mixing them
+   with enzyme-assay nM values is itself questionable (this is a *format*
+   difference, not evidence of inactivity).
+
+Because of these, the conversion can only ever say *how many compounds there
+could be if every mass measurement were a usable molar potency* — an **upper
+bound** on the count, not a corrected count.
+
+### Implementation
+
+`scripts/03_feasibility_d005.py` gains an opt-in `--mw-sensitivity` flag.
+
+- **Without the flag the behaviour and the primary
+  `reports/d005_feasibility_<endpoint>.*` outputs are byte-for-byte unchanged**
+  (`run()` and `write_reports()` are untouched; proven by
+  `scripts/test_feasibility_d005.py`, which asserts the primary files are
+  byte-identical after a sensitivity run).
+- With the flag, `ug.mL-1` rows are pre-converted to nM (originals kept in
+  `_mw_orig_value` / `_mw_orig_units`, the MW used in `mw_g_per_mol`) and the
+  **same tested chain** runs. Output goes ONLY to
+  `reports/d005_sensitivity_mw_<endpoint>.{md,json}`.
+
+### Result for KPC-2 IC50 (ChEMBL_37)
+
+All 11 `ug.mL-1` rows convert (MW 348.4–466.4 g/mol). Upper-bound count:
+**15 unique compounds** (vs the primary **5**). Band still **`<150`**. The
+upper bound does not approach the threshold.
+
+### What this does NOT establish
+
+- that the 11 mass-unit measurements are usable potencies (the error sources
+  above are unquantified);
+- any change to the primary count of 5 (D-045);
+- that `ug.mL-1` enzyme-inhibition and whole-cell readouts are comparable.
+
+---
+
+## D-045 — D-005 is CLOSED — NEGATIVE: KPC-2 has too little usable data for single-target modelling
+**Status: CLOSED — NEGATIVE** (2026-12-15).
+**Supersedes D-005 and D-031.** Both are preserved as written (D-035): D-005
+set the decision rule; D-031 recorded that no data existed yet. Neither is
+edited. D-005 was OPEN; applying its own documented rule to real, audited
+counts now closes it, and the outcome is negative.
+
+### The audited counts (real ChEMBL_37 data, reproducible)
+
+All counts come from `scripts/03_feasibility_d005.py` over the committed raw
+retrievals; every stage reports before/removed/after. No count is asserted by
+hand.
+
+| endpoint | raw records | unique usable compounds | report |
+|---|---:|---:|---|
+| IC50 (primary) | 17 | **5** | `reports/d005_feasibility_IC50.md` |
+| IC50, D-044 mass-unit UPPER BOUND | 17 | **15** | `reports/d005_sensitivity_mw_IC50.md` |
+| Ki | 3 | **2** | `reports/d005_feasibility_Ki.md` |
+| distinct compounds across IC50 ∪ Ki (NOT pooled) | — | **5** | `reports/d005_endpoint_summary.md` |
+
+The two Ki compounds (`CHEMBL404`, `CHEMBL777`) are both already in the IC50
+set, so Ki adds **zero** new distinct compounds. IC50 and Ki are not pooled for
+modelling (D-006); the union is an accounting figure only.
+
+### Applying the D-005 rule
+
+The decision rule (D-005) bands on unique usable KPC-2 compounds:
+`>= 300` proceed; `150-299` proceed with caveats; `< 150` single-target
+modelling is not defensible.
+
+- Primary IC50 count: **5** → band **`< 150`**.
+- Even the optimistic D-044 upper bound (15) and the distinct-compound union
+  (5) are in the same band. Distance to the nearest threshold (150) is ~135–145
+  compounds — not a marginal miss.
+
+**Decision: single-target KPC-2 activity modelling is not defensible.** D-005
+is closed negative.
+
+### What this means, and what it does NOT mean
+
+- It does **not** mean the compounds are inactive. The dominant loss is
+  measurement *format*, not biology: 11 of 17 IC50 records are `ug.mL-1`
+  mass-concentration readouts that are not molar potencies without an added
+  assumption (D-044), and one Ki record is ChEMBL-flagged "Outside typical
+  range". These are reported, not treated as evidence of inactivity.
+- It does **not** activate D-004 (class A pooling), which stays UNVERIFIED and
+  forbidden here by D-003/D-006. Pooling is not used to manufacture a dataset.
+- It does **not** change the research question by fiat. The consequence for
+  scope is recorded separately as a reframing decision (D-046) and an open
+  question for the owner (D-047).
+- It is release-specific: the counts are ChEMBL_37 (2026-12-15 retrieval,
+  provenance sidecars committed). A later release could change them; re-running
+  the committed scripts reapplies the same rule.
+
+---
+
+## D-046 — Primary deliverable reframed to the data-independent methods contribution
+**Status: CONFIRMED (scope/positioning)** — follows from D-045.
+
+With single-target KPC-2 modelling off the table (D-045), the project's
+defensible primary output is the body of **data-independent** quantum-circuit
+work that does not depend on the ChEMBL dataset:
+
+- the CNOT-ring / qubit-0 zero-gradient finding and its correction under the
+  full readout (D-010, D-016);
+- the exactly-unobservable final-layer `RZ(ω)` result (D-017);
+- gradient-variance decay ∝ 2⁻ⁿ at 4–10 qubits (D-012);
+- the small-angle initialization finding (D-013, D-020, D-032);
+- PennyLane↔NumPy numerical parity, narrow scope (D-030, D-042);
+- synthetic optimizer-update / trajectory validation, narrow scope (D-043).
+
+The KPC-2 data-insufficiency result is **not deleted or hidden**: it remains a
+documented, reproducible **negative** feasibility finding (D-045), which is a
+legitimate result and must be reported as one (consistent with D-015, which
+requires null results to be reported).
+
+This entry changes *which result is presented as primary*. It does **not**
+assert any model-performance or quantum-advantage claim (D-015 stands), and it
+does not start Phase 6 (still not started).
+
+### Component portability (for whatever direction is chosen in D-047)
+
+| Component | Depends on the KPC-2 dataset? | Reusable as-is |
+|---|---|---|
+| Quantum ansatz family (arch. E/F), readout, parameter census | no | yes |
+| Gradient-variance / barren-plateau diagnostics | no | yes |
+| PennyLane↔NumPy parity + optimizer-trajectory harness | no | yes |
+| ChEMBL retrieval + provenance pipeline (`src/chembl`, `02_fetch`) | target-specific, not dataset-size-specific | yes, for any target |
+| Audited feasibility counting (`03_feasibility_d005`, `04_endpoint_summary`) | no (generic over endpoints) | yes |
+| SMILES standardization + scaffold split (`src/preprocess`) | no (generic small-molecule) | yes, for small molecules |
+| Any trained KPC-2 model | — | does not exist (blocked by D-045) |
+
+---
+
+## D-047 — OPEN QUESTION: project-scope conflict (small-molecule QSAR vs. QML protein design)
+**Status: OPEN — awaiting owner sign-off.** Not decided here.
+
+There is a genuine conflict between two framings of this project, and it is the
+owner's to resolve, not mine. Recording it, not settling it.
+
+### The two formulations, side by side
+
+| | Formulation A — as the repository is written | Formulation B — as the owner states the real goal |
+|---|---|---|
+| Task | **Predict** KPC-2 inhibitor activity (small-molecule QSAR regression) | **Design** proteins with a QML approach |
+| ML type | discriminative / predictive | generative |
+| Object modelled | small-molecule ligands (SMILES → activity) | protein sequence and/or structure |
+| Data needed | labelled ligand–activity pairs (ChEMBL) | protein sequences/structures + a design objective |
+| Current repo support | fully scaffolded (all docs, `src/`, Phases 0–12 plan) but **blocked by D-045** on the KPC-2 data | **not present**: no sequence/structure data path, no generative model, no protein featurization |
+
+These are different problems (prediction vs. generation; ligand vs.
+sequence/structure). Every decision record so far (D-001…D-046, PROJECT_PLAN,
+README) describes Formulation A.
+
+### What the current codebase supports / does not support
+
+- **Supports (Formulation A, and reusable):** the quantum ansatz and its
+  diagnostics, the gradient-variance and parity/optimizer harnesses, the
+  provenance-carrying ChEMBL retrieval, the audited feasibility counting, and
+  SMILES standardization + scaffold splitting. See the D-046 portability table.
+- **Does NOT support (Formulation B):** there is no protein-sequence or
+  -structure ingestion, no generative/decoder model, no sequence/structure
+  featurization, no design objective or oracle, and no evaluation for generated
+  proteins. The ChEMBL/SMILES pipeline and scaffold split are **ligand**
+  machinery and do not transfer to protein design.
+
+### Why this is not resolved here
+
+Changing the research question is explicitly out of scope for an engineering
+session (D-003/D-005 discipline: "do not silently change the research
+question"). Reframing to protein design would be a new project charter, new
+data, and new models — an owner decision.
+
+### What is needed from the owner (sign-off options)
+
+1. **Stay with Formulation A**, accept D-045 (KPC-2 data insufficient), and
+   present the data-independent methods contribution (D-046) as the result;
+   optionally re-run feasibility for a *different*, data-rich target using the
+   same pipeline.
+2. **Pivot to Formulation B** (QML protein design): open a new charter; specify
+   data sources, the generative model, and evaluation; keep only the portable
+   quantum-circuit components (D-046 table).
+3. **Something else** the owner defines.
+
+Until the owner chooses, the repository continues to describe Formulation A,
+with D-045 and D-046 as the current honest state.

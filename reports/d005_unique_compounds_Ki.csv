@@ -1,0 +1,3 @@
+std_smiles,standard_type,pKi,pKi_min,pKi_max,pKi_spread,n_records,aggregation,molecule_chembl_id,contributing_molecule_ids,n_assays,assay_ids,n_documents,document_ids,scaffold,std_mw,canonical_smiles
+O=C(O)C1/C(=C/CO)O[C@@H]2CC(=O)N12,Ki,4.958607314841775,4.958607314841775,4.958607314841775,0.0,1,single,CHEMBL777,CHEMBL777,1,CHEMBL1639005,1,CHEMBL1629686,C=C1CN2C(=O)CC2O1,199.16199999999998,O=C(O)[C@H]1/C(=C/CO)O[C@@H]2CC(=O)N21
+C[C@]1(Cn2ccnn2)C(C(=O)O)N2C(=O)C[C@H]2S1(=O)=O,Ki,4.130768280269024,4.130768280269024,4.130768280269024,0.0,1,single,CHEMBL404,CHEMBL404,1,CHEMBL1639005,1,CHEMBL1629686,O=C1CC2N1CC(Cn1ccnn1)S2(=O)=O,300.296,C[C@]1(Cn2ccnn2)[C@H](C(=O)O)N2C(=O)C[C@H]2S1(=O)=O
