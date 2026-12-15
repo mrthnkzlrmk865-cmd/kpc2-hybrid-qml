@@ -1761,3 +1761,248 @@ None is taken unilaterally.
 **Scope guards hold:** IC50 only, not pooled (D-006); KPC-2 and NDM-1 excluded;
 this is a methods-benchmark feasibility result, not a KPC-2 result, and D-045
 stands. No quantum-advantage claim (D-015).
+
+---
+
+## D-051 — PRE-REGISTERED expanded benchmark candidate pool (written before any count)
+**Status: CONFIRMED (pool pre-registered).** The candidate pool in this entry is
+fixed **before** any candidate's compound count is queried. It is applied
+verbatim in a later, separate step (commit B); the outcome is accepted whatever
+it is. This entry does **not** rewrite D-049; it **extends** the candidate pool
+under the owner's escalation decision (D-035: supersede, do not edit history).
+The D-049 rule, its application note, and D-045 all stand.
+
+### Why (owner escalation decision)
+
+D-049 applied to the original 7-enzyme pool yielded **0 qualifiers** (highest:
+AmpC *E. coli*, 199 < 300). D-049 listed four owner-only options; the owner
+chose a **two-step, pre-registered** path and **rejected endpoint pooling**:
+
+1. **First, expand the candidate pool** with the threshold held fixed (this
+   entry, D-051). Endpoint pooling (adding Ki / combined counting) is
+   **rejected** — D-006 stands, **IC50 remains the only, primary endpoint**.
+2. **Only if the expanded pool still yields 0 qualifiers**, re-derive the
+   threshold from the D-050 protocol parameters (D-052), never from any
+   observed candidate count.
+
+This is a **methods benchmark** selection, **not** a KPC-2 result; D-045 (KPC-2
+CLOSED — NEGATIVE) is untouched.
+
+### What is unchanged from D-049
+
+- **Threshold:** unique usable **IC50** compounds **≥ 300** (the `>= 300` D-005
+  band). Not loosened here.
+- **Endpoint:** **IC50** only, **not pooled** (D-006).
+- **Selection:** highest unique usable IC50 count; **tie-break** the lowest
+  ChEMBL target id (integer after `CHEMBL`).
+- **No qualifier ⇒ none selected**, escalate (here: proceed to D-052 per the
+  owner's step 2).
+- **Identity discipline:** reviewed (Swiss-Prot) single-protein ChEMBL target,
+  correct organism; unresolvable candidates dropped with no substitution.
+- **Exclusions:** class B metallo-β-lactamases; KPC-2 (`CHEMBL6132`); NDM-1
+  (`CHEMBL1667695`). Applied by the same tested rule, `scripts/05_benchmark_select.py`.
+
+### What is expanded — the fixed pool definition
+
+The pool is defined **mechanically** (not by hand-picking) and enumerated
+before counting. Candidates are all ChEMBL **SINGLE PROTEIN** targets whose
+`pref_name` matches the fixed filters {`lactamase`, `cephalosporinase`} on the
+ChEMBL `/target` metadata endpoint (ChEMBL_37), kept iff **all** hold:
+
+1. `target_type = SINGLE PROTEIN`;
+2. exactly one UniProt accession (single-protein identity);
+3. accession resolves in the EBI Proteins API;
+4. reviewed = **Swiss-Prot**;
+5. UniProt organism in domain **Bacteria** (a bacterial enzyme — excludes e.g.
+   the mouse LACTB "β-lactamase-like" protein);
+6. **serine** mechanism (class A/C/D); class B metallo excluded (D-006);
+7. **not** a KPC-family carbapenemase (name contains "KPC") — the benchmark
+   must be a **distinct** enzyme from the research target; this extends D-049's
+   `CHEMBL6132`-only exclusion to the KPC family in any organism (circularity
+   guard; e.g. drops the *K. oxytoca* KPC target `CHEMBL3562180`);
+8. id ∉ {`CHEMBL6132`, `CHEMBL1667695`};
+9. id ∉ the Phase 1.6 six (carried over with their existing counts);
+10. accession not already used by a carried-over or kept candidate (dedup;
+    lowest ChEMBL id kept — e.g. drops `CHEMBL2364670`, which reuses TEM-1's
+    accession P62593 and carries the generic ChEMBL organism "Bacteria").
+
+**Resolution outcome (ChEMBL_37; identity only, no counts):** 122 SINGLE
+PROTEIN β-lactamase targets enumerated → **22 new candidates KEPT**, **6
+carried over** (Phase 1.6), **94 dropped** (73 unreviewed/TrEMBL — the bulk are
+CTX-M variants without a reviewed single-protein entry; 11 class B metallo; 5
+stale/unresolvable accessions; 2 excluded ids KPC-2/NDM-1; 1 accession-dedup
+duplicate; 1 non-bacterial LACTB; 1 KPC-family). Full evidence with provenance
+(URLs, UTC timestamps, HTTP statuses, totals) is in
+`reports/d051_pool_resolution.md` / `.json`.
+
+The **22 new candidates** fixed here (to be counted in commit B):
+
+| # | enzyme / name | ChEMBL target | UniProt | organism |
+|---:|---|---|---|---|
+| 1 | Beta-lactamase | `CHEMBL2725` | P05364 | *Enterobacter cloacae* |
+| 2 | Beta-lactamase | `CHEMBL4114` | P00807 | *Staphylococcus aureus* |
+| 3 | Imipenem-hydrolyzing beta-lactamase | `CHEMBL4314` | P52663 | *Enterobacter cloacae* |
+| 4 | Beta-lactamase | `CHEMBL4782` | P80298 | *Proteus vulgaris* |
+| 5 | Beta-lactamase OXA-1 | `CHEMBL4951` | P13661 | *Escherichia coli* |
+| 6 | Beta-lactamase OXA-58 | `CHEMBL5153` | Q2TR58 | *Acinetobacter baumannii* |
+| 7 | Beta-lactamase OXA-10 | `CHEMBL5482` | P14489 | *Pseudomonas aeruginosa* |
+| 8 | Beta-lactamase | `CHEMBL5633` | P00808 | *Bacillus licheniformis* |
+| 9 | Beta-lactamase | `CHEMBL5693` | P18539 | *Serratia marcescens* |
+| 10 | Beta-lactamase 1 | `CHEMBL5732` | P00809 | *Bacillus cereus* |
+| 11 | Beta-lactamase | `CHEMBL5744` | P30897 | *Proteus mirabilis* |
+| 12 | Beta-lactamase | `CHEMBL5764` | P94958 | *Morganella morganii* |
+| 13 | Beta-lactamase | `CHEMBL5895` | O69773 | *Providencia stuartii* |
+| 14 | Beta-lactamase SHV-1 | `CHEMBL5956` | P0AD63 | *Escherichia coli* |
+| 15 | Beta-lactamase SHV-5 | `CHEMBL1075174` | P0A3M1 | *Klebsiella pneumoniae* |
+| 16 | Beta-lactamase | `CHEMBL1255130` | P05193 | *Citrobacter freundii* |
+| 17 | Beta-lactamase OXA-7 | `CHEMBL1255135` | P35695 | *Escherichia coli* |
+| 18 | Beta-lactamase Toho-1 | `CHEMBL1697675` | Q47066 | *Escherichia coli* |
+| 19 | Beta-lactamase OXA-2 | `CHEMBL1744485` | P0A1V9 | *Escherichia coli* |
+| 20 | Beta-lactamase OXA-9 | `CHEMBL1744486` | P0A3M4 | *Klebsiella aerogenes* |
+| 21 | Beta-lactamase PSE-4 | `CHEMBL1744489` | P16897 | *Pseudomonas aeruginosa* |
+| 22 | Beta-lactamase BRO-1 | `CHEMBL1744491` | Q59514 | *Moraxella catarrhalis* |
+
+**Carried over from Phase 1.6 (not re-queried):** `CHEMBL2026` (AmpC *E. coli*,
+199), `CHEMBL2065` (TEM-1, 89), `CHEMBL5031` (AmpC/PDC, 68), `CHEMBL5094`
+(SHV-1, 2), `CHEMBL3885669` (OXA-23, 2), `CHEMBL1287604` (OXA-48, 1).
+
+**Total selection pool = 22 new + 6 carried = 28 targets.**
+
+### Counting and selection (reuse, do not copy)
+
+Each of the 22 new candidates is retrieved (**IC50**) and run through the
+**same** 12-stage audited count, `scripts/03_feasibility_d005.py` (reused), with
+the confidence filter via the assay join. The full 28-target pool is then
+passed through the tested rule `scripts/05_benchmark_select.py` (reused). The
+result is recorded in a separate application note added **after** this pool was
+committed, so the pool provably preceded the counts.
+
+### Scope guards
+
+- D-015 stands: no quantum-advantage claim arises from the benchmark.
+- D-003/D-006 stand: no pooling; IC50 only; NDM-1 and all class B separate;
+  KPC-2 is never a benchmark of itself.
+- The benchmark target's results are a methods benchmark, never KPC-2 activity;
+  D-045 is unaffected.
+
+---
+
+## D-051 APPLICATION (2026-12-15) — result: still 0 qualifiers, proceed to D-052
+
+Added **after** the D-051 pool was committed and pushed (commit `b228a73`), so
+the pool provably preceded the data. The pool was applied verbatim; the outcome
+is recorded as-is and **not** engineered.
+
+**Counts** (`scripts/03_feasibility_d005.py` reused; IC50; 12-stage audit; raw
++ provenance under `data/raw/.../BENCH_*`; full table in
+`reports/d051_benchmark_counts.md`). Best of the 22 **new** candidates:
+
+| target | enzyme / organism | raw IC50 | unique usable | ≥ 300 |
+|---|---|---:|---:|:---:|
+| `CHEMBL2725` | AmpC, *Enterobacter cloacae* | 315 | 123 | no |
+| `CHEMBL4114` | β-lactamase, *S. aureus* | 148 | 46 | no |
+| `CHEMBL5956` | SHV-1, *E. coli* record | 68 | 42 | no |
+| `CHEMBL4314` | IMI-1, *E. cloacae* | 15 | 13 | no |
+
+**Decision (`scripts/05_benchmark_select.py`, the tested rule):** **0 of 28**
+candidates (22 new + 6 carried over) reach the pre-registered `>= 300`
+threshold. The overall maximum is unchanged — AmpC *E. coli* (`CHEMBL2026`,
+199); the best new candidate is *Enterobacter cloacae* AmpC (`CHEMBL2725`,
+123). Per D-051/D-049 the threshold is **not** loosened and no sub-threshold
+target is selected (`reports/d005_benchmark_selection.md`).
+
+**Consequence:** the owner's pre-registered **step 2** now applies — the
+threshold is re-derived from the **D-050 protocol parameters** (D-052), never
+from any observed count. Phase 2+ stays gated until D-052 resolves.
+
+**Scope guards hold:** IC50 only, not pooled (D-006); KPC-2 and NDM-1 excluded;
+methods-benchmark feasibility result, not a KPC-2 result, D-045 stands; no
+quantum-advantage claim (D-015).
+
+---
+
+## D-052 — DESIGN-DERIVED benchmark threshold (owner step 2; result: STOP)
+**Status: CONFIRMED (threshold derived; artifact `reports/d005_design_threshold.json`).**
+Triggered because D-051's expanded pool still yielded 0 qualifiers at the
+unchanged ≥ 300 threshold. Per the owner's pre-registered step 2, the benchmark
+feasibility threshold is **re-derived from the D-050 protocol parameters**,
+never from any observed candidate count.
+
+### Contamination disclosure (explicit, not hidden)
+
+**199 (the best observed count, AmpC *E. coli*) was already known at this
+point.** The derivation was therefore deliberately confined to the D-050
+protocol parameters plus conventional, pre-specified statistics, and the
+computation is isolated in `scripts/06_design_threshold.py`, which is **blind
+to every real count** — a regression test (`scripts/test_design_threshold.py`,
+53/53) asserts the source contains no real count or target id. The comparison
+against 199 happens only in the report/decision, outside the derivation. This
+records the contamination risk rather than concealing it.
+
+### Derivation (protocol-only)
+
+A benchmark's usable pool is scaffold-split into a held-out **test set** plus a
+**training pool** that the D-050 subsamples are drawn from, so
+`threshold = training pool + test set`.
+
+Fixed by D-050: grid (25, 50, 100, 200, 400); 10 repeats/point; BH α = 0.05.
+Pre-specified a priori (conventional; fixed before computing, not tuned):
+power 0.80 (Cohen); MDES **dz = 0.5** (Cohen "medium", the default with no
+prior effect); **k_min = 3** curve points (fewest for a trend + non-degenerate
+BH) → sizes {25, 50, 100}; **ρ = 0.5** max per-repeat subsample fraction (each
+of the 10 repeats is a random half of the training pool; ρ = 1 makes every
+repeat identical and the paired test degenerate).
+
+- minimum **test set** n_test = ⌈((z₁₋α/2k + z_power)/dz)²⌉ = **42**
+  (sizing α = BH bound α/k = 0.05/3);
+- largest required curve point = 100; minimum **training pool** = ⌈100/ρ⌉ = **200**;
+- **threshold = 200 + 42 = 242** unique usable compounds.
+
+Sensitivity (disclosure only, not used to choose): dz {0.3→317, 0.4→266,
+0.5→242, 0.8→217}; ρ {0.25→442, 0.5→242, 0.75→176}; k_min {3→242, 4→445,
+5→847}. Every defensible setting is well above the best observed count; only
+the degenerate ρ = 1 would fall to 142.
+
+### Decision (STOP)
+
+The derived threshold **242 > 199** (best available, AmpC *E. coli*). Per the
+owner's instruction, when the design-derived threshold **exceeds** the best
+candidate, the candidate is **not** used and the parameters are **not** adjusted
+to rescue the number. Therefore **no benchmark target is selected**; even a
+minimum-viable D-050 run (3 curve points, medium effect, 10 genuinely-varying
+repeats) needs ~242 usable compounds, which no serine β-lactamase in ChEMBL_37
+currently provides for IC50. **Phase 2+ stays gated and the decision is
+escalated to the owner.** Full report: `reports/d052_threshold_derivation.md`.
+
+### Scope guards
+IC50 only, not pooled (D-006); methods benchmark, not KPC-2 (D-045 stands);
+no quantum-advantage claim (D-015).
+
+---
+
+## D-053 — Claim-scope constraint for any reduced-data benchmark (pre-registered)
+**Status: CONFIRMED (constraint pre-registered).** D-052 was applied and its
+result is STOP (242 > 199), so **no benchmark is run and no claim is made now**.
+This entry pre-registers the limits that **bind automatically** if the owner
+later elects to proceed on a sub-threshold target against D-052. It is written
+now so those limits cannot be relaxed after seeing results.
+
+1. **Comparative claims only.** On such a dataset, only a **paired
+   hybrid-vs-classical** (parameter-matched, D-038/D-050 §5) comparison may be
+   claimed. **No absolute performance claim** (e.g. "model X achieves RMSE Y")
+   may be made or reported — the data is too small to support one.
+2. **Pre-declared truncation.** If the usable pool cannot supply a curve point,
+   that point is **skipped and logged**, never fabricated (D-050 §1). Any
+   learning curve that must stop at n = 200 or 400 for want of data has its
+   truncation stated **in advance** in the Phase 5/6 entry.
+3. **Uncertainty always reported.** Every benchmark report states the **test-set
+   size** and the **width of the confidence/credible interval** on the paired
+   difference, at every curve point, so no comparison is read as more certain
+   than the data allows. (With only 10 seeds the paired test resolves only
+   large effects; that limitation is reported, not hidden.)
+4. **D-015 stands.** This is a per-parameter / low-data behaviour comparison,
+   **not** a quantum-advantage test; a **null result is a valid, reportable
+   outcome**.
+
+No model is trained by this entry; it is the claim contract any future reduced
+benchmark must obey.

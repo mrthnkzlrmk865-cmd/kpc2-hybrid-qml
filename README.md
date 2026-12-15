@@ -48,6 +48,23 @@ using a tiny set. These results are a **methods benchmark**, never presented as
 a KPC-2 result. Nothing here is a model-performance or quantum-advantage result
 (D-015).
 
+**Phase 1.7 — benchmark still not feasible; Phase 2+ stays gated.** The owner
+chose a two-step, pre-registered escalation (endpoint pooling rejected; IC50
+stays primary, D-006). Step 1 (**D-051**) expanded the candidate pool
+mechanically to **28** reviewed single-protein serine β-lactamases (22 new + 6
+carried) with the ≥ 300 threshold held fixed: **0 qualified** (max AmpC
+*E. coli* 199; best new candidate *Enterobacter cloacae* AmpC 123). Step 2
+(**D-052**) re-derived the threshold from the D-050 protocol parameters alone
+(auditable `scripts/06_design_threshold.py`, blind to real counts): even a
+minimum-viable run needs **≈ 242** usable compounds, which **exceeds** the best
+available 199, so **no benchmark target is selected** and the decision is
+escalated to the owner. **D-053** pre-registers that any eventual reduced-data
+benchmark may make **comparative (paired hybrid-vs-classical) claims only** —
+never absolute performance — with test-set size and interval width always
+reported (D-015 null results valid). The AmpC mass-unit upper bound (D-044) is
+still 199 (no mass-unit censoring) and is explicitly **not** usable for
+selection.
+
 ## D-023 verification — summary and where the evidence lives
 
 The PennyLane parity test was corrected (D-023A–D) and then reproduced. It

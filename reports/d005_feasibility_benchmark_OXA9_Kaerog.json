@@ -1,0 +1,44 @@
+{
+  "endpoint": "IC50",
+  "n_raw_records": 0,
+  "n_unique_usable_compounds": 0,
+  "n_compounds_multi_measurement": 0,
+  "n_compounds_flagged_high_spread": 0,
+  "confidence_filter_applied": false,
+  "min_confidence": null,
+  "d005_band": "<150",
+  "d005_action": "Single-target modelling is not defensible. Take D-004 or reframe the project around the Phase 8 diagnostics, which do not need the dataset.",
+  "chembl_release_activity": "ChEMBL_37",
+  "chembl_release_assay": null,
+  "activity_file": "BENCH_OXA9_Kaerog_IC50__20261215T200705Z.json",
+  "assay_file": "BENCH_OXA9_Kaerog_assays__20261215T200709Z.json",
+  "activity_provenance": {
+    "endpoint": "activity",
+    "params": {
+      "target_chembl_id": "CHEMBL1744486",
+      "standard_type": "IC50"
+    },
+    "urls": [
+      "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1744486&standard_type=IC50&limit=1000&offset=0"
+    ],
+    "started_utc": "2026-12-15T20:07:05Z",
+    "finished_utc": "2026-12-15T20:07:09Z",
+    "http_statuses": [
+      200
+    ],
+    "n_records": 0,
+    "total_count_reported": 0,
+    "chembl_release": "ChEMBL_37",
+    "client_version": "0.1",
+    "total_count_observations": [
+      {
+        "page": 1,
+        "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1744486&standard_type=IC50&limit=1000&offset=0",
+        "total_count_present": true,
+        "total_count": 0
+      }
+    ]
+  },
+  "benchmark_name": "OXA9_Kaerog",
+  "zero_record_note": "0 IC50 records retrieved; 12-stage audit is trivial (count is 0 by definition); 03.run() not invoked on an empty frame."
+}

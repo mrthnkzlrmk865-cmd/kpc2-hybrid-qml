@@ -1,0 +1,43 @@
+{
+  "endpoint": "IC50",
+  "n_raw_records": 315,
+  "n_unique_usable_compounds": 123,
+  "n_compounds_multi_measurement": 37,
+  "n_compounds_flagged_high_spread": 14,
+  "confidence_filter_applied": true,
+  "min_confidence": 8,
+  "d005_band": "<150",
+  "d005_action": "Single-target modelling is not defensible. Take D-004 or reframe the project around the Phase 8 diagnostics, which do not need the dataset.",
+  "chembl_release_activity": "ChEMBL_37",
+  "chembl_release_assay": "ChEMBL_37",
+  "activity_file": "BENCH_BLA_Ecloac_IC50__20261215T200211Z.json",
+  "assay_file": "BENCH_BLA_Ecloac_assays__20261215T200224Z.json",
+  "activity_provenance": {
+    "endpoint": "activity",
+    "params": {
+      "target_chembl_id": "CHEMBL2725",
+      "standard_type": "IC50"
+    },
+    "urls": [
+      "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL2725&standard_type=IC50&limit=1000&offset=0"
+    ],
+    "started_utc": "2026-12-15T20:02:11Z",
+    "finished_utc": "2026-12-15T20:02:24Z",
+    "http_statuses": [
+      200
+    ],
+    "n_records": 315,
+    "total_count_reported": 315,
+    "chembl_release": "ChEMBL_37",
+    "client_version": "0.1",
+    "total_count_observations": [
+      {
+        "page": 1,
+        "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL2725&standard_type=IC50&limit=1000&offset=0",
+        "total_count_present": true,
+        "total_count": 315
+      }
+    ]
+  },
+  "benchmark_name": "BLA_Ecloac"
+}
