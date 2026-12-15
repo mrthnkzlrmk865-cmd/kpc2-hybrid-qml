@@ -1884,3 +1884,37 @@ committed, so the pool provably preceded the counts.
   KPC-2 is never a benchmark of itself.
 - The benchmark target's results are a methods benchmark, never KPC-2 activity;
   D-045 is unaffected.
+
+---
+
+## D-051 APPLICATION (2026-12-15) — result: still 0 qualifiers, proceed to D-052
+
+Added **after** the D-051 pool was committed and pushed (commit `b228a73`), so
+the pool provably preceded the data. The pool was applied verbatim; the outcome
+is recorded as-is and **not** engineered.
+
+**Counts** (`scripts/03_feasibility_d005.py` reused; IC50; 12-stage audit; raw
++ provenance under `data/raw/.../BENCH_*`; full table in
+`reports/d051_benchmark_counts.md`). Best of the 22 **new** candidates:
+
+| target | enzyme / organism | raw IC50 | unique usable | ≥ 300 |
+|---|---|---:|---:|:---:|
+| `CHEMBL2725` | AmpC, *Enterobacter cloacae* | 315 | 123 | no |
+| `CHEMBL4114` | β-lactamase, *S. aureus* | 148 | 46 | no |
+| `CHEMBL5956` | SHV-1, *E. coli* record | 68 | 42 | no |
+| `CHEMBL4314` | IMI-1, *E. cloacae* | 15 | 13 | no |
+
+**Decision (`scripts/05_benchmark_select.py`, the tested rule):** **0 of 28**
+candidates (22 new + 6 carried over) reach the pre-registered `>= 300`
+threshold. The overall maximum is unchanged — AmpC *E. coli* (`CHEMBL2026`,
+199); the best new candidate is *Enterobacter cloacae* AmpC (`CHEMBL2725`,
+123). Per D-051/D-049 the threshold is **not** loosened and no sub-threshold
+target is selected (`reports/d005_benchmark_selection.md`).
+
+**Consequence:** the owner's pre-registered **step 2** now applies — the
+threshold is re-derived from the **D-050 protocol parameters** (D-052), never
+from any observed count. Phase 2+ stays gated until D-052 resolves.
+
+**Scope guards hold:** IC50 only, not pooled (D-006); KPC-2 and NDM-1 excluded;
+methods-benchmark feasibility result, not a KPC-2 result, D-045 stands; no
+quantum-advantage claim (D-015).
