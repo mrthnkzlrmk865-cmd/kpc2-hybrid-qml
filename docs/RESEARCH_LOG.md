@@ -5,6 +5,73 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-15 — Phase 1.4–1.5 — KPC-2 live retrieval, D-005 CLOSED NEGATIVE, project reframe
+
+(Entry labelled by date and phase rather than a "Session N" number: a Session 7
+and Session 8 already exist below, and the 2026-12-11 entry is unnumbered, so a
+new number would be ambiguous. This single entry also back-records the Phase
+1.4 retrieval, which was merged in PR #30 but not previously logged.)
+
+**Purpose.** Apply the D-005 decision rule to real, audited KPC-2 ChEMBL data:
+retrieve IC50 (Phase 1.4) and Ki (Phase 1.5), add a documented mass-unit
+upper-bound sensitivity, and close D-005 one way or the other. Then reframe the
+project honestly around what the evidence supports, without changing the
+research question unilaterally.
+
+**Environment.** Combined pip venv, Python 3.11.18, pandas 2.3.3 (pinned
+`>=2.1,<3`: pandas 3.x breaks the frozen standardize/aggregate sentinel
+contracts, so the source was NOT changed to suit 3.x), numpy 2.4.6, scipy
+1.17.1, scikit-learn 1.9.1, requests 2.34.2, rdkit 2026.09.3. Retrieval reached
+`www.ebi.ac.uk` only; all runs under `OMP_NUM_THREADS=1`.
+
+**What was run (real output).**
+- `scripts/02_fetch_activities.py --endpoint IC50 --probe-only` then retrieval:
+  **17** IC50 records (API `total_count=17`), ChEMBL_37, HTTP 200. The 5
+  referenced-plus assays joined; all confidence 9.
+- `scripts/03_feasibility_d005.py --endpoint IC50`: 17 → **5** unique usable
+  compounds. 11 of 17 dropped at the unit stage (`ug.mL-1` mass units, not
+  nM-convertible without an MW assumption). Band **`< 150`**.
+- `scripts/03_feasibility_d005.py --endpoint IC50 --mw-sensitivity` (D-044
+  upper bound): all 11 mass-unit rows converted via RDKit average MolWt
+  (348–466 g/mol) → **15** unique compounds. Still `< 150`. Primary report
+  files byte-unchanged.
+- `--endpoint Ki` probe + retrieval: **3** Ki records (all nM, relation `=`);
+  one ChEMBL-flagged "Outside typical range" dropped at the data-validity
+  stage → **2** unique usable compounds. Band `< 150`.
+- `scripts/04_endpoint_summary.py`: IC50 ∩ Ki = {CHEMBL404, CHEMBL777} (both Ki
+  compounds are already IC50 compounds); distinct compounds across both
+  endpoints = **5**. Endpoints are not pooled (D-006).
+
+**Tests actually run** (`python -I -B`, `OMP_NUM_THREADS=1`):
+- `scripts/test_feasibility_d005.py` — **33/33** (extended with D-044 checks,
+  incl. benzene MW 78.11 → 998.5 nM and byte-identical primary files after a
+  sensitivity run).
+- `scripts/test_endpoint_summary.py` — **9/9** (new).
+- Existing preprocessing/standardize/filter/aggregate and
+  `test_fetch_activities` suites re-run green on pandas 2.3.3.
+
+**Decisions.** D-044 (mass-unit → nM, upper bound only), D-045 (**D-005 CLOSED
+— NEGATIVE**; supersedes D-005/D-031), D-046 (primary deliverable reframed to
+the data-independent circuit methods; KPC-2 insufficiency kept as a documented
+negative), D-047 (**OPEN** scope question: repo = small-molecule QSAR
+prediction vs. owner's stated goal = QML protein design; left to the owner).
+
+**What was NOT built / NOT established.**
+- No processed/model-ready dataset, no features, no training, no model — D-005
+  is negative, so none of Phases 2–7/9/10 proceeded on KPC-2.
+- No NDM-1 activities retrieved (transfer target held out, D-003); no endpoints
+  beyond IC50/Ki.
+- D-004 pooling not activated; the research question not changed.
+- `environment.yml` (conda) still not built/verified; the combined venv is a
+  pip environment. No quantum-advantage claim (D-015 stands).
+
+**Limitations.** Counts are ChEMBL_37-specific (2026-12-15 retrieval,
+provenance sidecars committed); a later release could change them. The
+mass-unit upper bound carries unmodelled salt-form / purity / assay-format
+error (D-044) and is optimistic by construction.
+
+---
+
 ## 2026-12-11 — synthetic optimizer-update and trajectory validation archived (D-043)
 
 **Purpose.** To preserve, as adopted evidence, the existing

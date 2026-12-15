@@ -18,19 +18,24 @@ as drugs or validated inhibitors.
 
 ## Scope and status
 
-Entirely computational, on public data. One of the two gates (D-023) is now
-CONFIRMED within a narrow scope. The other (D-005) is still OPEN and blocks
-all data and modelling work:
+Entirely computational, on public data. Both project gates are now decided:
+D-023 (PennyLane numerical parity) is CONFIRMED within a narrow scope, and
+D-005 (is there enough KPC-2 data?) is **CLOSED — NEGATIVE**.
 
 | Gate | Status | Meaning |
 |---|---|---|
-| **D-005** — is there enough KPC-2 data? | **OPEN** | No ChEMBL data has been retrieved in this environment (no network route to `www.ebi.ac.uk`). No target ID, record count or dataset size is asserted anywhere. |
+| **D-005** — is there enough KPC-2 data? | **CLOSED — NEGATIVE** (D-045, 2026-12-15) | ChEMBL_37 was retrieved (provenance committed): **5** unique usable IC50 compounds and **2** Ki (both already in the IC50 set; 5 distinct compounds across both endpoints). Even the optimistic mass-unit upper bound (D-044) is 15. All are in the `< 150` band, so single-target KPC-2 modelling is **not defensible**. This is a data-*format* and data-*quantity* result, **not** evidence the compounds are inactive. |
 | **D-023** — PennyLane numerical parity | **CONFIRMED (narrow scope)**, D-042; technical classification **PASS WITH CAVEATS** | Numerical parity between the NumPy reference circuit and the PennyLane implementation on statevector simulators, under the recorded configurations only. The evidence is in this repository under `reports/phase9b_d023/`. It is not a hardware, model-performance or quantum-advantage result. |
 
-**D-005 remains OPEN.** The next project gate is **Phase 1 / D-005** (ChEMBL
-data feasibility, `docs/LOCAL_EXECUTION_GUIDE.md` §4). No feature extraction,
-training or modelling may begin until it is decided. Nothing here is a
-model-performance result.
+**D-005 is closed negative (D-045).** No single-target KPC-2 feature
+extraction, training or modelling will proceed on this dataset. The project's
+primary deliverable is reframed to the **data-independent** quantum-circuit
+methods contribution (D-046); the KPC-2 insufficiency stays as a documented,
+reproducible negative result. A **scope question is open for the owner**
+(D-047): the repository is written as small-molecule activity *prediction*,
+while the owner has stated the real goal is *QML protein design* — these are
+different problems, and the decision is left to the owner. Nothing here is a
+model-performance or quantum-advantage result (D-015).
 
 ## D-023 verification — summary and where the evidence lives
 
@@ -111,7 +116,8 @@ src/      chembl/ preprocess/ quantum/  (reference + PennyLane circuits, numpy s
 scripts/  preflight, data-retrieval (gated), diagnostics, tests incl.
           test_pennylane_parity.py (the corrected D-023 parity test)
 reports/  generated Phase 8/8B/9A results, audit tables, figures, provenance
-data/     empty (data/.gitkeep) — no dataset exists in this repository yet
+data/     raw/ ChEMBL_37 KPC-2 IC50 + Ki retrievals with provenance sidecars
+          (D-045); no model-ready processed dataset (D-005 closed negative)
 ```
 
 ## Reproducibility
