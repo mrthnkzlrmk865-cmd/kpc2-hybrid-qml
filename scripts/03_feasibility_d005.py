@@ -28,6 +28,11 @@ Usage:
 
 If --activity / --assays are omitted, the most recent matching file under
 data/raw/activities and data/raw/assays is used.
+
+The optional --mw-sensitivity flag runs the D-044 UPPER-BOUND variant, which
+additionally converts ug.mL-1 measurements to nM via RDKit MolWt and writes
+ONLY reports/d005_sensitivity_mw_<endpoint>.{md,json}. Without the flag the
+behaviour and the primary d005_feasibility_<endpoint>.* outputs are unchanged.
 """
 
 from __future__ import annotations
@@ -57,6 +62,23 @@ REPORTS = ROOT / "reports"
 CONFIDENCE_FIELD = "confidence_score"
 MIN_CONFIDENCE = 8
 MAX_SPREAD_LOG = 1.0          # D-009: flag, do not auto-drop, groups spread > 1 log unit
+
+# -- D-044: mass-concentration -> nM sensitivity (UPPER BOUND, opt-in) -------
+# A ug.mL-1 (ug/mL) measurement is a MASS concentration. Turning it into the
+# molar concentration the pipeline needs requires the compound's molecular
+# weight:
+#     nM = value[ug/mL] * (1e-3 g/L per ug/mL) / MW[g/mol] * 1e9
+#        = value[ug/mL] * 1e6 / MW[g/mol].
+# This is a DOCUMENTED ASSUMPTION (D-044), deliberately NOT part of the primary
+# count. Only ug.mL-1 is handled; any other mass unit is left unconverted (and
+# therefore dropped by the normal unit filter). The molecular weight is RDKit's
+# Descriptors.MolWt (AVERAGE molar mass), which is the correct quantity for a
+# bulk mass concentration; ExactMolWt (monoisotopic mass) would be wrong here.
+# MW is taken from the raw ChEMBL canonical SMILES (the parent structure), so
+# salt / free-base form, sample purity and assay-format differences are
+# UNMODELLED error sources. The outcome is an UPPER BOUND on the usable-compound
+# count, never a corrected count.
+_MASS_UNIT_TO_G_PER_L = {"ug.mL-1": 1e-3}
 
 
 def _latest(directory: pathlib.Path, endpoint_hint: str) -> pathlib.Path:
@@ -283,6 +305,218 @@ def write_reports(result: dict) -> list[pathlib.Path]:
     return written
 
 
+def _mw_convert_mass_units(df: pd.DataFrame):
+    """D-044 pre-conversion. Return (working_df, detail, n_converted).
+
+    Rows whose `standard_units` is a recognized mass unit, with a positive
+    numeric `standard_value` and a parseable `canonical_smiles`, get
+    `standard_value` rewritten to the nM equivalent and `standard_units` set to
+    "nM". The originals are preserved in `_mw_orig_value` / `_mw_orig_units`,
+    and the molecular weight used is kept in `mw_g_per_mol`; `mw_converted`
+    marks which rows were changed. Every other row is left exactly as-is, so
+    the downstream tested chain treats it normally.
+    """
+    from rdkit import Chem
+    from rdkit.Chem import Descriptors
+
+    w = df.copy()
+    n = len(w)
+    orig_val = list(w["standard_value"]) if "standard_value" in w.columns else [pd.NA] * n
+    orig_units = list(w["standard_units"]) if "standard_units" in w.columns else [pd.NA] * n
+    smiles = list(w["canonical_smiles"]) if "canonical_smiles" in w.columns else [pd.NA] * n
+
+    new_val, new_units = list(orig_val), list(orig_units)
+    mw_col = [pd.NA] * n
+    converted = [False] * n
+    mws: list[float] = []
+    for i in range(n):
+        u = orig_units[i]
+        factor = _MASS_UNIT_TO_G_PER_L.get(u.strip()) if isinstance(u, str) else None
+        if factor is None:
+            continue
+        try:
+            v = float(orig_val[i])
+        except (TypeError, ValueError):
+            continue
+        if not (v > 0) or not isinstance(smiles[i], str) or not smiles[i].strip():
+            continue
+        mol = Chem.MolFromSmiles(smiles[i])
+        if mol is None:
+            continue
+        mw = float(Descriptors.MolWt(mol))
+        if not (mw > 0):
+            continue
+        new_val[i] = (v * factor / mw) * 1e9     # ug/mL -> nM via average MW
+        new_units[i] = "nM"
+        mw_col[i] = mw
+        converted[i] = True
+        mws.append(mw)
+
+    w["_mw_orig_value"] = orig_val
+    w["_mw_orig_units"] = orig_units
+    w["mw_g_per_mol"] = mw_col
+    w["mw_converted"] = converted
+    w["standard_value"] = new_val
+    w["standard_units"] = new_units
+    n_conv = sum(converted)
+    detail = (f"{n_conv} mass-unit row(s) converted to nM via RDKit MolWt "
+              f"(MW range {min(mws):.1f}-{max(mws):.1f} g/mol)"
+              if n_conv else "no mass-unit rows converted")
+    return w, detail, n_conv
+
+
+def run_mw_sensitivity(endpoint: str, activity_path: pathlib.Path,
+                       assay_path: pathlib.Path | None) -> dict:
+    """D-044 UPPER-BOUND variant of `run`: identical pipeline, but ug.mL-1
+    measurements are first converted to nM (see `_mw_convert_mass_units`). This
+    never touches the primary count or its report files."""
+    log = FilterLog()
+    df = load_raw_records(activity_path)
+    n_raw = len(df)
+    log.note(df, "raw records loaded",
+             f"verbatim ChEMBL {endpoint} retrieval, no interpretation",
+             detail=f"file {activity_path.name}")
+
+    w, mw_detail, n_conv = _mw_convert_mass_units(df)
+    log.note(w, "D-044 mass-unit -> nM pre-conversion (UPPER BOUND)",
+             "ug.mL-1 rewritten to nM using RDKit average MolWt; a documented "
+             "assumption (D-044), NOT a corrected count",
+             detail=mw_detail)
+
+    confidence_joined = False
+    assay_release = None
+    if assay_path is not None and assay_path.exists():
+        assays = load_raw_records(assay_path)
+        if {"assay_chembl_id", CONFIDENCE_FIELD}.issubset(assays.columns):
+            conf = dict(zip(assays["assay_chembl_id"], assays[CONFIDENCE_FIELD]))
+            w[CONFIDENCE_FIELD] = [conf.get(a, pd.NA) for a in w["assay_chembl_id"]]
+            confidence_joined = True
+            ap = _read_provenance(assay_path)
+            assay_release = ap.get("chembl_release") if ap else None
+
+    confidence_field = CONFIDENCE_FIELD if confidence_joined else None
+    filtered = basic_activity_filters(
+        w, log, endpoint=endpoint,
+        confidence_field=confidence_field, min_confidence=MIN_CONFIDENCE,
+    )
+    std = standardize_frame(filtered, smiles_col="canonical_smiles")
+    std_ok = log.apply(
+        std, "RDKit standardization success",
+        "a structure that will not standardize cannot be featurized; "
+        "failures are kept in the audit, not silently dropped",
+        lambda x: x["std_ok"].astype(bool),
+        detail="; ".join(
+            f"{r}:{int(c)}" for r, c in
+            std.loc[~std["std_ok"].astype(bool), "std_failure_reason"]
+            .value_counts().items()
+        ) or "no failures",
+    )
+    agg, flagged, acct = aggregate_duplicates(
+        std_ok, value_col=f"p{endpoint}", key_col="std_smiles",
+        assay_col="assay_chembl_id", doc_col="document_chembl_id",
+        endpoint_col="standard_type", max_spread_log=MAX_SPREAD_LOG,
+        return_accounting=True,
+    )
+    n_unique = len(agg)
+    log.record_aggregation(
+        len(std_ok), n_unique,
+        "unique compounds (stereo-preserving canonical SMILES)",
+        "duplicate measurements of one standardized structure collapse to one "
+        "compound; stereoisomers are kept distinct (D-008)",
+    )
+    n_multi = int((agg["n_records"] > 1).sum()) if n_unique else 0
+    log.note(agg, "median aggregation of duplicate measurements",
+             f"{n_multi} compound(s) had more than one measurement; the median "
+             f"p{endpoint} is taken (D-009)")
+    log.note(flagged, f"flag > {MAX_SPREAD_LOG:g} log-unit spreads (NOT auto-dropped)",
+             f"{len(flagged)} compound(s) disagree by more than {MAX_SPREAD_LOG:g} "
+             f"log unit across replicate measurements; flagged (D-009), retained")
+
+    decision = d005_decision(n_unique)
+    act_prov = _read_provenance(activity_path) or {}
+
+    return {
+        "endpoint": endpoint,
+        "variant": "mw_upper_bound_D044",
+        "n_raw_records": n_raw,
+        "n_mass_unit_rows_converted": n_conv,
+        "n_unique_usable_compounds_upper_bound": n_unique,
+        "n_compounds_multi_measurement": n_multi,
+        "n_compounds_flagged_high_spread": int(len(flagged)),
+        "confidence_filter_applied": confidence_joined,
+        "min_confidence": MIN_CONFIDENCE if confidence_joined else None,
+        "d005_band_upper_bound": decision.band,
+        "chembl_release_activity": act_prov.get("chembl_release"),
+        "chembl_release_assay": assay_release,
+        "activity_file": activity_path.name,
+        "assay_file": assay_path.name if assay_path and assay_path.exists() else None,
+        "activity_provenance": act_prov,
+        "_log": log,
+        "_agg": agg,
+        "_flagged": flagged,
+        "_accounting": acct,
+    }
+
+
+def write_mw_sensitivity_reports(result: dict) -> list[pathlib.Path]:
+    """Write ONLY the D-044 sensitivity files. The primary
+    d005_feasibility_{endpoint}.* files are never touched here."""
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    endpoint = result["endpoint"]
+    log: FilterLog = result["_log"]
+    written = []
+
+    summary = {k: v for k, v in result.items() if not k.startswith("_")}
+    summary["stages"] = log.to_dataframe().to_dict(orient="records")
+    jpath = REPORTS / f"d005_sensitivity_mw_{endpoint}.json"
+    jpath.write_text(json.dumps(summary, indent=2))
+    written.append(jpath)
+
+    prov = result["activity_provenance"]
+    lines = [
+        f"# D-005 sensitivity (D-044 mass-unit UPPER BOUND) — KPC-2 {endpoint}",
+        "",
+        "**This is an UPPER BOUND, not a corrected count.** It is the primary "
+        f"D-005 {endpoint} accounting re-run with one documented assumption "
+        "added (D-044): `ug.mL-1` measurements are converted to nM using the "
+        "RDKit average molecular weight of the parent ChEMBL structure. Salt / "
+        "free-base form, purity and assay-format differences are unmodelled, so "
+        "the converted values are optimistic. The primary count "
+        f"(`reports/d005_feasibility_{endpoint}.md`) is unchanged and remains "
+        "the count of record.",
+        "",
+        "## Provenance",
+        "",
+        f"- Activity file: `data/raw/activities/{result['activity_file']}`",
+        f"- Assay file: " + (f"`data/raw/assays/{result['assay_file']}`"
+                             if result["assay_file"] else "none"),
+        f"- ChEMBL release (activities): {result['chembl_release_activity']}",
+        f"- ChEMBL release (assays): {result['chembl_release_assay']}",
+        f"- Retrieval params: `{prov.get('params')}`",
+        f"- Mass-unit rows converted: {result['n_mass_unit_rows_converted']}",
+        "",
+        "## Stage-by-stage accounting (with D-044 pre-conversion)",
+        "",
+        log.to_markdown(),
+        "## Result (upper bound)",
+        "",
+        f"- **Unique usable compounds (UPPER BOUND): "
+        f"{result['n_unique_usable_compounds_upper_bound']}**",
+        f"- Mass-unit rows converted and admitted: "
+        f"{result['n_mass_unit_rows_converted']}",
+        f"- D-005 band at the upper bound: **{result['d005_band_upper_bound']}**",
+        "",
+        "Interpret this as: *even if* every mass-unit measurement were a usable "
+        "molar potency (which is not established), the count would be at most "
+        "this. Compare it to the threshold, not to the primary count.",
+        "",
+    ]
+    mpath = REPORTS / f"d005_sensitivity_mw_{endpoint}.md"
+    mpath.write_text("\n".join(lines))
+    written.append(mpath)
+    return written
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="D-005 feasibility accounting (offline).")
     ap.add_argument("--endpoint", default="IC50", choices=["IC50", "Ki", "Kd"])
@@ -290,6 +524,10 @@ def main() -> int:
     ap.add_argument("--assays", type=pathlib.Path, default=None)
     ap.add_argument("--no-reports", action="store_true",
                     help="compute and print only; do not write report files")
+    ap.add_argument("--mw-sensitivity", action="store_true",
+                    help="D-044 UPPER BOUND: also convert ug.mL-1 to nM via RDKit "
+                         "MolWt and write ONLY reports/d005_sensitivity_mw_<ep>.*; "
+                         "the primary d005_feasibility_<ep>.* files are not touched")
     args = ap.parse_args()
 
     activity_path = args.activity or _latest(RAW_ACT, args.endpoint)
@@ -299,6 +537,18 @@ def main() -> int:
             assay_path = _latest(RAW_ASSAY, args.endpoint)
         except SystemExit:
             assay_path = None
+
+    if args.mw_sensitivity:
+        result = run_mw_sensitivity(args.endpoint, activity_path, assay_path)
+        print(result["_log"].to_markdown())
+        print(f"[D-044 UPPER BOUND] unique usable {args.endpoint} compounds: "
+              f"{result['n_unique_usable_compounds_upper_bound']} "
+              f"(band {result['d005_band_upper_bound']}; "
+              f"{result['n_mass_unit_rows_converted']} mass-unit rows converted)")
+        if not args.no_reports:
+            for p in write_mw_sensitivity_reports(result):
+                print(f"wrote {p.relative_to(ROOT)}")
+        return 0
 
     result = run(args.endpoint, activity_path, assay_path)
 
