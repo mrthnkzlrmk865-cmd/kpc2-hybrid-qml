@@ -1,0 +1,17 @@
+{
+  "analysis": "D-044 mass-unit MW upper bound \u2014 AmpC E. coli (CHEMBL2026)",
+  "endpoint": "IC50",
+  "FOR_SELECTION": false,
+  "warning": "This upper-bound count MUST NOT be used for benchmark selection (D-049/D-051 use the baseline nM-only count). It only shows how much AmpC IC50 data is censored by mass-unit reporting. Using it to pass a threshold would be post-hoc manipulation.",
+  "n_raw_records": 412,
+  "baseline_unique_usable": 199,
+  "baseline_d005_band": "150-299",
+  "n_mass_unit_rows_converted_ug_per_mL": 0,
+  "upper_bound_unique_usable": 199,
+  "upper_bound_d005_band": "150-299",
+  "delta_from_mass_units": 0,
+  "chembl_release": "ChEMBL_37",
+  "activity_file": "BENCH_AmpC_Ecoli_IC50__20261215T182502Z.json",
+  "assay_file": "BENCH_AmpC_Ecoli_assays__20261215T182518Z.json",
+  "min_confidence": 8
+}
