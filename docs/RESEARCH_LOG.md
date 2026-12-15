@@ -5,6 +5,70 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-15 — Phase 1.7 — benchmark pool expansion (D-051) + design-derived threshold (D-052): still not feasible
+
+**Purpose.** D-049's original 7-enzyme pool gave 0 qualifiers (max AmpC
+*E. coli* 199 < 300). The owner chose a **two-step, pre-registered** escalation
+and **rejected endpoint pooling** (IC50 stays primary, D-006): first expand the
+candidate pool with the threshold fixed; if still empty, re-derive the
+threshold from the D-050 protocol.
+
+**Step 1 — D-051 (pre-registered, committed & pushed BEFORE any count,
+`b228a73`).** The pool was fixed **mechanically**: all ChEMBL_37 SINGLE PROTEIN
+targets whose `pref_name` matches {lactamase, cephalosporinase}, kept iff
+reviewed (Swiss-Prot), single accession, bacterial, serine (class A/C/D, not
+class B), not KPC-family (circularity guard extending D-049's `CHEMBL6132`
+exclusion), not NDM-1, not already counted, and accession-unique. Identity
+resolution used ChEMBL target search + EBI Proteins API (reviewed status +
+lineage) — **identity only, no counts**. Outcome: 122 enumerated → **22 new
+candidates KEPT, 6 carried over, 94 dropped** (73 TrEMBL, 11 class B, 5 stale
+accessions, 2 KPC-2/NDM-1, 1 dedup, 1 non-bacterial LACTB, 1 KPC family).
+Evidence: `reports/d051_pool_resolution.md` / `.json`.
+
+**Step 1 applied (`d1dcaff`).** Each of the 22 new candidates was retrieved
+(IC50) and run through the same 12-stage audit (`scripts/03_feasibility_d005.py`
+reused) + the tested selection rule (`scripts/05_benchmark_select.py` reused).
+Over the full **28**-target pool, **0 reached ≥ 300**. Best new candidate:
+*Enterobacter cloacae* AmpC (`CHEMBL2725`) = **123** (315 raw); overall max
+unchanged, AmpC *E. coli* 199. (A 0-record target yields 0 usable by
+definition; its summary is built in the identical schema without invoking
+`run()` on an empty frame — the frozen script is unchanged.) Evidence:
+`reports/d051_benchmark_counts.md`.
+
+**Step 2 — D-052 design-derived threshold (`8dd7c40`).** Because the expanded
+pool was still empty, the threshold was re-derived from the D-050 protocol
+parameters **only**, in an auditable script (`scripts/06_design_threshold.py`,
+tested 53/53) that is **blind to every real count** (a regression test asserts
+the source contains no real count or target id). With pre-specified
+conventional statistics (power 0.80, Cohen medium dz = 0.5, k_min = 3 curve
+points, ρ = 0.5 max per-repeat subsample fraction, BH α = 0.05):
+n_test = 42, training pool = 200 → **threshold = 242** usable compounds.
+**Contamination disclosure (logged, not hidden):** 199 was known at derivation
+time; the derivation was therefore confined to protocol parameters and isolated
+in the blind script, with the comparison done only in the report.
+
+**Decision — STOP.** 242 > 199, so even a minimum-viable D-050 run does not fit
+on AmpC; per the owner's instruction the candidate is **not** used and the
+parameters are **not** bent to rescue the number. **No benchmark target is
+selected; Phase 2+ stays gated; escalated to the owner.** **D-053** (also
+committed) pre-registers that any eventual reduced-data benchmark may make
+**comparative (paired hybrid-vs-classical) claims only**, never absolute
+performance, always reporting test-set size and interval width (D-015: null is
+valid). Secondary disclosure: AmpC's D-044 mass-unit upper bound is still **199**
+(0 mass-unit rows — no censoring), explicitly **not** usable for selection
+(`reports/d044_ampc_mw_upper_bound.md`).
+
+**Tests.** All data/preprocessing/benchmark suites pass on the pinned env
+(pandas 2.3.3), including the new `test_design_threshold.py` (53/53). The 4
+PennyLane quantum-parity suites remain environment-blocked (PennyLane not
+installed; rc=77 sentinel) and are untouched by this phase.
+
+**Unchanged.** D-045 (KPC-2 CLOSED — NEGATIVE) stands; this is a methods
+benchmark, never a KPC-2 result; D-003/D-006 (no pooling; IC50 primary; KPC-2
+and NDM-1 excluded) and D-015 (no quantum-advantage claim) all hold.
+
+---
+
 ## 2026-12-15 — Phase 1.6 — scope closed (Formulation A), figure policy, benchmark pre-registration
 
 **Purpose.** Record the owner's D-047 decision, fix a figure policy, and
