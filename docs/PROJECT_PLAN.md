@@ -27,7 +27,7 @@ molecules are never described as drugs or as validated inhibitors.
 |---|---|---|---|
 | 0 | Environment, structure, docs | — | **done** |
 | 1 | Target identification + data feasibility | network access to ChEMBL | **done — D-005 CLOSED NEGATIVE** (D-045): KPC-2 ChEMBL_37 retrieved; 5 usable IC50 / 2 Ki compounds, `< 150`; single-target modelling not defensible |
-| 2 | Standardization + dataset construction | Phase 1 raw data committed | code written, unrun |
+| 2 | Standardization + dataset construction | **D-049 benchmark target selected** (NOT blocked by D-045) | code written, unrun; runs on the D-049 benchmark set |
 | 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | designed |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | splitter written + tested |
 | 5 | Classical baselines | Phase 4 fixed folds | not started |
@@ -84,6 +84,16 @@ Non-negotiable rules for this phase:
   outcome; do not silently change the research question.
 
 ## Phase 2 — Standardization and dataset construction
+
+**Gate: a benchmark target is selected by the pre-registered D-049 rule.**
+Phase 2 is **not** blocked by D-045 (the KPC-2 negative). It builds the dataset
+for whichever data-rich serine β-lactamase D-049 selects (≥ 300 unique usable
+IC50 compounds), which is a **methods benchmark**, never a KPC-2 result. The
+low-data hypothesis is tested by subsampling that set per the pre-registered
+D-050 protocol (fixed test set; n = 25/50/100/200/400/max; 10 seeded repeats;
+scaffold-split-respecting; parameter-matched classical control; pre-specified
+statistic with multiple-comparison correction). KPC-2 (and NDM-1) are not the
+benchmark target (D-003/D-006).
 
 Pipeline: parse → cleanup → largest fragment → uncharge → canonical tautomer →
 canonical SMILES, **preserving stereochemistry** (D-008). Original SMILES and

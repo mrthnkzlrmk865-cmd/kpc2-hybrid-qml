@@ -1482,7 +1482,9 @@ does not start Phase 6 (still not started).
 ---
 
 ## D-047 — OPEN QUESTION: project-scope conflict (small-molecule QSAR vs. QML protein design)
-**Status: OPEN — awaiting owner sign-off.** Not decided here.
+**Status: CLOSED — Formulation A confirmed by owner (2026-12-15).** The
+original question text below is preserved verbatim (D-035); the resolution is
+appended as a CLOSURE subsection at the end of this entry.
 
 There is a genuine conflict between two framings of this project, and it is the
 owner's to resolve, not mine. Recording it, not settling it.
@@ -1533,3 +1535,183 @@ data, and new models — an owner decision.
 
 Until the owner chooses, the repository continues to describe Formulation A,
 with D-045 and D-046 as the current honest state.
+
+### CLOSURE (2026-12-15)
+
+**The owner chose Formulation A (option 1).** The project stays
+small-molecule KPC-2 inhibitor activity **prediction** (QSAR). It is **not**
+pivoted to protein design, and the research question is unchanged.
+
+**Clarification recorded so this does not reopen:** the owner's earlier phrase
+"QML for protein design" referred to **visualization** — protein-structure and
+simulation *figures* for illustration and communication — not to the ML task.
+It was never a request to change the modelling target from small-molecule
+ligands to protein sequences/structures. The figure policy that follows from
+this is D-048.
+
+Consequences:
+- Formulation B is out of scope. No protein-sequence/structure ingestion,
+  generative model, or design objective is added.
+- The KPC-2 data-insufficiency finding (D-045) stands and is **not** deleted.
+- Because single-target KPC-2 modelling is not defensible on its own data,
+  the method is exercised on a separate, pre-registered **benchmark** target
+  (D-049) — explicitly a methods benchmark, not a KPC-2 result.
+
+---
+
+## D-048 — Figure policy: protein/structure images are illustration only
+**Status: CONFIRMED (policy)** — follows from D-047 closure.
+
+The owner wants protein-structure and simulation figures for communication.
+This entry fixes what such figures may and may not imply, so they never leak a
+claim the project does not support (D-015).
+
+1. **Protein-structure images** (e.g. a KPC-2 PDB rendering) may be used
+   **only as contextual illustration**. Every such figure's caption must state
+   explicitly that it is **not a model input and not a model output**, and that
+   the project is **not structure-based**.
+2. **No figure may imply** docking, structure-based design, molecular dynamics
+   as evidence, or any wet-lab validation (D-015). The project is
+   ligand-based QSAR on public activity data; figures must not suggest
+   otherwise.
+3. **"Simulation figures" = real results**, and are labelled as such and kept
+   separate from illustrations: quantum-circuit diagrams, gradient-variance
+   heatmaps, parameter-count tables, and learning curves. These depict actual
+   computations in this project.
+4. **Provenance.** Every figure-producing script and its output carries
+   provenance and lands under `reports/figures/` (existing practice): the
+   generating script, inputs, and a UTC timestamp. Illustrations that are not
+   generated from project data (e.g. an external PDB image) must name their
+   external source in the caption and must not be presented as a project
+   result.
+
+No figures are produced by this entry; it is the policy Phase 8/9 reporting
+must follow.
+
+---
+
+## D-049 — PRE-REGISTERED benchmark target-selection rule (written before any count)
+**Status: CONFIRMED (rule pre-registered).** The rule in this entry is fixed
+**before** any candidate's compound count is queried. It is applied verbatim in
+a later, separate step; the outcome is accepted whatever it is. The applied
+result is recorded separately (see the application note at the end, added only
+after this rule was committed).
+
+### Why a benchmark target at all
+
+KPC-2 has too little usable data for single-target modelling (D-045). To
+exercise and evaluate the method honestly, the low-data hypothesis (D-050) is
+tested on a **different, data-rich** target. This is a **methods benchmark**,
+**not** a KPC-2 result, and it does **not** erase or weaken D-045. The KPC-2
+negative finding stands on its own.
+
+### Candidate pool (fixed, mechanism-justified)
+
+Candidates are **serine β-lactamases** (Ambler class A, C, or D), chosen for
+mechanistic relatedness to KPC-2 (a class A **serine** carbapenemase: all
+share the serine-hydrolase catalytic mechanism). Class B **metallo**-β-
+lactamases (di-zinc; NDM-1 and relatives) are excluded — different mechanism.
+
+The candidate enzymes, fixed here before counting, are:
+
+| # | enzyme | Ambler class | rationale |
+|---|---|---|---|
+| 1 | AmpC β-lactamase, *E. coli* | C | serine; large inhibitor literature |
+| 2 | AmpC / PDC, *P. aeruginosa* | C | serine; clinically important |
+| 3 | TEM-1 | A | serine; archetypal class A, same class as KPC-2 |
+| 4 | SHV-1 | A | serine; same class as KPC-2 |
+| 5 | CTX-M-15 | A | serine; same class as KPC-2 |
+| 6 | OXA-48 | D | serine carbapenemase; mechanism-relevant |
+| 7 | OXA-23 | D | serine carbapenemase; mechanism-relevant |
+
+Exclusions, fixed here:
+- **KPC-2 (CHEMBL6132)** — the primary target, not a benchmark of itself.
+- **NDM-1 (CHEMBL1667695)** and all class B metallo-enzymes — transfer-eval
+  only (D-003) and wrong mechanism (D-006 keeps them separate); **may not** be
+  the benchmark target.
+
+### Identity resolution (same discipline as Phase 1.2)
+
+Each candidate is resolved to its **reviewed (Swiss-Prot) single-protein
+ChEMBL target** (one UniProt accession, `target_type = SINGLE PROTEIN`, correct
+organism and β-lactamase class), with the ChEMBL target ID, UniProt accession
+and evidence recorded in the application report. An enzyme that cannot be
+resolved to exactly one reviewed single-protein target is dropped from the pool
+and the drop is logged (no substitution).
+
+### Counting (reuse, do not copy)
+
+Each resolved candidate is retrieved (**IC50**, the primary endpoint, D-006; no
+pooling) and run through the **same** 12-stage audited count,
+`scripts/03_feasibility_d005.py` (reused, not copied), with the confidence
+filter applied via the assay join. The qualifying metric is the **unique usable
+IC50 compound count**.
+
+### Threshold and deterministic selection
+
+- **Qualify:** unique usable IC50 compounds **≥ 300** (the `>= 300` band of the
+  D-005 rule).
+- **Select among qualifiers:** the **highest** unique usable IC50 count.
+- **Tie-break:** the **lowest ChEMBL target ID**, compared by the integer after
+  the `CHEMBL` prefix (e.g. `CHEMBL233` < `CHEMBL1234`).
+- If **no** candidate qualifies (≥ 300), **none** is selected; the method
+  benchmark is reported as not currently feasible on this pool, and the choice
+  is escalated to the owner (no target below threshold is used, and the rule is
+  not loosened without the owner).
+
+The rule is implemented as code in `scripts/05_benchmark_select.py` and tested
+offline (`scripts/test_benchmark_select.py`) on synthetic inputs, so the
+selection is mechanical and leaves no post-hoc discretion ("I'll look and
+decide" is not permitted).
+
+### Scope guards
+
+- D-015 stands: no quantum-advantage claim arises from the benchmark.
+- D-003/D-006 stand: no pooling; NDM-1 stays separate; endpoints separate.
+- The benchmark target's results are labelled a methods benchmark and never
+  presented as KPC-2 activity.
+
+---
+
+## D-050 — PRE-REGISTERED low-data-regime protocol (subsampling the benchmark)
+**Status: CONFIRMED (protocol pre-registered).** Fixed before any benchmark
+model is trained. Phase 2+ implements it as written; deviations require a new
+entry and owner notice.
+
+The "limited training data" half of the hypothesis is tested **not** by using a
+small dataset, but by **subsampling** the data-rich benchmark set (D-049) down
+to controlled training sizes, so the data-scarcity axis is isolated from target
+identity.
+
+1. **Training sizes:** n = 25, 50, 100, 200, 400, and the largest size the
+   benchmark's usable training pool allows (reported explicitly). Sizes above
+   the available pool are skipped and logged, not faked.
+2. **Repeats:** for each n, **10** independent training subsamples, drawn with
+   **fixed, recorded seeds** (deterministic and reproducible).
+3. **No leakage:** subsampling **respects the scaffold split** — training
+   subsamples are drawn only from training-fold scaffolds, reusing the Phase 4
+   splitter (`src/preprocess` `scaffold_split_indices`). No scaffold appears in
+   both train and test.
+4. **Fixed test set:** the test set is **held constant across all n and all
+   repeats**; only the training size varies. The test set is defined once from
+   the scaffold split and never resampled.
+5. **Comparison:** against a **parameter-matched classical** network
+   (D-038 matched-block control), counting **trainable parameters only**
+   (D-042 caveat 7; the unused final-layer ω slots are masked per D-017). The
+   hybrid and classical models are matched on trainable-parameter count at each
+   configuration.
+6. **Success criterion + statistic (pre-specified):** the primary comparison is
+   per-parameter predictive performance in the low-data regime; the primary
+   metric is the test-set score (regression: e.g. RMSE / R² on the fixed test
+   set) as a function of n, hybrid vs. matched classical, paired by subsample
+   seed. The primary statistic is the paired difference across the 10 seeds at
+   each n, tested with a paired test; **multiple comparisons across the n grid
+   are corrected** with Benjamini–Hochberg (α = 0.05), reporting BY as the
+   dependence-robust sensitivity analysis, consistent with D-039 / the Phase 9A
+   multiple-testing scope. The exact metric and test are frozen in the Phase
+   5/6 implementation entry before the first training run.
+7. **D-015 stands:** this is a performance-per-parameter / low-data behaviour
+   comparison, **not** a quantum-advantage test, and a null result is a valid,
+   reportable outcome.
+
+No model is trained by this entry; it is the protocol Phase 5/6 must follow.

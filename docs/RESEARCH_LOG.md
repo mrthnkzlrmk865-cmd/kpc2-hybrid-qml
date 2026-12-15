@@ -5,6 +5,55 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-15 — Phase 1.6 — scope closed (Formulation A), figure policy, benchmark pre-registration
+
+**Purpose.** Record the owner's D-047 decision, fix a figure policy, and
+**pre-register** (before looking at any counts) the rule that selects a
+data-rich benchmark target and the low-data protocol that will be run on it.
+
+**Owner decision (D-047 CLOSED).** Formulation A confirmed: the project stays
+small-molecule KPC-2 activity **prediction** (QSAR). The earlier "QML protein
+design" phrase referred to **visualization** (structure/simulation figures),
+not the ML task. No pivot; research question unchanged. D-047's original text
+is preserved; the resolution is appended as a CLOSURE subsection (D-035).
+
+**Decisions written.**
+- D-048 — figure policy: protein-structure images are contextual illustration
+  only (caption must say "not a model input/output", not structure-based, no
+  wet-lab/docking implication, D-015); "simulation figures" (circuit diagrams,
+  gradient-variance heatmaps, parameter tables, learning curves) are real
+  results, labelled separately; all figure scripts carry provenance.
+- D-049 — PRE-REGISTERED benchmark selection rule. Candidate pool: serine
+  β-lactamases (Ambler class A/C/D; AmpC E. coli, AmpC/PDC P. aeruginosa,
+  TEM-1, SHV-1, CTX-M-15, OXA-48, OXA-23), mechanism-related to KPC-2; class B
+  metallo (NDM-1 etc.) excluded. Qualify ≥ 300 unique usable IC50 compounds
+  (D-005 band); select highest; tie → lowest ChEMBL id; none qualifies →
+  escalate, do not loosen. Endpoint IC50, not pooled (D-006).
+- D-050 — PRE-REGISTERED low-data protocol: subsample the benchmark to
+  n = 25/50/100/200/400/max; 10 seeded repeats; scaffold-split-respecting (no
+  leakage, reuse Phase 4 splitter); fixed test set across all n;
+  parameter-matched classical control counting trainable params only (D-042
+  caveat 7 / D-017); pre-specified paired statistic with BH/BY multiple-
+  comparison correction (D-039); D-015 stands (not a quantum-advantage test).
+
+**Rule-as-code (committed before any real count).** `scripts/05_benchmark_
+select.py` implements the D-049 selection mechanically;
+`scripts/test_benchmark_select.py` — **20/20** (`python -I -B`) — covers the
+threshold, highest-count, lowest-CHEMBL-id tie-break, no-qualifier escalation,
+and the mixed-endpoint / duplicate-id guards on synthetic inputs.
+
+**What was NOT done in this (pre-registration) step.** No candidate counts were
+queried; no benchmark target was chosen yet. The rule's application (identity
+resolution, retrieval, 12-stage counts, selection) is a **separate** commit, so
+the rule provably precedes the data. (That application, and its result, is
+recorded in the next log edit / commit.)
+
+**Limitations.** The candidate pool is a fixed, mechanism-justified list, not
+exhaustive; a target outside it is not considered without a new entry. Counts,
+when run, will be ChEMBL_37-specific. No model is trained here.
+
+---
+
 ## 2026-12-15 — Phase 1.4–1.5 — KPC-2 live retrieval, D-005 CLOSED NEGATIVE, project reframe
 
 (Entry labelled by date and phase rather than a "Session N" number: a Session 7
