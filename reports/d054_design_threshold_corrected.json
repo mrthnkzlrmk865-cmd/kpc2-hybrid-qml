@@ -1,0 +1,67 @@
+{
+  "rule": "D-054",
+  "supersedes": "D-052",
+  "protocol": {
+    "grid": [
+      25,
+      50,
+      100,
+      200,
+      400
+    ],
+    "n_repeats": 10,
+    "bh_alpha": 0.05
+  },
+  "prespecified": {
+    "power": 0.8,
+    "mdes_dz": 0.5,
+    "k_min_curve_points": 3,
+    "max_subsample_fraction_rho": 0.5,
+    "test_ci_halfwidth": 0.1,
+    "test_metric_max_variance": 0.25,
+    "test_ci_confidence": 0.95
+  },
+  "curve_points_used": [
+    25,
+    50,
+    100
+  ],
+  "n_max_curve_point": 100,
+  "alpha_eff_for_sizing": 0.016666666666666666,
+  "required_repeats": 42,
+  "n_repeats_specified_by_D050": 10,
+  "repeats_sufficient": false,
+  "dz_detectable_at_D050_n_repeats": 1.0231868865111424,
+  "n_test_min": 97,
+  "n_train_pool_min": 200,
+  "threshold_min_usable_compounds": 297,
+  "threshold_components": {
+    "n_train_pool_min": 200,
+    "n_test_min": 97
+  },
+  "note": "threshold = training pool + test set; required repeats R is a compute cost reported separately and excluded from the threshold. Derived from D-050 protocol parameters + pre-specified conventional statistics ONLY; no real candidate count is used in this computation.",
+  "sensitivity_disclosure": {
+    "threshold_by_rho": {
+      "0.25": 497,
+      "0.5": 297,
+      "0.75": 231
+    },
+    "threshold_by_k_min": {
+      "3": 297,
+      "4": 497,
+      "5": 897
+    },
+    "threshold_by_ci_halfwidth": {
+      "0.05": 585,
+      "0.1": 297,
+      "0.15": 243
+    },
+    "R_by_dz": {
+      "0.3": 117,
+      "0.5": 42,
+      "0.8": 17
+    },
+    "_base_threshold": 297,
+    "_base_required_repeats": 42
+  }
+}

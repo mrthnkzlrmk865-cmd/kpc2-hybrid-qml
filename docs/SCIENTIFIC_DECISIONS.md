@@ -1674,7 +1674,10 @@ decide" is not permitted).
 ---
 
 ## D-050 — PRE-REGISTERED low-data-regime protocol (subsampling the benchmark)
-**Status: CONFIRMED (protocol pre-registered).** Fixed before any benchmark
+**Status: CONFIRMED (protocol pre-registered); item 2 ("10 repeats") SUPERSEDED
+by D-055 (2026-12-15) — inconsistent with the corrected power analysis (D-054).
+Body preserved unchanged (D-035); every other item stands.**
+**Status (original): CONFIRMED (protocol pre-registered).** Fixed before any benchmark
 model is trained. Phase 2+ implements it as written; deviations require a new
 entry and owner notice.
 
@@ -1922,7 +1925,10 @@ quantum-advantage claim (D-015).
 ---
 
 ## D-052 — DESIGN-DERIVED benchmark threshold (owner step 2; result: STOP)
-**Status: CONFIRMED (threshold derived; artifact `reports/d005_design_threshold.json`).**
+**Status: SUPERSEDED by D-054 (2026-12-15) — a methodological bug in the
+arithmetic (see D-054); the body below is preserved unchanged (D-035). The STOP
+outcome is unchanged (the corrected threshold is higher, not lower).**
+**Status (original): CONFIRMED (threshold derived; artifact `reports/d005_design_threshold.json`).**
 Triggered because D-051's expanded pool still yielded 0 qualifiers at the
 unchanged ≥ 300 threshold. Per the owner's pre-registered step 2, the benchmark
 feasibility threshold is **re-derived from the D-050 protocol parameters**,
@@ -2006,3 +2012,82 @@ now so those limits cannot be relaxed after seeing results.
 
 No model is trained by this entry; it is the claim contract any future reduced
 benchmark must obey.
+
+---
+
+## D-054 — CORRECTED design-derived threshold (supersedes D-052; result still STOP)
+**Status: CONFIRMED (threshold re-derived; artifacts `scripts/06_design_threshold.py`
+corrected, tested 70/70; `reports/d054_design_threshold_corrected.json`,
+`reports/d054_threshold_derivation.md`).** Supersedes D-052 (preserved as
+written, D-035). Fixing the bug did **not** change the outcome: the corrected
+threshold is **higher**, so the STOP stands.
+
+### The bug (self-verified by reading the code)
+
+In the D-052 version of `scripts/06_design_threshold.py`:
+- `n_test = paired_sample_size(mdes_dz, alpha_eff, power)` — that function's own
+  docstring is *"Minimum number of **pairs** for a two-sided paired test"*, so
+  its result (42) is a count of **paired observations / repeats**, a compute
+  cost. It was assigned to the **test-set compound count** `n_test` and summed
+  into `threshold = n_pool + n_test`. Repeats and compounds were conflated.
+- `n_repeats` was accepted, validated and echoed, but **never used** in any
+  formula; D-050's actual pairing unit never entered the power calculation.
+
+### Corrected derivation — three separate quantities
+
+Pre-specified statistics **unchanged** from D-052 (power 0.80, dz 0.5, k_min 3
+→ curve {25,50,100}, ρ 0.5, BH α 0.05). Only the arithmetic is corrected.
+
+- **(a) Required repeats R = 42** — the paired-power formula result; a
+  **compute** cost (number of D-050 repeats), **not** part of the threshold.
+- **(b) Minimum test set n_test = 97** — newly pre-specified **precision**
+  criterion (NOT the paired-pair formula): a 95% CI on a [0,1]-normalized test
+  metric must have half-width ≤ 0.10, worst-case per-compound variance 0.25
+  (Bernoulli, distribution-free) → `ceil(z²·0.25/0.10²)` = 97. *Why:* a held-out
+  set is standardly sized by a target CI half-width on its metric; a metric
+  known only to ±0.10 cannot carry per-curve-point comparisons. Margin and
+  confidence fixed a priori, with no reference to any real count.
+- **(c) Minimum training pool n_pool = 200** — `ceil(n_max/ρ)` = ceil(100/0.5),
+  unchanged.
+
+**Threshold = n_pool + n_test = 200 + 97 = 297** unique usable compounds;
+**R = 42 reported separately, excluded from the threshold.**
+
+### Contamination guard (kept and extended)
+
+The corrected script is still **blind to every real count**; the regression
+test asserts the source contains no real count or target id, and now also
+asserts the threshold is **independent of dz** (the old bug made it move with
+the effect size) and that `n_repeats` affects the output.
+
+### Decision (STOP, unchanged)
+
+Corrected **297 > 199**, and the training pool **alone (200) > 199**, so the
+STOP does **not** depend on the test-set criterion. The bug fix is not a licence
+to change the result: no β-lactamase target is selected; the benchmark is
+pursued elsewhere (D-056). ρ is kept at the pre-registered 0.5 and **not** bent
+to 0.75. D-045 (KPC-2) and D-051 (28-target pool) negatives stand.
+
+### Scope guards
+IC50 only, not pooled (D-006); methods benchmark, not KPC-2 (D-045); no
+quantum-advantage claim (D-015).
+
+---
+
+## D-055 — D-050 repeat-count corrected (supersedes D-050 item 2)
+**Status: CONFIRMED.** Supersedes **only item 2** of D-050 ("10 repeats"), which
+is inconsistent with the corrected power analysis (D-054). D-050's body is
+preserved (D-035); all other items stand.
+
+- **Required repeats = R = 42** (from D-054(a): paired power for dz = 0.5 at the
+  BH-bounded α/k with power 0.80). The D-050 subsampling must use **42**
+  repeats, not 10, per curve point.
+- **With only 10 repeats**, the smallest detectable paired effect is
+  **dz ≈ 1.02** — a *large* effect only. A hybrid-vs-classical difference
+  smaller than ~1 pooled SD would be missed regardless of the target.
+- This is a **dataset-independent design flaw**: it holds for whatever benchmark
+  target is eventually chosen (D-056), and is recorded here rather than worked
+  around. Phase 5/6 must adopt R = 42 (or re-derive and log a new R if a
+  pre-specified parameter is ever changed, with design justification and no
+  reference to any observed count).
+- D-015 stands: this is a power/design correction, not a quantum-advantage claim.
