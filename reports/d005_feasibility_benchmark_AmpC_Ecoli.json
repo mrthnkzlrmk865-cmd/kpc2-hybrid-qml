@@ -1,0 +1,43 @@
+{
+  "endpoint": "IC50",
+  "n_raw_records": 412,
+  "n_unique_usable_compounds": 199,
+  "n_compounds_multi_measurement": 45,
+  "n_compounds_flagged_high_spread": 8,
+  "confidence_filter_applied": true,
+  "min_confidence": 8,
+  "d005_band": "150-299",
+  "d005_action": "Proceed, but reduce model capacity, widen cross-validation repeats, and state the limitation prominently. Consider D-004.",
+  "chembl_release_activity": "ChEMBL_37",
+  "chembl_release_assay": "ChEMBL_37",
+  "activity_file": "BENCH_AmpC_Ecoli_IC50__20261215T182502Z.json",
+  "assay_file": "BENCH_AmpC_Ecoli_assays__20261215T182518Z.json",
+  "activity_provenance": {
+    "endpoint": "activity",
+    "params": {
+      "target_chembl_id": "CHEMBL2026",
+      "standard_type": "IC50"
+    },
+    "urls": [
+      "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL2026&standard_type=IC50&limit=1000&offset=0"
+    ],
+    "started_utc": "2026-12-15T18:25:02Z",
+    "finished_utc": "2026-12-15T18:25:18Z",
+    "http_statuses": [
+      200
+    ],
+    "n_records": 412,
+    "total_count_reported": 412,
+    "chembl_release": "ChEMBL_37",
+    "client_version": "0.1",
+    "total_count_observations": [
+      {
+        "page": 1,
+        "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL2026&standard_type=IC50&limit=1000&offset=0",
+        "total_count_present": true,
+        "total_count": 412
+      }
+    ]
+  },
+  "benchmark_name": "AmpC_Ecoli"
+}

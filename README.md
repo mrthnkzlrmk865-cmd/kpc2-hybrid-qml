@@ -28,14 +28,25 @@ D-005 (is there enough KPC-2 data?) is **CLOSED — NEGATIVE**.
 | **D-023** — PennyLane numerical parity | **CONFIRMED (narrow scope)**, D-042; technical classification **PASS WITH CAVEATS** | Numerical parity between the NumPy reference circuit and the PennyLane implementation on statevector simulators, under the recorded configurations only. The evidence is in this repository under `reports/phase9b_d023/`. It is not a hardware, model-performance or quantum-advantage result. |
 
 **D-005 is closed negative (D-045).** No single-target KPC-2 feature
-extraction, training or modelling will proceed on this dataset. The project's
-primary deliverable is reframed to the **data-independent** quantum-circuit
-methods contribution (D-046); the KPC-2 insufficiency stays as a documented,
-reproducible negative result. A **scope question is open for the owner**
-(D-047): the repository is written as small-molecule activity *prediction*,
-while the owner has stated the real goal is *QML protein design* — these are
-different problems, and the decision is left to the owner. Nothing here is a
-model-performance or quantum-advantage result (D-015).
+extraction, training or modelling will proceed on *that* dataset; the KPC-2
+insufficiency stays as a documented, reproducible negative result.
+
+**Scope is settled (D-047, CLOSED).** The owner confirmed **Formulation A**:
+the project stays small-molecule KPC-2 inhibitor activity **prediction**
+(QSAR). It is **not** a protein-design project; the "protein design" phrase
+referred to **visualization** (structure/simulation figures), governed now by
+the figure policy **D-048** (protein images are contextual illustration only,
+never a model input/output, never implying structure-based or wet-lab work).
+
+**The method is exercised on a pre-registered benchmark (D-049/D-050).** Since
+KPC-2 is too small, a separate, data-rich **serine β-lactamase** target is
+selected by a rule written and committed *before* any count was queried
+(`scripts/05_benchmark_select.py`: ≥ 300 unique usable IC50 compounds; highest
+count; tie → lowest ChEMBL id; NDM-1 and class B excluded). The low-data
+hypothesis is then tested by **subsampling** that benchmark (D-050), not by
+using a tiny set. These results are a **methods benchmark**, never presented as
+a KPC-2 result. Nothing here is a model-performance or quantum-advantage result
+(D-015).
 
 ## D-023 verification — summary and where the evidence lives
 

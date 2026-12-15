@@ -1,0 +1,27 @@
+{
+  "endpoint": "activity",
+  "params": {
+    "target_chembl_id": "CHEMBL1287604",
+    "standard_type": "IC50"
+  },
+  "urls": [
+    "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1287604&standard_type=IC50&limit=1000&offset=0"
+  ],
+  "started_utc": "2026-12-15T18:26:51Z",
+  "finished_utc": "2026-12-15T18:27:06Z",
+  "http_statuses": [
+    200
+  ],
+  "n_records": 17,
+  "total_count_reported": 17,
+  "chembl_release": "ChEMBL_37",
+  "client_version": "0.1",
+  "total_count_observations": [
+    {
+      "page": 1,
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1287604&standard_type=IC50&limit=1000&offset=0",
+      "total_count_present": true,
+      "total_count": 17
+    }
+  ]
+}

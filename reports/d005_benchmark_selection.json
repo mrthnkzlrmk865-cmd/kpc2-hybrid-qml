@@ -1,0 +1,61 @@
+{
+  "rule": "D-049",
+  "endpoint": "IC50",
+  "min_compounds": 300,
+  "n_candidates": 6,
+  "n_qualifiers": 0,
+  "selected_target_chembl_id": null,
+  "selected_count": null,
+  "qualified": false,
+  "escalate_to_owner": true,
+  "ranking": [
+    {
+      "source": "d005_feasibility_benchmark_AmpC_Ecoli.json",
+      "target_chembl_id": "CHEMBL2026",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 199,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_AmpC_Ecoli_IC50__20261215T182502Z.json"
+    },
+    {
+      "source": "d005_feasibility_benchmark_TEM1_Ecoli.json",
+      "target_chembl_id": "CHEMBL2065",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 89,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_TEM1_Ecoli_IC50__20261215T182549Z.json"
+    },
+    {
+      "source": "d005_feasibility_benchmark_AmpC_PDC_Paer.json",
+      "target_chembl_id": "CHEMBL5031",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 68,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_AmpC_PDC_Paer_IC50__20261215T182530Z.json"
+    },
+    {
+      "source": "d005_feasibility_benchmark_SHV1_Kpneu.json",
+      "target_chembl_id": "CHEMBL5094",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 2,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_SHV1_Kpneu_IC50__20261215T182619Z.json"
+    },
+    {
+      "source": "d005_feasibility_benchmark_OXA23_Abau.json",
+      "target_chembl_id": "CHEMBL3885669",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 2,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_OXA23_Abau_IC50__20261215T182725Z.json"
+    },
+    {
+      "source": "d005_feasibility_benchmark_OXA48_Kpneu.json",
+      "target_chembl_id": "CHEMBL1287604",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 1,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_OXA48_Kpneu_IC50__20261215T182651Z.json"
+    }
+  ]
+}
