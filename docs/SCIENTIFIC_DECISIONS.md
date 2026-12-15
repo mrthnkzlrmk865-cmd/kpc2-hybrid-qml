@@ -1918,3 +1918,91 @@ from any observed count. Phase 2+ stays gated until D-052 resolves.
 **Scope guards hold:** IC50 only, not pooled (D-006); KPC-2 and NDM-1 excluded;
 methods-benchmark feasibility result, not a KPC-2 result, D-045 stands; no
 quantum-advantage claim (D-015).
+
+---
+
+## D-052 — DESIGN-DERIVED benchmark threshold (owner step 2; result: STOP)
+**Status: CONFIRMED (threshold derived; artifact `reports/d005_design_threshold.json`).**
+Triggered because D-051's expanded pool still yielded 0 qualifiers at the
+unchanged ≥ 300 threshold. Per the owner's pre-registered step 2, the benchmark
+feasibility threshold is **re-derived from the D-050 protocol parameters**,
+never from any observed candidate count.
+
+### Contamination disclosure (explicit, not hidden)
+
+**199 (the best observed count, AmpC *E. coli*) was already known at this
+point.** The derivation was therefore deliberately confined to the D-050
+protocol parameters plus conventional, pre-specified statistics, and the
+computation is isolated in `scripts/06_design_threshold.py`, which is **blind
+to every real count** — a regression test (`scripts/test_design_threshold.py`,
+53/53) asserts the source contains no real count or target id. The comparison
+against 199 happens only in the report/decision, outside the derivation. This
+records the contamination risk rather than concealing it.
+
+### Derivation (protocol-only)
+
+A benchmark's usable pool is scaffold-split into a held-out **test set** plus a
+**training pool** that the D-050 subsamples are drawn from, so
+`threshold = training pool + test set`.
+
+Fixed by D-050: grid (25, 50, 100, 200, 400); 10 repeats/point; BH α = 0.05.
+Pre-specified a priori (conventional; fixed before computing, not tuned):
+power 0.80 (Cohen); MDES **dz = 0.5** (Cohen "medium", the default with no
+prior effect); **k_min = 3** curve points (fewest for a trend + non-degenerate
+BH) → sizes {25, 50, 100}; **ρ = 0.5** max per-repeat subsample fraction (each
+of the 10 repeats is a random half of the training pool; ρ = 1 makes every
+repeat identical and the paired test degenerate).
+
+- minimum **test set** n_test = ⌈((z₁₋α/2k + z_power)/dz)²⌉ = **42**
+  (sizing α = BH bound α/k = 0.05/3);
+- largest required curve point = 100; minimum **training pool** = ⌈100/ρ⌉ = **200**;
+- **threshold = 200 + 42 = 242** unique usable compounds.
+
+Sensitivity (disclosure only, not used to choose): dz {0.3→317, 0.4→266,
+0.5→242, 0.8→217}; ρ {0.25→442, 0.5→242, 0.75→176}; k_min {3→242, 4→445,
+5→847}. Every defensible setting is well above the best observed count; only
+the degenerate ρ = 1 would fall to 142.
+
+### Decision (STOP)
+
+The derived threshold **242 > 199** (best available, AmpC *E. coli*). Per the
+owner's instruction, when the design-derived threshold **exceeds** the best
+candidate, the candidate is **not** used and the parameters are **not** adjusted
+to rescue the number. Therefore **no benchmark target is selected**; even a
+minimum-viable D-050 run (3 curve points, medium effect, 10 genuinely-varying
+repeats) needs ~242 usable compounds, which no serine β-lactamase in ChEMBL_37
+currently provides for IC50. **Phase 2+ stays gated and the decision is
+escalated to the owner.** Full report: `reports/d052_threshold_derivation.md`.
+
+### Scope guards
+IC50 only, not pooled (D-006); methods benchmark, not KPC-2 (D-045 stands);
+no quantum-advantage claim (D-015).
+
+---
+
+## D-053 — Claim-scope constraint for any reduced-data benchmark (pre-registered)
+**Status: CONFIRMED (constraint pre-registered).** D-052 was applied and its
+result is STOP (242 > 199), so **no benchmark is run and no claim is made now**.
+This entry pre-registers the limits that **bind automatically** if the owner
+later elects to proceed on a sub-threshold target against D-052. It is written
+now so those limits cannot be relaxed after seeing results.
+
+1. **Comparative claims only.** On such a dataset, only a **paired
+   hybrid-vs-classical** (parameter-matched, D-038/D-050 §5) comparison may be
+   claimed. **No absolute performance claim** (e.g. "model X achieves RMSE Y")
+   may be made or reported — the data is too small to support one.
+2. **Pre-declared truncation.** If the usable pool cannot supply a curve point,
+   that point is **skipped and logged**, never fabricated (D-050 §1). Any
+   learning curve that must stop at n = 200 or 400 for want of data has its
+   truncation stated **in advance** in the Phase 5/6 entry.
+3. **Uncertainty always reported.** Every benchmark report states the **test-set
+   size** and the **width of the confidence/credible interval** on the paired
+   difference, at every curve point, so no comparison is read as more certain
+   than the data allows. (With only 10 seeds the paired test resolves only
+   large effects; that limitation is reported, not hidden.)
+4. **D-015 stands.** This is a per-parameter / low-data behaviour comparison,
+   **not** a quantum-advantage test; a **null result is a valid, reportable
+   outcome**.
+
+No model is trained by this entry; it is the claim contract any future reduced
+benchmark must obey.
