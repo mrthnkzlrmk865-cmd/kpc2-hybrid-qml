@@ -2099,3 +2099,59 @@ preserved (D-035); all other items stand.
   pre-specified parameter is ever changed, with design justification and no
   reference to any observed count).
 - D-015 stands: this is a power/design correction, not a quantum-advantage claim.
+
+---
+
+## D-056 — benchmark scope: mechanism-neutral primary benchmark (PRE-REGISTRATION)
+**Status: PRE-REGISTERED (count-blind). Artifacts `reports/d056_benchmark_scope_prereg.{json,md}`.**
+Owner's decision: the benchmark need **not** be a β-lactamase. The hypothesis is
+about the **method** (hybrid-QML low-data learning behaviour, D-050), so the
+primary benchmark is an established single-protein **IC50** QSAR/ML benchmark
+large enough for the full D-050 curve (25…400) plus the corrected repeat count
+(R = 42, D-055). This entry fixes the candidate set and the selection rule
+**before any compound count is queried**; it is pushed **before** the
+application commit.
+
+### Primary benchmark — selection rule (fixed a priori)
+- **Candidate set (fixed below).** Inclusion: human, **reviewed (Swiss-Prot)
+  SINGLE PROTEIN**, recognized small-molecule IC50 QSAR/ML benchmark.
+- **Endpoint:** IC50 only, not pooled (D-006).
+- **Qualify:** unique usable IC50 compounds **≥ 297** (D-054 corrected threshold).
+- **Select:** highest unique usable IC50 count among qualifiers; **tie-break**
+  lowest ChEMBL target id (integer after `CHEMBL`).
+- **No substitution / no loosening:** if none qualifies, **STOP** and report.
+- **Blindness:** counts are queried only in the D-056 *application* commit,
+  which is pushed **after** this pre-registration.
+
+### Candidate set (identity confirmed count-blind, ChEMBL_37, all HTTP 200)
+Resolved via ChEMBL target detail + EBI Proteins API; **no** activity/assay/
+compound/count request was made.
+
+| ChEMBL | protein | UniProt | recognized as |
+|---|---|---|---|
+| `CHEMBL4822` | Beta-secretase 1 (BACE1) | P56817 | MoleculeNet "BACE" benchmark (Wu et al. 2018) |
+| `CHEMBL230` | Prostaglandin G/H synthase 2 (COX-2) | P35354 | classic QSAR benchmark enzyme |
+| `CHEMBL202` | Dihydrofolate reductase (DHFR) | P00374 | classic QSAR benchmark enzyme |
+| `CHEMBL220` | Acetylcholinesterase (AChE) | P22303 | classic QSAR benchmark enzyme |
+
+All four verified: `SINGLE PROTEIN`, *Homo sapiens*, single component, reviewed
+Swiss-Prot.
+
+**A-priori exclusions (recorded, not count-driven):** hERG (KCNH2, CHEMBL240) —
+ion-channel anti-target, patch-clamp blockade IC50 is assay-semantically distinct
+from ligand-binding potency; Carbonic anhydrase II (CHEMBL205) — canonical
+inhibition benchmark is a Ki dataset, endpoint-incoherent under D-006. Both
+excluded on assay/endpoint grounds before any count.
+
+### Secondary / domain replication
+**AmpC *E. coli* (CHEMBL2026), 199 unique usable IC50 compounds** — **exploratory,
+low-power only**; it is **not** the primary test. D-053 applies: any result on it
+is hypothesis-generating, not confirmatory.
+
+### Preserved negatives (not erased)
+KPC-2 insufficiency (D-045) and the 28-target serine β-lactamase pool result
+(0/28 ≥ threshold; D-051, D-054 application) **stand and remain reportable**.
+
+### Standing decisions
+D-003 (no pooling), D-006 (IC50 only, not pooled) and D-015 (no quantum-advantage
+claim) remain in force for the benchmark exactly as for KPC-2.

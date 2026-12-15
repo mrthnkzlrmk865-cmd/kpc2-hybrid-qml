@@ -1,0 +1,137 @@
+{
+  "decision_id": "D-056",
+  "kind": "pre-registration (benchmark scope); count-blind identity resolution",
+  "mechanism_neutral_rationale": "The hypothesis concerns the METHOD (hybrid-QML low-data learning behaviour, D-050), not any particular biology. The primary benchmark therefore need not be a beta-lactamase; it must be an established single-protein IC50 QSAR/ML benchmark large enough for the D-050 curve (25..400) plus corrected repeats (R=42, D-055).",
+  "primary_benchmark_rule": {
+    "candidate_set": "fixed below, BEFORE any count query",
+    "inclusion": "human, reviewed (Swiss-Prot) SINGLE PROTEIN, recognized small-molecule IC50 QSAR/ML benchmark",
+    "qualify": "unique usable IC50 compounds >= 297 (D-054 corrected threshold)",
+    "endpoint": "IC50 only, not pooled (D-006)",
+    "select": "highest unique usable IC50 count among qualifiers",
+    "tie_break": "lowest ChEMBL target id (integer after CHEMBL)",
+    "no_substitution": "if none qualifies, STOP and report; the rule is not loosened and no sub-threshold target is used",
+    "blindness": "counts are queried only in the APPLICATION commit (D-056 application), which is pushed AFTER this pre-registration"
+  },
+  "secondary_domain_replication": {
+    "target": "AmpC E. coli (CHEMBL2026), 199 unique usable IC50 compounds",
+    "status": "EXPLORATORY, low-power only; NOT the primary test; D-053 applies (any result is hypothesis-generating, not confirmatory)"
+  },
+  "preserved_negatives": [
+    "KPC-2 insufficiency (D-045) stands and remains reportable",
+    "28-target serine beta-lactamase pool 0/28 >= threshold (D-051, D-054 application) stands and remains reportable"
+  ],
+  "standing_decisions": [
+    "D-003 (no pooling)",
+    "D-006 (IC50 only)",
+    "D-015 (no quantum-advantage claim)"
+  ],
+  "shortlist_resolved": [
+    {
+      "chembl_id": "CHEMBL4822",
+      "label": "BACE1",
+      "benchmark": "MoleculeNet 'BACE' dataset (Wu et al., Chem. Sci. 2018) \u2014 the canonical single-protein small-molecule binding ML benchmark; IC50 is its native potency readout.",
+      "chembl_pref_name": "Beta-secretase 1",
+      "target_type": "SINGLE PROTEIN",
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "n_components": 1,
+      "uniprot_accession": "P56817",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4822.json",
+      "chembl_target_http": 200,
+      "uniprot_reviewed": "Swiss-Prot",
+      "uniprot_recommended_name": "Beta-secretase 1",
+      "uniprot_organism": "Homo sapiens",
+      "is_reviewed_single_protein_human": true
+    },
+    {
+      "chembl_id": "CHEMBL230",
+      "label": "COX-2 (PTGS2)",
+      "benchmark": "Classic medicinal-chemistry QSAR benchmark enzyme (cyclooxygenase-2); IC50 inhibition is the standard readout.",
+      "chembl_pref_name": "Prostaglandin G/H synthase 2",
+      "target_type": "SINGLE PROTEIN",
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "n_components": 1,
+      "uniprot_accession": "P35354",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL230.json",
+      "chembl_target_http": 200,
+      "uniprot_reviewed": "Swiss-Prot",
+      "uniprot_recommended_name": "Prostaglandin G/H synthase 2",
+      "uniprot_organism": "Homo sapiens",
+      "is_reviewed_single_protein_human": true
+    },
+    {
+      "chembl_id": "CHEMBL202",
+      "label": "DHFR",
+      "benchmark": "Classic QSAR benchmark enzyme (dihydrofolate reductase), incl. the Sutherland-Weaver benchmark family; IC50 readout.",
+      "chembl_pref_name": "Dihydrofolate reductase",
+      "target_type": "SINGLE PROTEIN",
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "n_components": 1,
+      "uniprot_accession": "P00374",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL202.json",
+      "chembl_target_http": 200,
+      "uniprot_reviewed": "Swiss-Prot",
+      "uniprot_recommended_name": "Dihydrofolate reductase",
+      "uniprot_organism": "Homo sapiens",
+      "is_reviewed_single_protein_human": true
+    },
+    {
+      "chembl_id": "CHEMBL220",
+      "label": "AChE",
+      "benchmark": "Classic QSAR benchmark enzyme (acetylcholinesterase, Ellman IC50 assay).",
+      "chembl_pref_name": "Acetylcholinesterase",
+      "target_type": "SINGLE PROTEIN",
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "n_components": 1,
+      "uniprot_accession": "P22303",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL220.json",
+      "chembl_target_http": 200,
+      "uniprot_reviewed": "Swiss-Prot",
+      "uniprot_recommended_name": "Acetylcholinesterase",
+      "uniprot_organism": "Homo sapiens",
+      "is_reviewed_single_protein_human": true
+    }
+  ],
+  "a_priori_exclusions": [
+    {
+      "label": "hERG (KCNH2, CHEMBL240)",
+      "reason": "ion-channel cardiotox/anti-target screen; patch-clamp blockade IC50 has different assay semantics from ligand-binding potency QSAR. Excluded on assay-type grounds, a priori (not by count)."
+    },
+    {
+      "label": "Carbonic anhydrase II (CHEMBL205)",
+      "reason": "the canonical CA-II inhibition benchmark is a Ki (binding) dataset; under D-006 (IC50 only, not pooled) it is endpoint-incoherent. Excluded on endpoint grounds, a priori (not by count)."
+    }
+  ],
+  "provenance": {
+    "generated_utc": "2026-12-15T21:08:00Z",
+    "chembl_release": "ChEMBL_37",
+    "chembl_target_endpoint": "https://www.ebi.ac.uk/chembl/api/data/target/{id}.json",
+    "ebi_proteins_endpoint": "https://www.ebi.ac.uk/proteins/api/proteins",
+    "http_log": [
+      {
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4822.json",
+        "status": 200
+      },
+      {
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL230.json",
+        "status": 200
+      },
+      {
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL202.json",
+        "status": 200
+      },
+      {
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL220.json",
+        "status": 200
+      },
+      {
+        "url": "https://www.ebi.ac.uk/proteins/api/proteins?accession=P56817,P35354,P00374,P22303",
+        "status": 200
+      }
+    ],
+    "note": "No activity/assay/compound/count request was made; identity resolution only."
+  }
+}
