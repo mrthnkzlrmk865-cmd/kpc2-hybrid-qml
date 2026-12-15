@@ -1,0 +1,58 @@
+{
+  "decision_id": "D-056-APPLICATION",
+  "threshold_min_usable_compounds": 297,
+  "endpoint": "IC50",
+  "rule": "D-056 pre-registered candidate set; D-049 selection mechanism; D-054 corrected threshold",
+  "n_candidates": 4,
+  "n_qualifiers": 4,
+  "qualified": true,
+  "selected_target_chembl_id": "CHEMBL4822",
+  "selected_count": 8066,
+  "escalate_to_owner": false,
+  "stop": false,
+  "provenance": {
+    "generated_utc": "2026-12-15T21:23:48Z",
+    "candidate_files": [
+      "d056_feasibility_BACE1.json",
+      "d056_feasibility_COX2_PTGS2.json",
+      "d056_feasibility_DHFR.json",
+      "d056_feasibility_AChE.json"
+    ],
+    "feasibility_module": "scripts/03_feasibility_d005.py (unmodified)",
+    "selection_module": "scripts/05_benchmark_select.py (unmodified)"
+  },
+  "ranking": [
+    {
+      "source": "d056_feasibility_BACE1.json",
+      "target_chembl_id": "CHEMBL4822",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 8066,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_BACE1_IC50__20261215T211139Z.json"
+    },
+    {
+      "source": "d056_feasibility_AChE.json",
+      "target_chembl_id": "CHEMBL220",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 5712,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_AChE_IC50__20261215T212049Z.json"
+    },
+    {
+      "source": "d056_feasibility_COX2_PTGS2.json",
+      "target_chembl_id": "CHEMBL230",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 4359,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_COX2_PTGS2_IC50__20261215T211708Z.json"
+    },
+    {
+      "source": "d056_feasibility_DHFR.json",
+      "target_chembl_id": "CHEMBL202",
+      "endpoint": "IC50",
+      "n_unique_usable_compounds": 933,
+      "chembl_release": "ChEMBL_37",
+      "activity_file": "BENCH_DHFR_IC50__20261215T211930Z.json"
+    }
+  ]
+}

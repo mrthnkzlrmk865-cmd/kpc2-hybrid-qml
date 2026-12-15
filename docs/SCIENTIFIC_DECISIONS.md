@@ -2155,3 +2155,27 @@ KPC-2 insufficiency (D-045) and the 28-target serine β-lactamase pool result
 ### Standing decisions
 D-003 (no pooling), D-006 (IC50 only, not pooled) and D-015 (no quantum-advantage
 claim) remain in force for the benchmark exactly as for KPC-2.
+
+### Application (artifacts `reports/d056_benchmark_selection.{json,md}`, `reports/d056_feasibility_*.json`)
+Counts queried **after** the pre-registration commit was pushed. IC50 activities
+and assays for all four candidates were retrieved (committed raw under
+`data/raw/`, with provenance sidecars), and each was passed through the
+**unmodified** 12-stage feasibility audit (`scripts/03_feasibility_d005.py`);
+the **unmodified** selection mechanism (`scripts/05_benchmark_select.py`) was
+then applied at the corrected threshold (297).
+
+| rank | ChEMBL | protein | unique usable IC50 compounds | qualifies (≥ 297) |
+|---:|---|---|---:|:---:|
+| 1 | `CHEMBL4822` | BACE1 | 8066 | yes |
+| 2 | `CHEMBL220` | AChE | 5712 | yes |
+| 3 | `CHEMBL230` | COX-2 (PTGS2) | 4359 | yes |
+| 4 | `CHEMBL202` | DHFR | 933 | yes |
+
+**Selected primary benchmark: `CHEMBL4822` (human BACE-1), 8066 unique usable
+IC50 compounds** — the deterministic highest-count choice (no tie-break, no
+substitution; all four qualified). At 8066 it comfortably supports the full
+D-050 learning curve (25…400) with the corrected R = 42 repeats (D-055). This is
+a **methods** benchmark; it is **not** a KPC-2 result (D-045 unchanged) and
+carries no quantum-advantage claim (D-015). The AmpC *E. coli* secondary
+replication (199, low-power, D-053) and the KPC-2/28-pool negatives
+(D-045/D-051) stand.

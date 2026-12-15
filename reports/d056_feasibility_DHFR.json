@@ -1,0 +1,53 @@
+{
+  "endpoint": "IC50",
+  "n_raw_records": 1590,
+  "n_unique_usable_compounds": 933,
+  "n_compounds_multi_measurement": 125,
+  "n_compounds_flagged_high_spread": 24,
+  "confidence_filter_applied": true,
+  "min_confidence": 8,
+  "d005_band": ">=300",
+  "d005_action": "Proceed with single-target KPC-2 (D-003).",
+  "chembl_release_activity": "ChEMBL_37",
+  "chembl_release_assay": "ChEMBL_37",
+  "activity_file": "BENCH_DHFR_IC50__20261215T211930Z.json",
+  "assay_file": "BENCH_DHFR_assays__20261215T211945Z.json",
+  "activity_provenance": {
+    "endpoint": "activity",
+    "params": {
+      "target_chembl_id": "CHEMBL202",
+      "standard_type": "IC50"
+    },
+    "urls": [
+      "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL202&standard_type=IC50&limit=1000&offset=0",
+      "https://www.ebi.ac.uk/chembl/api/data/activity.json?limit=1000&offset=1000&target_chembl_id=CHEMBL202&standard_type=IC50"
+    ],
+    "started_utc": "2026-12-15T21:19:30Z",
+    "finished_utc": "2026-12-15T21:19:45Z",
+    "http_statuses": [
+      200,
+      200
+    ],
+    "n_records": 1590,
+    "total_count_reported": 1590,
+    "chembl_release": "ChEMBL_37",
+    "client_version": "0.1",
+    "total_count_observations": [
+      {
+        "page": 1,
+        "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL202&standard_type=IC50&limit=1000&offset=0",
+        "total_count_present": true,
+        "total_count": 1590
+      },
+      {
+        "page": 2,
+        "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?limit=1000&offset=1000&target_chembl_id=CHEMBL202&standard_type=IC50",
+        "total_count_present": true,
+        "total_count": 1590
+      }
+    ]
+  },
+  "benchmark_name": "DHFR",
+  "benchmark_chembl_id": "CHEMBL202",
+  "decision_context": "D-056 application"
+}
