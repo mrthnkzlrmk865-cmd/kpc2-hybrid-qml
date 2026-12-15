@@ -2072,6 +2072,14 @@ to 0.75. D-045 (KPC-2) and D-051 (28-target pool) negatives stand.
 IC50 only, not pooled (D-006); methods benchmark, not KPC-2 (D-045); no
 quantum-advantage claim (D-015).
 
+### Application to the 28-target pool (artifacts `reports/d054_threshold_application.{json,md}`)
+The corrected threshold (297) was applied to the D-051 28-target expanded serine
+β-lactamase pool using the **unmodified** pre-registered selection mechanism
+(`scripts/05_benchmark_select.py`, `--no-reports` so the historical D-049
+artifact is untouched). Result: **0/28 qualify**; the maximum is `CHEMBL2026`
+(AmpC *E. coli*) at **199** unique usable IC50 compounds — below the training
+pool alone (200). **STOP confirmed.** No sub-threshold target substituted.
+
 ---
 
 ## D-055 — D-050 repeat-count corrected (supersedes D-050 item 2)
