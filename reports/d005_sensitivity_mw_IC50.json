@@ -1,0 +1,171 @@
+{
+  "endpoint": "IC50",
+  "variant": "mw_upper_bound_D044",
+  "n_raw_records": 17,
+  "n_mass_unit_rows_converted": 11,
+  "n_unique_usable_compounds_upper_bound": 15,
+  "n_compounds_multi_measurement": 2,
+  "n_compounds_flagged_high_spread": 1,
+  "confidence_filter_applied": true,
+  "min_confidence": 8,
+  "d005_band_upper_bound": "<150",
+  "chembl_release_activity": "ChEMBL_37",
+  "chembl_release_assay": "ChEMBL_37",
+  "activity_file": "KPC-2_IC50__20261213T113236Z.json",
+  "assay_file": "KPC-2_assays__20261213T113444Z.json",
+  "activity_provenance": {
+    "endpoint": "activity",
+    "params": {
+      "target_chembl_id": "CHEMBL6132",
+      "standard_type": "IC50"
+    },
+    "urls": [
+      "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL6132&standard_type=IC50&limit=1000&offset=0"
+    ],
+    "started_utc": "2026-12-13T11:32:36Z",
+    "finished_utc": "2026-12-13T11:33:14Z",
+    "http_statuses": [
+      200
+    ],
+    "n_records": 17,
+    "total_count_reported": 17,
+    "chembl_release": "ChEMBL_37",
+    "client_version": "0.1",
+    "total_count_observations": [
+      {
+        "page": 1,
+        "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL6132&standard_type=IC50&limit=1000&offset=0",
+        "total_count_present": true,
+        "total_count": 17
+      }
+    ]
+  },
+  "stages": [
+    {
+      "step": "raw records loaded",
+      "reason": "verbatim ChEMBL IC50 retrieval, no interpretation",
+      "detail": "file KPC-2_IC50__20261213T113236Z.json",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "D-044 mass-unit -> nM pre-conversion (UPPER BOUND)",
+      "reason": "ug.mL-1 rewritten to nM using RDKit average MolWt; a documented assumption (D-044), NOT a corrected count",
+      "detail": "11 mass-unit row(s) converted to nM via RDKit MolWt (MW range 348.4-466.4 g/mol)",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "standard_type matches endpoint",
+      "reason": "keep only IC50 measurements; endpoints are not pooled",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "exact standard_relation",
+      "reason": "censored values ('>', '<') are not usable as regression targets",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "non-null standard_value",
+      "reason": "a missing value cannot be modelled",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "convertible concentration unit",
+      "reason": "mass-based or unknown units need molecular weight to convert, which is an added assumption",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "no adverse data_validity_comment",
+      "reason": "ChEMBL flags outside-typical-range and potential transcription errors here",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "confidence_score >= 8",
+      "reason": "low-confidence target assignment weakens the target-activity link",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "canonical SMILES present",
+      "reason": "no structure means no features",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "finite pIC50",
+      "reason": "guards against non-positive or non-finite values",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "RDKit standardization success",
+      "reason": "a structure that will not standardize cannot be featurized; failures are kept in the audit, not silently dropped",
+      "detail": "no failures",
+      "n_before": 17,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 17
+    },
+    {
+      "step": "unique compounds (stereo-preserving canonical SMILES)",
+      "reason": "duplicate measurements of one standardized structure collapse to one compound; stereoisomers are kept distinct (D-008)",
+      "detail": "",
+      "n_before": 17,
+      "n_removed": 2,
+      "pct_removed": 11.76,
+      "n_after": 15
+    },
+    {
+      "step": "median aggregation of duplicate measurements",
+      "reason": "2 compound(s) had more than one measurement; the median pIC50 is taken (D-009)",
+      "detail": "",
+      "n_before": 15,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 15
+    },
+    {
+      "step": "flag > 1 log-unit spreads (NOT auto-dropped)",
+      "reason": "1 compound(s) disagree by more than 1 log unit across replicate measurements; flagged (D-009), retained",
+      "detail": "",
+      "n_before": 1,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "n_after": 1
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "endpoints": [
+    "IC50",
+    "Ki"
+  ],
+  "pooled_for_modelling": false,
+  "note": "IC50 and Ki are counted and modelled separately (D-006); the union below is a distinct-compound accounting figure only, not a pooled dataset.",
+  "per_endpoint": {
+    "IC50": {
+      "n_unique_usable_compounds": 5,
+      "n_distinct_molecule_ids": 5,
+      "n_distinct_std_smiles": 5
+    },
+    "Ki": {
+      "n_unique_usable_compounds": 2,
+      "n_distinct_molecule_ids": 2,
+      "n_distinct_std_smiles": 2
+    }
+  },
+  "pairwise_overlap": [
+    {
+      "endpoints": [
+        "IC50",
+        "Ki"
+      ],
+      "intersection_molecule_ids": [
+        "CHEMBL404",
+        "CHEMBL777"
+      ],
+      "n_intersection_by_molecule_id": 2,
+      "n_intersection_by_std_smiles": 2
+    }
+  ],
+  "union_distinct_compounds_by_molecule_id": 5,
+  "union_distinct_compounds_by_std_smiles": 5
+}
