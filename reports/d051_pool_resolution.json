@@ -1,0 +1,3834 @@
+{
+  "provenance": {
+    "generated_utc": "2026-12-15T19:57:51Z",
+    "chembl_release": "ChEMBL_37",
+    "chembl_base_url": "https://www.ebi.ac.uk/chembl/api/data",
+    "proteins_api": "https://www.ebi.ac.uk/proteins/api/proteins",
+    "chembl_target_calls": [
+      {
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target.json",
+        "pref_name__icontains": "lactamase",
+        "offset": 0,
+        "http_status": 200,
+        "returned": 122,
+        "total_count": 122,
+        "utc": "2026-12-15T19:57:52Z"
+      },
+      {
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target.json",
+        "pref_name__icontains": "cephalosporinase",
+        "offset": 0,
+        "http_status": 200,
+        "returned": 0,
+        "total_count": 0,
+        "utc": "2026-12-15T19:57:54Z"
+      }
+    ],
+    "proteins_calls": [
+      {
+        "url": "https://www.ebi.ac.uk/proteins/api/proteins",
+        "n_requested": 50,
+        "http_status": 200,
+        "n_returned": 48,
+        "utc": "2026-12-15T19:57:55Z"
+      },
+      {
+        "url": "https://www.ebi.ac.uk/proteins/api/proteins",
+        "n_requested": 50,
+        "http_status": 200,
+        "n_returned": 47,
+        "utc": "2026-12-15T19:57:56Z"
+      },
+      {
+        "url": "https://www.ebi.ac.uk/proteins/api/proteins",
+        "n_requested": 20,
+        "http_status": 200,
+        "n_returned": 20,
+        "utc": "2026-12-15T19:57:56Z"
+      }
+    ]
+  },
+  "pool_definition_version": "D-051",
+  "n_enumerated_single_protein": 122,
+  "n_keep_new": 22,
+  "n_carried_over": 6,
+  "n_drop": 94,
+  "new_candidates": [
+    {
+      "target_chembl_id": "CHEMBL2725",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "P05364"
+      ],
+      "uniprot": "P05364",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL4114",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Staphylococcus aureus",
+      "accessions": [
+        "P00807"
+      ],
+      "uniprot": "P00807",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Staphylococcus aureus",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL4314",
+      "chembl_pref_name": "Imipenem-hydrolyzing beta-lactamase",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "P52663"
+      ],
+      "uniprot": "P52663",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Imipenem-hydrolyzing beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL4782",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Proteus vulgaris",
+      "accessions": [
+        "P80298"
+      ],
+      "uniprot": "P80298",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Proteus vulgaris",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL4951",
+      "chembl_pref_name": "Beta-lactamase OXA-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P13661"
+      ],
+      "uniprot": "P13661",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-1",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5153",
+      "chembl_pref_name": "Beta-lactamase OXA-58",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q2TR58"
+      ],
+      "uniprot": "Q2TR58",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-58",
+      "uniprot_organism": "Acinetobacter baumannii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5482",
+      "chembl_pref_name": "Beta-lactamase OXA-10",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "P14489"
+      ],
+      "uniprot": "P14489",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-10",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5633",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Bacillus licheniformis",
+      "accessions": [
+        "P00808"
+      ],
+      "uniprot": "P00808",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Bacillus licheniformis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5693",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Serratia marcescens",
+      "accessions": [
+        "P18539"
+      ],
+      "uniprot": "P18539",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Serratia marcescens",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5732",
+      "chembl_pref_name": "Beta-lactamase 1",
+      "chembl_organism": "Bacillus cereus",
+      "accessions": [
+        "P00809"
+      ],
+      "uniprot": "P00809",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase 1",
+      "uniprot_organism": "Bacillus cereus",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5744",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Proteus mirabilis",
+      "accessions": [
+        "P30897"
+      ],
+      "uniprot": "P30897",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Proteus mirabilis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5764",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Morganella morganii",
+      "accessions": [
+        "P94958"
+      ],
+      "uniprot": "P94958",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Morganella morganii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5895",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Providencia stuartii",
+      "accessions": [
+        "O69773"
+      ],
+      "uniprot": "O69773",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Providencia stuartii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5956",
+      "chembl_pref_name": "Beta-lactamase SHV-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P0AD63"
+      ],
+      "uniprot": "P0AD63",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase SHV-1",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075174",
+      "chembl_pref_name": "Beta-lactamase SHV-5",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "P0A3M1"
+      ],
+      "uniprot": "P0A3M1",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase SHV-5",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255130",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Citrobacter freundii",
+      "accessions": [
+        "P05193"
+      ],
+      "uniprot": "P05193",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Citrobacter freundii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255135",
+      "chembl_pref_name": "Beta-lactamase OXA-7",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P35695"
+      ],
+      "uniprot": "P35695",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-7",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1697675",
+      "chembl_pref_name": "Beta-lactamase Toho-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q47066"
+      ],
+      "uniprot": "Q47066",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase Toho-1",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744485",
+      "chembl_pref_name": "Beta-lactamase OXA-2",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P0A1V9"
+      ],
+      "uniprot": "P0A1V9",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-2",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744486",
+      "chembl_pref_name": "Beta-lactamase OXA-9",
+      "chembl_organism": "Klebsiella aerogenes",
+      "accessions": [
+        "P0A3M4"
+      ],
+      "uniprot": "P0A3M4",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-9",
+      "uniprot_organism": "Klebsiella aerogenes",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744489",
+      "chembl_pref_name": "Beta-lactamase PSE-4",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "P16897"
+      ],
+      "uniprot": "P16897",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase PSE-4",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744491",
+      "chembl_pref_name": "Beta-lactamase BRO-1",
+      "chembl_organism": "Moraxella catarrhalis",
+      "accessions": [
+        "Q59514"
+      ],
+      "uniprot": "Q59514",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase BRO-1",
+      "uniprot_organism": "Moraxella catarrhalis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    }
+  ],
+  "carried_over": [
+    {
+      "target_chembl_id": "CHEMBL2026",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Escherichia coli K-12",
+      "accessions": [
+        "P00811"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (AmpC, n=199)",
+      "uniprot": "P00811"
+    },
+    {
+      "target_chembl_id": "CHEMBL2065",
+      "chembl_pref_name": "Beta-lactamase TEM",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P62593"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (TEM-1, n=89)",
+      "uniprot": "P62593"
+    },
+    {
+      "target_chembl_id": "CHEMBL5031",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa (strain ATCC 15692 / PAO1 / 1C / PRS 101 / LMG12228)",
+      "accessions": [
+        "P24735"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (AmpC/PDC, n=68)",
+      "uniprot": "P24735"
+    },
+    {
+      "target_chembl_id": "CHEMBL5094",
+      "chembl_pref_name": "Beta-lactamase SHV-1",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "P0AD64"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (SHV-1, n=2)",
+      "uniprot": "P0AD64"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287604",
+      "chembl_pref_name": "Beta-lactamase OXA-48",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q6XEC0"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (OXA-48, n=1)",
+      "uniprot": "Q6XEC0"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885669",
+      "chembl_pref_name": "Beta-lactamase OXA-23",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q9L4P2"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (OXA-23, n=2)",
+      "uniprot": "Q9L4P2"
+    }
+  ],
+  "dropped": [
+    {
+      "target_chembl_id": "CHEMBL3326",
+      "chembl_pref_name": "Beta-lactamase L1",
+      "chembl_organism": "Stenotrophomonas maltophilia",
+      "accessions": [
+        "P52700"
+      ],
+      "uniprot": "P52700",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase L1 type 3",
+      "uniprot_organism": "Stenotrophomonas maltophilia",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3499",
+      "chembl_pref_name": "Beta-lactamase class C",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "Q59401"
+      ],
+      "uniprot": "Q59401",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3652",
+      "chembl_pref_name": "Beta-lactamase TEM",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "Q6W9J1"
+      ],
+      "uniprot": "Q6W9J1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4840",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Bacteroides fragilis",
+      "accessions": [
+        "P25910"
+      ],
+      "uniprot": "P25910",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Bacteroides fragilis",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5012",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Klebsiella oxytoca",
+      "accessions": [
+        "Q8RT60"
+      ],
+      "uniprot": "Q8RT60",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella oxytoca",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5041",
+      "chembl_pref_name": "Beta-lactamase TEM-125",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q6GWS8"
+      ],
+      "uniprot": "Q6GWS8",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5042",
+      "chembl_pref_name": "Carbapenem-hydrolizing beta-lactamase SFC-1",
+      "chembl_organism": "Serratia fonticola",
+      "accessions": [
+        "Q6JP75"
+      ],
+      "uniprot": "Q6JP75",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Serratia fonticola",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5157",
+      "chembl_pref_name": "Carbapenem-hydrolyzing beta-lactamase SME-3",
+      "chembl_organism": "Serratia marcescens",
+      "accessions": [
+        "Q6PRG8"
+      ],
+      "uniprot": "Q6PRG8",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Serratia marcescens",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5303",
+      "chembl_pref_name": "PER-2 beta-lactamase",
+      "chembl_organism": "Citrobacter freundii",
+      "accessions": [
+        "A2RP81"
+      ],
+      "uniprot": "A2RP81",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Citrobacter freundii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5305",
+      "chembl_pref_name": "Beta-lactamase ACC-4",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "A4ZYU9"
+      ],
+      "uniprot": "A4ZYU9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5309",
+      "chembl_pref_name": "CMT-type beta lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "A5HJU3"
+      ],
+      "uniprot": "A5HJU3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5321",
+      "chembl_pref_name": "Beta lactamase TEM-152",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q09Q13"
+      ],
+      "uniprot": "Q09Q13",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5439",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Bacillus clausii",
+      "accessions": [
+        "A8RR46"
+      ],
+      "uniprot": "A8RR46",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Shouchella clausii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5751",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Bacillus anthracis",
+      "accessions": [
+        "Q93T42"
+      ],
+      "uniprot": "Q93T42",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Bacillus anthracis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5798",
+      "chembl_pref_name": "Beta-lactamase VIM-2",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q9K2N0"
+      ],
+      "uniprot": "Q9K2N0",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL6131",
+      "chembl_pref_name": "Beta-lactamase CTX-M",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q9EXV5"
+      ],
+      "uniprot": "Q9EXV5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL6132",
+      "chembl_pref_name": "Carbapenem-hydrolyzing beta-lactamase KPC",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q9F663"
+      ],
+      "decision": "DROP",
+      "reason": "excluded by rule: KPC-2 (CHEMBL6132) primary target / NDM-1 (CHEMBL1667695)"
+    },
+    {
+      "target_chembl_id": "CHEMBL6146",
+      "chembl_pref_name": "Beta-lactamase VIM-4",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q8KRJ3"
+      ],
+      "uniprot": "Q8KRJ3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075073",
+      "chembl_pref_name": "Beta-lactamase SCO-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "A1E3K9"
+      ],
+      "uniprot": "A1E3K9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075081",
+      "chembl_pref_name": "SHV-5 extended spectrum beta-lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q6REX6"
+      ],
+      "uniprot": "Q6REX6",
+      "decision": "DROP",
+      "reason": "accession Q6REX6 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075159",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q8RLA6"
+      ],
+      "uniprot": "Q8RLA6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Acinetobacter baumannii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075210",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q7WYA8"
+      ],
+      "uniprot": "Q7WYA8",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1169593",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Aeromonas hydrophila",
+      "accessions": [
+        "P26918"
+      ],
+      "uniprot": "P26918",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Aeromonas hydrophila",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1250341",
+      "chembl_pref_name": "Beta-lactamase GES-13",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "D1MIX9"
+      ],
+      "uniprot": "D1MIX9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255121",
+      "chembl_pref_name": "Beta-lactamase SHV-72",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "A0ZX81"
+      ],
+      "uniprot": "A0ZX81",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255122",
+      "chembl_pref_name": "Metallo-beta-lactamase VIM-11",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "C7DTR7"
+      ],
+      "uniprot": "C7DTR7",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Metallo-beta-lactamase VIM-11",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255123",
+      "chembl_pref_name": "Metallo-beta-lactamase VIM-2",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "D1MEN9"
+      ],
+      "uniprot": "D1MEN9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255124",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Pseudomonas stutzeri",
+      "accessions": [
+        "D5JGF6"
+      ],
+      "uniprot": "D5JGF6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Stutzerimonas stutzeri",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255143",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q4F6N3"
+      ],
+      "uniprot": "Q4F6N3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Acinetobacter baumannii",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255144",
+      "chembl_pref_name": "Beta-lactamase SHV-55",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q4TVR4"
+      ],
+      "uniprot": "Q4TVR4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255145",
+      "chembl_pref_name": "Class D beta-lactamase",
+      "chembl_organism": "Brachyspira pilosicoli",
+      "accessions": [
+        "Q50H31"
+      ],
+      "uniprot": "Q50H31",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Brachyspira pilosicoli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255147",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q5U7L7"
+      ],
+      "uniprot": "Q5U7L7",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase VIM-2",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287595",
+      "chembl_pref_name": "GOB-1 metallo-beta-lactamase",
+      "chembl_organism": "Elizabethkingia meningoseptica",
+      "accessions": [
+        "A4GRB7"
+      ],
+      "uniprot": "A4GRB7",
+      "decision": "DROP",
+      "reason": "accession A4GRB7 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287597",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Caulobacter vibrioides",
+      "accessions": [
+        "Q8KKG1"
+      ],
+      "uniprot": "Q8KKG1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Metallo-beta-lactamase",
+      "uniprot_organism": "Caulobacter vibrioides",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287599",
+      "chembl_pref_name": "Beta-lactamase TEM-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q4GY26"
+      ],
+      "uniprot": "Q4GY26",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287601",
+      "chembl_pref_name": "Beta-lactamase VIM-1",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q9XAY4"
+      ],
+      "uniprot": "Q9XAY4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287605",
+      "chembl_pref_name": "Metallo-b-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q840P9"
+      ],
+      "uniprot": "Q840P9",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase VIM-7",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287606",
+      "chembl_pref_name": "Beta-lactamase SHV-11",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q7X575"
+      ],
+      "uniprot": "Q7X575",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287630",
+      "chembl_pref_name": "Beta-lactamase CTX-M-14",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q9L5C7"
+      ],
+      "uniprot": "Q9L5C7",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1293244",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q79MP6"
+      ],
+      "uniprot": "Q79MP6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1293246",
+      "chembl_pref_name": "Beta Lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q932Y6"
+      ],
+      "uniprot": "Q932Y6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1293260",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Salmonella choleraesuis (strain SC-B67)",
+      "accessions": [
+        "Q5J463"
+      ],
+      "uniprot": "Q5J463",
+      "decision": "DROP",
+      "reason": "accession Q5J463 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL1641338",
+      "chembl_pref_name": "Class C beta-lactamase CMY-36",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q48435"
+      ],
+      "uniprot": "Q48435",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1641339",
+      "chembl_pref_name": "PenB class A beta-lactamase",
+      "chembl_organism": "Burkholderia cenocepacia",
+      "accessions": [
+        "B8R6A5"
+      ],
+      "uniprot": "B8R6A5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Burkholderia cenocepacia",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1641350",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q8RL90"
+      ],
+      "uniprot": "Q8RL90",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1641358",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q93LQ9"
+      ],
+      "uniprot": "Q93LQ9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667678",
+      "chembl_pref_name": "Extended-spectrum beta-lactamase CTX-M-53",
+      "chembl_organism": "Salmonella enterica subsp. enterica serovar Westhampton",
+      "accessions": [
+        "Q2XPY6"
+      ],
+      "uniprot": "Q2XPY6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Salmonella enterica subsp. enterica serovar Westhampton",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667679",
+      "chembl_pref_name": "Beta-lactamase CTX-M-16",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q939N4"
+      ],
+      "uniprot": "Q939N4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667680",
+      "chembl_pref_name": "Beta-lactamase CTX-M-27",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q840M4"
+      ],
+      "uniprot": "Q840M4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667689",
+      "chembl_pref_name": "Metallo-beta-lactamase IND-6",
+      "chembl_organism": "Chryseobacterium indologenes",
+      "accessions": [
+        "Q08I33"
+      ],
+      "uniprot": "Q08I33",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Chryseobacterium indologenes",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667690",
+      "chembl_pref_name": "IND-like metallo-beta-lactamase",
+      "chembl_organism": "Chryseobacterium indologenes",
+      "accessions": [
+        "Q6JE29"
+      ],
+      "uniprot": "Q6JE29",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Chryseobacterium indologenes",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667691",
+      "chembl_pref_name": "Metallo-beta-lactamase IND-2",
+      "chembl_organism": "Chryseobacterium indologenes",
+      "accessions": [
+        "Q9F923"
+      ],
+      "uniprot": "Q9F923",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Chryseobacterium indologenes",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667692",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Flavobacterium meningosepticum",
+      "accessions": [
+        "O08498"
+      ],
+      "uniprot": "O08498",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Elizabethkingia meningoseptica",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667693",
+      "chembl_pref_name": "Extended spectrum beta-lactamase CTX-M-71",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "C8YUV9"
+      ],
+      "uniprot": "C8YUV9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667694",
+      "chembl_pref_name": "Beta-lactamase AH27 CTX-M-15",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q2PUH3"
+      ],
+      "uniprot": "Q2PUH3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667695",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "C7C422"
+      ],
+      "decision": "DROP",
+      "reason": "excluded by rule: KPC-2 (CHEMBL6132) primary target / NDM-1 (CHEMBL1667695)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667696",
+      "chembl_pref_name": "Metallo-beta-lactamase VIM-2",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q3Y6Q3"
+      ],
+      "uniprot": "Q3Y6Q3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667697",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q5GN09"
+      ],
+      "uniprot": "Q5GN09",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667700",
+      "chembl_pref_name": "Beta-lactamase ADC-33",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "B2ZTR6"
+      ],
+      "uniprot": "B2ZTR6",
+      "decision": "DROP",
+      "reason": "accession B2ZTR6 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL1697666",
+      "chembl_pref_name": "Extended-spectrum beta-lactamase PER-6",
+      "chembl_organism": "Aeromonas allosaccharophila",
+      "accessions": [
+        "D5HSX5"
+      ],
+      "uniprot": "D5HSX5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Aeromonas allosaccharophila",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744488",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Bacillus cereus",
+      "accessions": [
+        "P14488"
+      ],
+      "uniprot": "P14488",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Bacillus cereus",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744490",
+      "chembl_pref_name": "Beta-lactamase pse-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q2V0Y6"
+      ],
+      "uniprot": "Q2V0Y6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744492",
+      "chembl_pref_name": "Beta lactamase TEM-1",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q7B899"
+      ],
+      "uniprot": "Q7B899",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL2079847",
+      "chembl_pref_name": "Beta-lactamase II",
+      "chembl_organism": "Bacillus anthracis",
+      "accessions": [
+        "Q93T40"
+      ],
+      "uniprot": "Q93T40",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Bacillus anthracis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL2233619",
+      "chembl_pref_name": "Beta-lactamase SHV-95",
+      "chembl_organism": "Citrobacter freundii",
+      "accessions": [
+        "A3FFR5"
+      ],
+      "uniprot": "A3FFR5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Citrobacter freundii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL2233620",
+      "chembl_pref_name": "Extended-spectrum beta-lactamase SHV-48",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q83YP9"
+      ],
+      "uniprot": "Q83YP9",
+      "decision": "DROP",
+      "reason": "accession Q83YP9 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL2364670",
+      "chembl_pref_name": "Beta-lactamase TEM",
+      "chembl_organism": "Bacteria",
+      "accessions": [
+        "P62593"
+      ],
+      "uniprot": "P62593",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase TEM",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "accession P62593 already in pool (dedup; lowest ChEMBL id kept)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3259498",
+      "chembl_pref_name": "Serine beta-lactamase-like protein LACTB, mitochondrial",
+      "chembl_organism": "Mus musculus",
+      "accessions": [
+        "Q9EP89"
+      ],
+      "uniprot": "Q9EP89",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Serine beta-lactamase-like protein LACTB, mitochondrial",
+      "uniprot_organism": "Mus musculus",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not a bacterial enzyme (UniProt domain: Eukaryota)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3308938",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas luteola",
+      "accessions": [
+        "Q670S6"
+      ],
+      "uniprot": "Q670S6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas luteola",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3309038",
+      "chembl_pref_name": "Metallo-beta-lactamase VIM-19",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "D2D9J0"
+      ],
+      "uniprot": "D2D9J0",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3562177",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Aeromonas veronii",
+      "accessions": [
+        "O31272"
+      ],
+      "uniprot": "O31272",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Aeromonas veronii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3562178",
+      "chembl_pref_name": "Beta-lactamase IMP-1",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q8G9Q0"
+      ],
+      "uniprot": "Q8G9Q0",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3562179",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "G8A3U3"
+      ],
+      "uniprot": "G8A3U3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3562180",
+      "chembl_pref_name": "Carbapenem-hydrolyzing beta-lactamase KPC",
+      "chembl_organism": "Klebsiella oxytoca",
+      "accessions": [
+        "Q848S6"
+      ],
+      "uniprot": "Q848S6",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Carbapenem-hydrolyzing beta-lactamase KPC",
+      "uniprot_organism": "Klebsiella oxytoca",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "KPC-family carbapenemase = the research enzyme; benchmark must be a DISTINCT enzyme (extends D-049 exclusion)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3832957",
+      "chembl_pref_name": "Metallo beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q6TUJ4"
+      ],
+      "uniprot": "Q6TUJ4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885662",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Aeromonas hydrophila",
+      "accessions": [
+        "Q44079"
+      ],
+      "uniprot": "Q44079",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Aeromonas hydrophila",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885665",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q53TY8"
+      ],
+      "uniprot": "Q53TY8",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885668",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "D2SSQ3"
+      ],
+      "uniprot": "D2SSQ3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885670",
+      "chembl_pref_name": "Beta-lactamase bla(BEL1)",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q3SAW3"
+      ],
+      "uniprot": "Q3SAW3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105931",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas fluorescens",
+      "accessions": [
+        "D2WFL1"
+      ],
+      "uniprot": "D2WFL1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas fluorescens",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105964",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Serratia marcescens",
+      "accessions": [
+        "P52699"
+      ],
+      "uniprot": "P52699",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase IMP-1",
+      "uniprot_organism": "Serratia marcescens",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295540",
+      "chembl_pref_name": "Beta-lactamase NDM-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "E5KIY2"
+      ],
+      "uniprot": "E5KIY2",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295603",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q4LDF1"
+      ],
+      "uniprot": "Q4LDF1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295613",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q7BB82"
+      ],
+      "uniprot": "Q7BB82",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295635",
+      "chembl_pref_name": "Metallo-beta-lactamase AIM-1",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "B5DCA0"
+      ],
+      "uniprot": "B5DCA0",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Metallo-beta-lactamase AIM-1",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295642",
+      "chembl_pref_name": "Metallo-beta-lactamase NDM-4",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "H6WZS9"
+      ],
+      "uniprot": "H6WZS9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295695",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Bacillus cereus",
+      "accessions": [
+        "P04190"
+      ],
+      "uniprot": "P04190",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Bacillus cereus",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295954",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q9L4R5"
+      ],
+      "uniprot": "Q9L4R5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Acinetobacter baumannii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4296041",
+      "chembl_pref_name": "Beta-lactamase SHV-12",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q7X574"
+      ],
+      "uniprot": "Q7X574",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5223041",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter calcoaceticus",
+      "accessions": [
+        "B5U1R8"
+      ],
+      "uniprot": "B5U1R8",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Acinetobacter calcoaceticus",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5223042",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter nosocomialis",
+      "accessions": [
+        "D3JXP9"
+      ],
+      "uniprot": "D3JXP9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Acinetobacter nosocomialis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5223043",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter pittii",
+      "accessions": [
+        "C7ETQ3"
+      ],
+      "uniprot": "C7ETQ3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Acinetobacter pittii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5465386",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Bacteria",
+      "accessions": [
+        "C7C422"
+      ],
+      "uniprot": "C7C422",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5465387",
+      "chembl_pref_name": "Beta-lactamase VIM-1",
+      "chembl_organism": "Bacteria",
+      "accessions": [
+        "Q8GDC1"
+      ],
+      "uniprot": "Q8GDC1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    }
+  ],
+  "all_rows": [
+    {
+      "target_chembl_id": "CHEMBL2026",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Escherichia coli K-12",
+      "accessions": [
+        "P00811"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (AmpC, n=199)",
+      "uniprot": "P00811"
+    },
+    {
+      "target_chembl_id": "CHEMBL2065",
+      "chembl_pref_name": "Beta-lactamase TEM",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P62593"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (TEM-1, n=89)",
+      "uniprot": "P62593"
+    },
+    {
+      "target_chembl_id": "CHEMBL2725",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "P05364"
+      ],
+      "uniprot": "P05364",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL3326",
+      "chembl_pref_name": "Beta-lactamase L1",
+      "chembl_organism": "Stenotrophomonas maltophilia",
+      "accessions": [
+        "P52700"
+      ],
+      "uniprot": "P52700",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase L1 type 3",
+      "uniprot_organism": "Stenotrophomonas maltophilia",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3499",
+      "chembl_pref_name": "Beta-lactamase class C",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "Q59401"
+      ],
+      "uniprot": "Q59401",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3652",
+      "chembl_pref_name": "Beta-lactamase TEM",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "Q6W9J1"
+      ],
+      "uniprot": "Q6W9J1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4114",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Staphylococcus aureus",
+      "accessions": [
+        "P00807"
+      ],
+      "uniprot": "P00807",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Staphylococcus aureus",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL4314",
+      "chembl_pref_name": "Imipenem-hydrolyzing beta-lactamase",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "P52663"
+      ],
+      "uniprot": "P52663",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Imipenem-hydrolyzing beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL4782",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Proteus vulgaris",
+      "accessions": [
+        "P80298"
+      ],
+      "uniprot": "P80298",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Proteus vulgaris",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL4840",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Bacteroides fragilis",
+      "accessions": [
+        "P25910"
+      ],
+      "uniprot": "P25910",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Bacteroides fragilis",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4951",
+      "chembl_pref_name": "Beta-lactamase OXA-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P13661"
+      ],
+      "uniprot": "P13661",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-1",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5012",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Klebsiella oxytoca",
+      "accessions": [
+        "Q8RT60"
+      ],
+      "uniprot": "Q8RT60",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella oxytoca",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5031",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa (strain ATCC 15692 / PAO1 / 1C / PRS 101 / LMG12228)",
+      "accessions": [
+        "P24735"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (AmpC/PDC, n=68)",
+      "uniprot": "P24735"
+    },
+    {
+      "target_chembl_id": "CHEMBL5041",
+      "chembl_pref_name": "Beta-lactamase TEM-125",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q6GWS8"
+      ],
+      "uniprot": "Q6GWS8",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5042",
+      "chembl_pref_name": "Carbapenem-hydrolizing beta-lactamase SFC-1",
+      "chembl_organism": "Serratia fonticola",
+      "accessions": [
+        "Q6JP75"
+      ],
+      "uniprot": "Q6JP75",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Serratia fonticola",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5094",
+      "chembl_pref_name": "Beta-lactamase SHV-1",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "P0AD64"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (SHV-1, n=2)",
+      "uniprot": "P0AD64"
+    },
+    {
+      "target_chembl_id": "CHEMBL5153",
+      "chembl_pref_name": "Beta-lactamase OXA-58",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q2TR58"
+      ],
+      "uniprot": "Q2TR58",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-58",
+      "uniprot_organism": "Acinetobacter baumannii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5157",
+      "chembl_pref_name": "Carbapenem-hydrolyzing beta-lactamase SME-3",
+      "chembl_organism": "Serratia marcescens",
+      "accessions": [
+        "Q6PRG8"
+      ],
+      "uniprot": "Q6PRG8",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Serratia marcescens",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5303",
+      "chembl_pref_name": "PER-2 beta-lactamase",
+      "chembl_organism": "Citrobacter freundii",
+      "accessions": [
+        "A2RP81"
+      ],
+      "uniprot": "A2RP81",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Citrobacter freundii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5305",
+      "chembl_pref_name": "Beta-lactamase ACC-4",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "A4ZYU9"
+      ],
+      "uniprot": "A4ZYU9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5309",
+      "chembl_pref_name": "CMT-type beta lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "A5HJU3"
+      ],
+      "uniprot": "A5HJU3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5321",
+      "chembl_pref_name": "Beta lactamase TEM-152",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q09Q13"
+      ],
+      "uniprot": "Q09Q13",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5439",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Bacillus clausii",
+      "accessions": [
+        "A8RR46"
+      ],
+      "uniprot": "A8RR46",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Shouchella clausii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5482",
+      "chembl_pref_name": "Beta-lactamase OXA-10",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "P14489"
+      ],
+      "uniprot": "P14489",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-10",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5633",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Bacillus licheniformis",
+      "accessions": [
+        "P00808"
+      ],
+      "uniprot": "P00808",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Bacillus licheniformis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5693",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Serratia marcescens",
+      "accessions": [
+        "P18539"
+      ],
+      "uniprot": "P18539",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Serratia marcescens",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5732",
+      "chembl_pref_name": "Beta-lactamase 1",
+      "chembl_organism": "Bacillus cereus",
+      "accessions": [
+        "P00809"
+      ],
+      "uniprot": "P00809",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase 1",
+      "uniprot_organism": "Bacillus cereus",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5744",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Proteus mirabilis",
+      "accessions": [
+        "P30897"
+      ],
+      "uniprot": "P30897",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Proteus mirabilis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5751",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Bacillus anthracis",
+      "accessions": [
+        "Q93T42"
+      ],
+      "uniprot": "Q93T42",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Bacillus anthracis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5764",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Morganella morganii",
+      "accessions": [
+        "P94958"
+      ],
+      "uniprot": "P94958",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Morganella morganii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5798",
+      "chembl_pref_name": "Beta-lactamase VIM-2",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q9K2N0"
+      ],
+      "uniprot": "Q9K2N0",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5895",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Providencia stuartii",
+      "accessions": [
+        "O69773"
+      ],
+      "uniprot": "O69773",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Providencia stuartii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL5956",
+      "chembl_pref_name": "Beta-lactamase SHV-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P0AD63"
+      ],
+      "uniprot": "P0AD63",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase SHV-1",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL6131",
+      "chembl_pref_name": "Beta-lactamase CTX-M",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q9EXV5"
+      ],
+      "uniprot": "Q9EXV5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL6132",
+      "chembl_pref_name": "Carbapenem-hydrolyzing beta-lactamase KPC",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q9F663"
+      ],
+      "decision": "DROP",
+      "reason": "excluded by rule: KPC-2 (CHEMBL6132) primary target / NDM-1 (CHEMBL1667695)"
+    },
+    {
+      "target_chembl_id": "CHEMBL6146",
+      "chembl_pref_name": "Beta-lactamase VIM-4",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q8KRJ3"
+      ],
+      "uniprot": "Q8KRJ3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075073",
+      "chembl_pref_name": "Beta-lactamase SCO-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "A1E3K9"
+      ],
+      "uniprot": "A1E3K9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075081",
+      "chembl_pref_name": "SHV-5 extended spectrum beta-lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q6REX6"
+      ],
+      "uniprot": "Q6REX6",
+      "decision": "DROP",
+      "reason": "accession Q6REX6 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075159",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q8RLA6"
+      ],
+      "uniprot": "Q8RLA6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Acinetobacter baumannii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075174",
+      "chembl_pref_name": "Beta-lactamase SHV-5",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "P0A3M1"
+      ],
+      "uniprot": "P0A3M1",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase SHV-5",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1075210",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q7WYA8"
+      ],
+      "uniprot": "Q7WYA8",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1169593",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Aeromonas hydrophila",
+      "accessions": [
+        "P26918"
+      ],
+      "uniprot": "P26918",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Aeromonas hydrophila",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1250341",
+      "chembl_pref_name": "Beta-lactamase GES-13",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "D1MIX9"
+      ],
+      "uniprot": "D1MIX9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255121",
+      "chembl_pref_name": "Beta-lactamase SHV-72",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "A0ZX81"
+      ],
+      "uniprot": "A0ZX81",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255122",
+      "chembl_pref_name": "Metallo-beta-lactamase VIM-11",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "C7DTR7"
+      ],
+      "uniprot": "C7DTR7",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Metallo-beta-lactamase VIM-11",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255123",
+      "chembl_pref_name": "Metallo-beta-lactamase VIM-2",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "D1MEN9"
+      ],
+      "uniprot": "D1MEN9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255124",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Pseudomonas stutzeri",
+      "accessions": [
+        "D5JGF6"
+      ],
+      "uniprot": "D5JGF6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Stutzerimonas stutzeri",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255130",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Citrobacter freundii",
+      "accessions": [
+        "P05193"
+      ],
+      "uniprot": "P05193",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Citrobacter freundii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255135",
+      "chembl_pref_name": "Beta-lactamase OXA-7",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P35695"
+      ],
+      "uniprot": "P35695",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-7",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255143",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q4F6N3"
+      ],
+      "uniprot": "Q4F6N3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Acinetobacter baumannii",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255144",
+      "chembl_pref_name": "Beta-lactamase SHV-55",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q4TVR4"
+      ],
+      "uniprot": "Q4TVR4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255145",
+      "chembl_pref_name": "Class D beta-lactamase",
+      "chembl_organism": "Brachyspira pilosicoli",
+      "accessions": [
+        "Q50H31"
+      ],
+      "uniprot": "Q50H31",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Brachyspira pilosicoli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1255147",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q5U7L7"
+      ],
+      "uniprot": "Q5U7L7",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase VIM-2",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287595",
+      "chembl_pref_name": "GOB-1 metallo-beta-lactamase",
+      "chembl_organism": "Elizabethkingia meningoseptica",
+      "accessions": [
+        "A4GRB7"
+      ],
+      "uniprot": "A4GRB7",
+      "decision": "DROP",
+      "reason": "accession A4GRB7 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287597",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Caulobacter vibrioides",
+      "accessions": [
+        "Q8KKG1"
+      ],
+      "uniprot": "Q8KKG1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Metallo-beta-lactamase",
+      "uniprot_organism": "Caulobacter vibrioides",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287599",
+      "chembl_pref_name": "Beta-lactamase TEM-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q4GY26"
+      ],
+      "uniprot": "Q4GY26",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287601",
+      "chembl_pref_name": "Beta-lactamase VIM-1",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q9XAY4"
+      ],
+      "uniprot": "Q9XAY4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287604",
+      "chembl_pref_name": "Beta-lactamase OXA-48",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q6XEC0"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (OXA-48, n=1)",
+      "uniprot": "Q6XEC0"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287605",
+      "chembl_pref_name": "Metallo-b-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q840P9"
+      ],
+      "uniprot": "Q840P9",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase VIM-7",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287606",
+      "chembl_pref_name": "Beta-lactamase SHV-11",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q7X575"
+      ],
+      "uniprot": "Q7X575",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1287630",
+      "chembl_pref_name": "Beta-lactamase CTX-M-14",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q9L5C7"
+      ],
+      "uniprot": "Q9L5C7",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1293244",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q79MP6"
+      ],
+      "uniprot": "Q79MP6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1293246",
+      "chembl_pref_name": "Beta Lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q932Y6"
+      ],
+      "uniprot": "Q932Y6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1293260",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Salmonella choleraesuis (strain SC-B67)",
+      "accessions": [
+        "Q5J463"
+      ],
+      "uniprot": "Q5J463",
+      "decision": "DROP",
+      "reason": "accession Q5J463 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL1641338",
+      "chembl_pref_name": "Class C beta-lactamase CMY-36",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q48435"
+      ],
+      "uniprot": "Q48435",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1641339",
+      "chembl_pref_name": "PenB class A beta-lactamase",
+      "chembl_organism": "Burkholderia cenocepacia",
+      "accessions": [
+        "B8R6A5"
+      ],
+      "uniprot": "B8R6A5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Burkholderia cenocepacia",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1641350",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q8RL90"
+      ],
+      "uniprot": "Q8RL90",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1641358",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q93LQ9"
+      ],
+      "uniprot": "Q93LQ9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667678",
+      "chembl_pref_name": "Extended-spectrum beta-lactamase CTX-M-53",
+      "chembl_organism": "Salmonella enterica subsp. enterica serovar Westhampton",
+      "accessions": [
+        "Q2XPY6"
+      ],
+      "uniprot": "Q2XPY6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Salmonella enterica subsp. enterica serovar Westhampton",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667679",
+      "chembl_pref_name": "Beta-lactamase CTX-M-16",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q939N4"
+      ],
+      "uniprot": "Q939N4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667680",
+      "chembl_pref_name": "Beta-lactamase CTX-M-27",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q840M4"
+      ],
+      "uniprot": "Q840M4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667689",
+      "chembl_pref_name": "Metallo-beta-lactamase IND-6",
+      "chembl_organism": "Chryseobacterium indologenes",
+      "accessions": [
+        "Q08I33"
+      ],
+      "uniprot": "Q08I33",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Chryseobacterium indologenes",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667690",
+      "chembl_pref_name": "IND-like metallo-beta-lactamase",
+      "chembl_organism": "Chryseobacterium indologenes",
+      "accessions": [
+        "Q6JE29"
+      ],
+      "uniprot": "Q6JE29",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Chryseobacterium indologenes",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667691",
+      "chembl_pref_name": "Metallo-beta-lactamase IND-2",
+      "chembl_organism": "Chryseobacterium indologenes",
+      "accessions": [
+        "Q9F923"
+      ],
+      "uniprot": "Q9F923",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Chryseobacterium indologenes",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667692",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Flavobacterium meningosepticum",
+      "accessions": [
+        "O08498"
+      ],
+      "uniprot": "O08498",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Elizabethkingia meningoseptica",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667693",
+      "chembl_pref_name": "Extended spectrum beta-lactamase CTX-M-71",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "C8YUV9"
+      ],
+      "uniprot": "C8YUV9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667694",
+      "chembl_pref_name": "Beta-lactamase AH27 CTX-M-15",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q2PUH3"
+      ],
+      "uniprot": "Q2PUH3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667695",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "C7C422"
+      ],
+      "decision": "DROP",
+      "reason": "excluded by rule: KPC-2 (CHEMBL6132) primary target / NDM-1 (CHEMBL1667695)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667696",
+      "chembl_pref_name": "Metallo-beta-lactamase VIM-2",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q3Y6Q3"
+      ],
+      "uniprot": "Q3Y6Q3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667697",
+      "chembl_pref_name": "Metallo-beta-lactamase",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q5GN09"
+      ],
+      "uniprot": "Q5GN09",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1667700",
+      "chembl_pref_name": "Beta-lactamase ADC-33",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "B2ZTR6"
+      ],
+      "uniprot": "B2ZTR6",
+      "decision": "DROP",
+      "reason": "accession B2ZTR6 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL1697666",
+      "chembl_pref_name": "Extended-spectrum beta-lactamase PER-6",
+      "chembl_organism": "Aeromonas allosaccharophila",
+      "accessions": [
+        "D5HSX5"
+      ],
+      "uniprot": "D5HSX5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Aeromonas allosaccharophila",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1697675",
+      "chembl_pref_name": "Beta-lactamase Toho-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q47066"
+      ],
+      "uniprot": "Q47066",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase Toho-1",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744485",
+      "chembl_pref_name": "Beta-lactamase OXA-2",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "P0A1V9"
+      ],
+      "uniprot": "P0A1V9",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-2",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744486",
+      "chembl_pref_name": "Beta-lactamase OXA-9",
+      "chembl_organism": "Klebsiella aerogenes",
+      "accessions": [
+        "P0A3M4"
+      ],
+      "uniprot": "P0A3M4",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase OXA-9",
+      "uniprot_organism": "Klebsiella aerogenes",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744488",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Bacillus cereus",
+      "accessions": [
+        "P14488"
+      ],
+      "uniprot": "P14488",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Bacillus cereus",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744489",
+      "chembl_pref_name": "Beta-lactamase PSE-4",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "P16897"
+      ],
+      "uniprot": "P16897",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase PSE-4",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744490",
+      "chembl_pref_name": "Beta-lactamase pse-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q2V0Y6"
+      ],
+      "uniprot": "Q2V0Y6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744491",
+      "chembl_pref_name": "Beta-lactamase BRO-1",
+      "chembl_organism": "Moraxella catarrhalis",
+      "accessions": [
+        "Q59514"
+      ],
+      "uniprot": "Q59514",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase BRO-1",
+      "uniprot_organism": "Moraxella catarrhalis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "KEEP",
+      "reason": "reviewed single-protein bacterial serine beta-lactamase"
+    },
+    {
+      "target_chembl_id": "CHEMBL1744492",
+      "chembl_pref_name": "Beta lactamase TEM-1",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q7B899"
+      ],
+      "uniprot": "Q7B899",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL2079847",
+      "chembl_pref_name": "Beta-lactamase II",
+      "chembl_organism": "Bacillus anthracis",
+      "accessions": [
+        "Q93T40"
+      ],
+      "uniprot": "Q93T40",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Bacillus anthracis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL2233619",
+      "chembl_pref_name": "Beta-lactamase SHV-95",
+      "chembl_organism": "Citrobacter freundii",
+      "accessions": [
+        "A3FFR5"
+      ],
+      "uniprot": "A3FFR5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Citrobacter freundii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL2233620",
+      "chembl_pref_name": "Extended-spectrum beta-lactamase SHV-48",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q83YP9"
+      ],
+      "uniprot": "Q83YP9",
+      "decision": "DROP",
+      "reason": "accession Q83YP9 not resolved by EBI Proteins API"
+    },
+    {
+      "target_chembl_id": "CHEMBL2364670",
+      "chembl_pref_name": "Beta-lactamase TEM",
+      "chembl_organism": "Bacteria",
+      "accessions": [
+        "P62593"
+      ],
+      "uniprot": "P62593",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Beta-lactamase TEM",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "accession P62593 already in pool (dedup; lowest ChEMBL id kept)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3259498",
+      "chembl_pref_name": "Serine beta-lactamase-like protein LACTB, mitochondrial",
+      "chembl_organism": "Mus musculus",
+      "accessions": [
+        "Q9EP89"
+      ],
+      "uniprot": "Q9EP89",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Serine beta-lactamase-like protein LACTB, mitochondrial",
+      "uniprot_organism": "Mus musculus",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not a bacterial enzyme (UniProt domain: Eukaryota)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3308938",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas luteola",
+      "accessions": [
+        "Q670S6"
+      ],
+      "uniprot": "Q670S6",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas luteola",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3309038",
+      "chembl_pref_name": "Metallo-beta-lactamase VIM-19",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "D2D9J0"
+      ],
+      "uniprot": "D2D9J0",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3562177",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Aeromonas veronii",
+      "accessions": [
+        "O31272"
+      ],
+      "uniprot": "O31272",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Aeromonas veronii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3562178",
+      "chembl_pref_name": "Beta-lactamase IMP-1",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q8G9Q0"
+      ],
+      "uniprot": "Q8G9Q0",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3562179",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Enterobacter cloacae",
+      "accessions": [
+        "G8A3U3"
+      ],
+      "uniprot": "G8A3U3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Enterobacter cloacae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3562180",
+      "chembl_pref_name": "Carbapenem-hydrolyzing beta-lactamase KPC",
+      "chembl_organism": "Klebsiella oxytoca",
+      "accessions": [
+        "Q848S6"
+      ],
+      "uniprot": "Q848S6",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Carbapenem-hydrolyzing beta-lactamase KPC",
+      "uniprot_organism": "Klebsiella oxytoca",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "KPC-family carbapenemase = the research enzyme; benchmark must be a DISTINCT enzyme (extends D-049 exclusion)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3832957",
+      "chembl_pref_name": "Metallo beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q6TUJ4"
+      ],
+      "uniprot": "Q6TUJ4",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885662",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Aeromonas hydrophila",
+      "accessions": [
+        "Q44079"
+      ],
+      "uniprot": "Q44079",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Aeromonas hydrophila",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885665",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q53TY8"
+      ],
+      "uniprot": "Q53TY8",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885668",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "D2SSQ3"
+      ],
+      "uniprot": "D2SSQ3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885669",
+      "chembl_pref_name": "Beta-lactamase OXA-23",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q9L4P2"
+      ],
+      "decision": "CARRIED_OVER",
+      "reason": "counted in Phase 1.6 (OXA-23, n=2)",
+      "uniprot": "Q9L4P2"
+    },
+    {
+      "target_chembl_id": "CHEMBL3885670",
+      "chembl_pref_name": "Beta-lactamase bla(BEL1)",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "Q3SAW3"
+      ],
+      "uniprot": "Q3SAW3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105931",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Pseudomonas fluorescens",
+      "accessions": [
+        "D2WFL1"
+      ],
+      "uniprot": "D2WFL1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Pseudomonas fluorescens",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105964",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Serratia marcescens",
+      "accessions": [
+        "P52699"
+      ],
+      "uniprot": "P52699",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase IMP-1",
+      "uniprot_organism": "Serratia marcescens",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295540",
+      "chembl_pref_name": "Beta-lactamase NDM-1",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "E5KIY2"
+      ],
+      "uniprot": "E5KIY2",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295603",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Klebsiella pneumoniae",
+      "accessions": [
+        "Q4LDF1"
+      ],
+      "uniprot": "Q4LDF1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295613",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q7BB82"
+      ],
+      "uniprot": "Q7BB82",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295635",
+      "chembl_pref_name": "Metallo-beta-lactamase AIM-1",
+      "chembl_organism": "Pseudomonas aeruginosa",
+      "accessions": [
+        "B5DCA0"
+      ],
+      "uniprot": "B5DCA0",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Metallo-beta-lactamase AIM-1",
+      "uniprot_organism": "Pseudomonas aeruginosa",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295642",
+      "chembl_pref_name": "Metallo-beta-lactamase NDM-4",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "H6WZS9"
+      ],
+      "uniprot": "H6WZS9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295695",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Bacillus cereus",
+      "accessions": [
+        "P04190"
+      ],
+      "uniprot": "P04190",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Bacillus cereus",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295954",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter baumannii",
+      "accessions": [
+        "Q9L4R5"
+      ],
+      "uniprot": "Q9L4R5",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Acinetobacter baumannii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL4296041",
+      "chembl_pref_name": "Beta-lactamase SHV-12",
+      "chembl_organism": "Escherichia coli",
+      "accessions": [
+        "Q7X574"
+      ],
+      "uniprot": "Q7X574",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5223041",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter calcoaceticus",
+      "accessions": [
+        "B5U1R8"
+      ],
+      "uniprot": "B5U1R8",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Acinetobacter calcoaceticus",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5223042",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter nosocomialis",
+      "accessions": [
+        "D3JXP9"
+      ],
+      "uniprot": "D3JXP9",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Acinetobacter nosocomialis",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5223043",
+      "chembl_pref_name": "Beta-lactamase",
+      "chembl_organism": "Acinetobacter pittii",
+      "accessions": [
+        "C7ETQ3"
+      ],
+      "uniprot": "C7ETQ3",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "Beta-lactamase",
+      "uniprot_organism": "Acinetobacter pittii",
+      "mechanism": "serine (class A/C/D)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5465386",
+      "chembl_pref_name": "Metallo-beta-lactamase type 2",
+      "chembl_organism": "Bacteria",
+      "accessions": [
+        "C7C422"
+      ],
+      "uniprot": "C7C422",
+      "reviewed": true,
+      "info_type": "Swiss-Prot",
+      "protein_name": "Metallo-beta-lactamase type 2",
+      "uniprot_organism": "Klebsiella pneumoniae",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "class B metallo-beta-lactamase; wrong mechanism (D-006)"
+    },
+    {
+      "target_chembl_id": "CHEMBL5465387",
+      "chembl_pref_name": "Beta-lactamase VIM-1",
+      "chembl_organism": "Bacteria",
+      "accessions": [
+        "Q8GDC1"
+      ],
+      "uniprot": "Q8GDC1",
+      "reviewed": false,
+      "info_type": "TrEMBL",
+      "protein_name": "beta-lactamase",
+      "uniprot_organism": "Escherichia coli",
+      "mechanism": "metallo (class B)",
+      "decision": "DROP",
+      "reason": "not reviewed (TrEMBL); no substitution (D-049)"
+    }
+  ]
+}

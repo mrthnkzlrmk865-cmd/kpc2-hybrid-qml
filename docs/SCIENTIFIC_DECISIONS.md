@@ -1761,3 +1761,126 @@ None is taken unilaterally.
 **Scope guards hold:** IC50 only, not pooled (D-006); KPC-2 and NDM-1 excluded;
 this is a methods-benchmark feasibility result, not a KPC-2 result, and D-045
 stands. No quantum-advantage claim (D-015).
+
+---
+
+## D-051 — PRE-REGISTERED expanded benchmark candidate pool (written before any count)
+**Status: CONFIRMED (pool pre-registered).** The candidate pool in this entry is
+fixed **before** any candidate's compound count is queried. It is applied
+verbatim in a later, separate step (commit B); the outcome is accepted whatever
+it is. This entry does **not** rewrite D-049; it **extends** the candidate pool
+under the owner's escalation decision (D-035: supersede, do not edit history).
+The D-049 rule, its application note, and D-045 all stand.
+
+### Why (owner escalation decision)
+
+D-049 applied to the original 7-enzyme pool yielded **0 qualifiers** (highest:
+AmpC *E. coli*, 199 < 300). D-049 listed four owner-only options; the owner
+chose a **two-step, pre-registered** path and **rejected endpoint pooling**:
+
+1. **First, expand the candidate pool** with the threshold held fixed (this
+   entry, D-051). Endpoint pooling (adding Ki / combined counting) is
+   **rejected** — D-006 stands, **IC50 remains the only, primary endpoint**.
+2. **Only if the expanded pool still yields 0 qualifiers**, re-derive the
+   threshold from the D-050 protocol parameters (D-052), never from any
+   observed candidate count.
+
+This is a **methods benchmark** selection, **not** a KPC-2 result; D-045 (KPC-2
+CLOSED — NEGATIVE) is untouched.
+
+### What is unchanged from D-049
+
+- **Threshold:** unique usable **IC50** compounds **≥ 300** (the `>= 300` D-005
+  band). Not loosened here.
+- **Endpoint:** **IC50** only, **not pooled** (D-006).
+- **Selection:** highest unique usable IC50 count; **tie-break** the lowest
+  ChEMBL target id (integer after `CHEMBL`).
+- **No qualifier ⇒ none selected**, escalate (here: proceed to D-052 per the
+  owner's step 2).
+- **Identity discipline:** reviewed (Swiss-Prot) single-protein ChEMBL target,
+  correct organism; unresolvable candidates dropped with no substitution.
+- **Exclusions:** class B metallo-β-lactamases; KPC-2 (`CHEMBL6132`); NDM-1
+  (`CHEMBL1667695`). Applied by the same tested rule, `scripts/05_benchmark_select.py`.
+
+### What is expanded — the fixed pool definition
+
+The pool is defined **mechanically** (not by hand-picking) and enumerated
+before counting. Candidates are all ChEMBL **SINGLE PROTEIN** targets whose
+`pref_name` matches the fixed filters {`lactamase`, `cephalosporinase`} on the
+ChEMBL `/target` metadata endpoint (ChEMBL_37), kept iff **all** hold:
+
+1. `target_type = SINGLE PROTEIN`;
+2. exactly one UniProt accession (single-protein identity);
+3. accession resolves in the EBI Proteins API;
+4. reviewed = **Swiss-Prot**;
+5. UniProt organism in domain **Bacteria** (a bacterial enzyme — excludes e.g.
+   the mouse LACTB "β-lactamase-like" protein);
+6. **serine** mechanism (class A/C/D); class B metallo excluded (D-006);
+7. **not** a KPC-family carbapenemase (name contains "KPC") — the benchmark
+   must be a **distinct** enzyme from the research target; this extends D-049's
+   `CHEMBL6132`-only exclusion to the KPC family in any organism (circularity
+   guard; e.g. drops the *K. oxytoca* KPC target `CHEMBL3562180`);
+8. id ∉ {`CHEMBL6132`, `CHEMBL1667695`};
+9. id ∉ the Phase 1.6 six (carried over with their existing counts);
+10. accession not already used by a carried-over or kept candidate (dedup;
+    lowest ChEMBL id kept — e.g. drops `CHEMBL2364670`, which reuses TEM-1's
+    accession P62593 and carries the generic ChEMBL organism "Bacteria").
+
+**Resolution outcome (ChEMBL_37; identity only, no counts):** 122 SINGLE
+PROTEIN β-lactamase targets enumerated → **22 new candidates KEPT**, **6
+carried over** (Phase 1.6), **94 dropped** (73 unreviewed/TrEMBL — the bulk are
+CTX-M variants without a reviewed single-protein entry; 11 class B metallo; 5
+stale/unresolvable accessions; 2 excluded ids KPC-2/NDM-1; 1 accession-dedup
+duplicate; 1 non-bacterial LACTB; 1 KPC-family). Full evidence with provenance
+(URLs, UTC timestamps, HTTP statuses, totals) is in
+`reports/d051_pool_resolution.md` / `.json`.
+
+The **22 new candidates** fixed here (to be counted in commit B):
+
+| # | enzyme / name | ChEMBL target | UniProt | organism |
+|---:|---|---|---|---|
+| 1 | Beta-lactamase | `CHEMBL2725` | P05364 | *Enterobacter cloacae* |
+| 2 | Beta-lactamase | `CHEMBL4114` | P00807 | *Staphylococcus aureus* |
+| 3 | Imipenem-hydrolyzing beta-lactamase | `CHEMBL4314` | P52663 | *Enterobacter cloacae* |
+| 4 | Beta-lactamase | `CHEMBL4782` | P80298 | *Proteus vulgaris* |
+| 5 | Beta-lactamase OXA-1 | `CHEMBL4951` | P13661 | *Escherichia coli* |
+| 6 | Beta-lactamase OXA-58 | `CHEMBL5153` | Q2TR58 | *Acinetobacter baumannii* |
+| 7 | Beta-lactamase OXA-10 | `CHEMBL5482` | P14489 | *Pseudomonas aeruginosa* |
+| 8 | Beta-lactamase | `CHEMBL5633` | P00808 | *Bacillus licheniformis* |
+| 9 | Beta-lactamase | `CHEMBL5693` | P18539 | *Serratia marcescens* |
+| 10 | Beta-lactamase 1 | `CHEMBL5732` | P00809 | *Bacillus cereus* |
+| 11 | Beta-lactamase | `CHEMBL5744` | P30897 | *Proteus mirabilis* |
+| 12 | Beta-lactamase | `CHEMBL5764` | P94958 | *Morganella morganii* |
+| 13 | Beta-lactamase | `CHEMBL5895` | O69773 | *Providencia stuartii* |
+| 14 | Beta-lactamase SHV-1 | `CHEMBL5956` | P0AD63 | *Escherichia coli* |
+| 15 | Beta-lactamase SHV-5 | `CHEMBL1075174` | P0A3M1 | *Klebsiella pneumoniae* |
+| 16 | Beta-lactamase | `CHEMBL1255130` | P05193 | *Citrobacter freundii* |
+| 17 | Beta-lactamase OXA-7 | `CHEMBL1255135` | P35695 | *Escherichia coli* |
+| 18 | Beta-lactamase Toho-1 | `CHEMBL1697675` | Q47066 | *Escherichia coli* |
+| 19 | Beta-lactamase OXA-2 | `CHEMBL1744485` | P0A1V9 | *Escherichia coli* |
+| 20 | Beta-lactamase OXA-9 | `CHEMBL1744486` | P0A3M4 | *Klebsiella aerogenes* |
+| 21 | Beta-lactamase PSE-4 | `CHEMBL1744489` | P16897 | *Pseudomonas aeruginosa* |
+| 22 | Beta-lactamase BRO-1 | `CHEMBL1744491` | Q59514 | *Moraxella catarrhalis* |
+
+**Carried over from Phase 1.6 (not re-queried):** `CHEMBL2026` (AmpC *E. coli*,
+199), `CHEMBL2065` (TEM-1, 89), `CHEMBL5031` (AmpC/PDC, 68), `CHEMBL5094`
+(SHV-1, 2), `CHEMBL3885669` (OXA-23, 2), `CHEMBL1287604` (OXA-48, 1).
+
+**Total selection pool = 22 new + 6 carried = 28 targets.**
+
+### Counting and selection (reuse, do not copy)
+
+Each of the 22 new candidates is retrieved (**IC50**) and run through the
+**same** 12-stage audited count, `scripts/03_feasibility_d005.py` (reused), with
+the confidence filter via the assay join. The full 28-target pool is then
+passed through the tested rule `scripts/05_benchmark_select.py` (reused). The
+result is recorded in a separate application note added **after** this pool was
+committed, so the pool provably preceded the counts.
+
+### Scope guards
+
+- D-015 stands: no quantum-advantage claim arises from the benchmark.
+- D-003/D-006 stand: no pooling; IC50 only; NDM-1 and all class B separate;
+  KPC-2 is never a benchmark of itself.
+- The benchmark target's results are a methods benchmark, never KPC-2 activity;
+  D-045 is unaffected.
