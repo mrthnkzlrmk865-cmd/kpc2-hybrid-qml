@@ -5,6 +5,76 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-15 — Phase 1.8 — D-052 threshold bug fixed (D-054/D-055); benchmark scope made mechanism-neutral (D-056); primary benchmark selected
+
+**Purpose.** The owner flagged a suspected bug in the D-052 threshold
+derivation and asked me to **verify it independently before fixing**, then to
+decide the benchmark scope on the corrected footing.
+
+**Bug — self-verified by reading the code.** In the D-052 version of
+`scripts/06_design_threshold.py`, `n_test = paired_sample_size(mdes_dz, …)` took
+a count of **paired observations** (that function's docstring: "Minimum number
+of pairs", = 42) and summed it into the threshold as if it were the **test-set
+compound count**; separately, `n_repeats` was validated and echoed but **never
+used** in any formula. Repeats and compounds were conflated. The owner was
+right; I confirmed it from the source, not on trust.
+
+**D-054 correction (`265c07b`, pre-registration).** The corrected derivation
+keeps every pre-registered statistic unchanged (power 0.80, dz 0.5, k_min 3 →
+curve {25,50,100}, ρ 0.5, BH α 0.05) and computes **three separate** quantities:
+(a) required repeats **R = 42** — a compute cost, **excluded** from the
+threshold; (b) test set **97** — a newly pre-specified *precision* criterion
+(95% CI half-width ≤ 0.10 on a [0,1] metric, worst-case variance 0.25), not the
+pair formula; (c) training pool **200** = ⌈n_max/ρ⌉. **Threshold = 200 + 97 =
+297.** The script stays blind to real counts; the regression test (70/70) keeps
+the contamination guard and now also asserts the threshold is independent of dz
+(the old bug made it move) and that `n_repeats` affects output. **D-055** records
+that D-050's "10 repeats" detects only dz ≈ 1.02 (large effects) — a
+dataset-independent design flaw; **R = 42** is required.
+
+**D-054 applied (`278e347`).** The corrected 297 was applied to the 28-target
+serine β-lactamase pool with the **unmodified** selection rule: **0/28 qualify**
+(max AmpC *E. coli* 199). The fix *raised* the threshold (242 → 297), and the
+training pool **alone (200) already exceeds 199**, so the STOP does not depend on
+the test-set criterion. The bug fix did not rescue the result; ρ was kept at the
+pre-registered 0.5, **not** bent to 0.75. Evidence:
+`reports/d054_threshold_derivation.md`, `reports/d054_threshold_application.md`.
+
+**D-056 pre-registration (`2f0b5a9`, count-blind, pushed BEFORE counting).** The
+owner ruled the benchmark **need not be a β-lactamase** — the hypothesis is about
+the **method** (D-050). I fixed a candidate set of four recognized single-protein
+IC50 QSAR/ML benchmarks and the selection rule (highest usable IC50 count ≥ 297;
+tie → lowest id; no substitution) **before any count**. Identities were resolved
+count-blind via ChEMBL target detail + EBI Proteins API (all reviewed Swiss-Prot,
+SINGLE PROTEIN, *Homo sapiens*; all HTTP 200, no activity/count request):
+`CHEMBL4822` BACE1, `CHEMBL230` COX-2, `CHEMBL202` DHFR, `CHEMBL220` AChE. hERG
+(`CHEMBL240`) and CA-II (`CHEMBL205`) were excluded a priori on assay/endpoint
+grounds (not by count). Evidence: `reports/d056_benchmark_scope_prereg.md`.
+
+**D-056 applied (`74b56c9`).** Counts queried only after the pre-registration was
+pushed. IC50 activities + assays for all four were retrieved (raw + provenance
+committed) and run through the **unmodified** 12-stage audit; the **unmodified**
+selection ran at ≥ 297. Unique usable IC50 counts: **BACE1 8066, AChE 5712,
+COX-2 4359, DHFR 933** — all qualify. Deterministic highest-count choice:
+**primary methods benchmark = human BACE-1 (`CHEMBL4822`), 8066 compounds**, big
+enough for the full D-050 curve (25…400) with R = 42. AmpC *E. coli* (199) stays
+an exploratory, low-power secondary replication only (D-053). KPC-2 (D-045) and
+28-pool (D-051/D-054) negatives stand and remain reportable. Evidence:
+`reports/d056_benchmark_selection.md`, `reports/d056_feasibility_*.json`.
+
+**Tests.** Full suite re-run (`OMP_NUM_THREADS=1 python -I -B`): **23 pass, 0
+fail**; the 4 PennyLane suites remain the environment rc=77 sentinel (untouched).
+`test_design_threshold.py` 70/70, `test_benchmark_select.py` 20/20. No frozen
+source was modified (only this session's own `06_design_threshold.py` and its
+test).
+
+**What this does not establish.** Nothing here is a model-performance or
+quantum-advantage result (D-015). BACE-1 feasibility is a **data-sufficiency**
+result for a methods benchmark; no model has been trained. Phase 2 may now begin
+on BACE-1.
+
+---
+
 ## 2026-12-15 — Phase 1.7 — benchmark pool expansion (D-051) + design-derived threshold (D-052): still not feasible
 
 **Purpose.** D-049's original 7-enzyme pool gave 0 qualifiers (max AmpC

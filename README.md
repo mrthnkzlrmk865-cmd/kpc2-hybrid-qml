@@ -38,32 +38,44 @@ referred to **visualization** (structure/simulation figures), governed now by
 the figure policy **D-048** (protein images are contextual illustration only,
 never a model input/output, never implying structure-based or wet-lab work).
 
-**The method is exercised on a pre-registered benchmark (D-049/D-050).** Since
-KPC-2 is too small, a separate, data-rich **serine β-lactamase** target is
-selected by a rule written and committed *before* any count was queried
-(`scripts/05_benchmark_select.py`: ≥ 300 unique usable IC50 compounds; highest
-count; tie → lowest ChEMBL id; NDM-1 and class B excluded). The low-data
-hypothesis is then tested by **subsampling** that benchmark (D-050), not by
-using a tiny set. These results are a **methods benchmark**, never presented as
-a KPC-2 result. Nothing here is a model-performance or quantum-advantage result
-(D-015).
+**The method is exercised on a pre-registered benchmark (D-049/D-050/D-056).**
+Since KPC-2 is too small, a separate, data-rich target is selected by a rule
+written and committed *before* any count was queried
+(`scripts/05_benchmark_select.py`: highest unique usable IC50 count among
+qualifiers; tie → lowest ChEMBL id; no substitution). The low-data hypothesis is
+then tested by **subsampling** that benchmark (D-050), not by using a tiny set.
+These results are a **methods benchmark**, never presented as a KPC-2 result.
+Nothing here is a model-performance or quantum-advantage result (D-015).
 
-**Phase 1.7 — benchmark still not feasible; Phase 2+ stays gated.** The owner
-chose a two-step, pre-registered escalation (endpoint pooling rejected; IC50
-stays primary, D-006). Step 1 (**D-051**) expanded the candidate pool
-mechanically to **28** reviewed single-protein serine β-lactamases (22 new + 6
-carried) with the ≥ 300 threshold held fixed: **0 qualified** (max AmpC
-*E. coli* 199; best new candidate *Enterobacter cloacae* AmpC 123). Step 2
-(**D-052**) re-derived the threshold from the D-050 protocol parameters alone
-(auditable `scripts/06_design_threshold.py`, blind to real counts): even a
-minimum-viable run needs **≈ 242** usable compounds, which **exceeds** the best
-available 199, so **no benchmark target is selected** and the decision is
-escalated to the owner. **D-053** pre-registers that any eventual reduced-data
-benchmark may make **comparative (paired hybrid-vs-classical) claims only** —
-never absolute performance — with test-set size and interval width always
-reported (D-015 null results valid). The AmpC mass-unit upper bound (D-044) is
-still 199 (no mass-unit censoring) and is explicitly **not** usable for
-selection.
+**Phase 1.7 — serine β-lactamase benchmark not feasible.** A pre-registered
+two-step escalation (endpoint pooling rejected; IC50 stays primary, D-006).
+Step 1 (**D-051**) expanded the candidate pool mechanically to **28** reviewed
+single-protein serine β-lactamases: **0 qualified** at ≥ 300 (max AmpC
+*E. coli* 199). Step 2 (**D-052**) re-derived the threshold from the D-050
+protocol alone.
+
+**Phase 1.8 — D-052 derivation bug fixed; benchmark scope made mechanism-neutral;
+Phase 2+ unblocked.**
+- **D-054** corrects a bug in `scripts/06_design_threshold.py` (a count of
+  paired *repeats* was mislabelled as test-set *compounds*, and `n_repeats` was
+  never used). The corrected derivation keeps every pre-registered statistic
+  unchanged and reports three separate quantities: required repeats **R = 42**
+  (a compute cost, excluded from the threshold), test set **97** (a pre-specified
+  precision criterion), training pool **200**; **threshold = 297**. The fix
+  *raised* the threshold (242 → 297), so applied to the 28-target pool it still
+  gives **0/28** (max 199; the training pool alone, 200, already exceeds 199):
+  the β-lactamase benchmark search **STOPs**. Test 70/70; the script stays blind
+  to real counts. **D-055** records that D-050's "10 repeats" is a
+  dataset-independent design flaw (only dz ≈ 1.02 detectable); R = 42 is required.
+- **D-056** (owner decision): the hypothesis is about the **method**, so the
+  primary benchmark need not be a β-lactamase. A candidate set of four recognized
+  single-protein IC50 QSAR/ML benchmarks (identity confirmed count-blind, pushed
+  *before* counting) was evaluated by the unchanged audit + selection at ≥ 297.
+  All four qualified; the deterministic highest-count choice is **human BACE-1
+  (`CHEMBL4822`), 8066 unique usable IC50 compounds** — the primary methods
+  benchmark for the D-050 curve (25…400, R = 42). AmpC *E. coli* (199) is kept
+  only as an **exploratory, low-power** secondary replication (D-053). The KPC-2
+  (D-045) and 28-pool (D-051/D-054) negatives stand and remain reportable.
 
 ## D-023 verification — summary and where the evidence lives
 
