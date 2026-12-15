@@ -48,9 +48,25 @@ resolution, retrieval, 12-stage counts, selection) is a **separate** commit, so
 the rule provably precedes the data. (That application, and its result, is
 recorded in the next log edit / commit.)
 
+**Application (separate commit, after the rule was committed).** Six of seven
+candidates resolved to a reviewed single-protein ChEMBL target (ChEMBL target
+search + EBI Proteins API, `www.ebi.ac.uk` only); **CTX-M-15 dropped** (only
+native target `CHEMBL1667694` is TrEMBL/unreviewed; no substitution). Audited
+IC50 counts (12-stage, `03.run` reused): AmpC *E. coli* `CHEMBL2026` **199**,
+TEM-1 `CHEMBL2065` 89, AmpC/PDC `CHEMBL5031` 68, SHV-1 `CHEMBL5094` 2, OXA-23
+`CHEMBL3885669` 2, OXA-48 `CHEMBL1287604` 1. The tested selector
+(`05_benchmark_select.py`) found **0 of 6 at ≥ 300**, so **no target was
+selected**; per the rule the threshold was **not** loosened and the choice is
+**escalated to the owner** (D-049 APPLICATION note; `reports/d005_benchmark_
+selection.md`, `reports/d005_benchmark_targets_resolution.md`). AmpC (199) is in
+the D-005 150–299 band; whether to use it at reduced capacity / lower the
+threshold / broaden the pool is an owner decision, not taken here. Raw
+retrievals + provenance under `data/raw/BENCH_*`. Methods benchmark only; D-045
+stands; D-015 stands.
+
 **Limitations.** The candidate pool is a fixed, mechanism-justified list, not
-exhaustive; a target outside it is not considered without a new entry. Counts,
-when run, will be ChEMBL_37-specific. No model is trained here.
+exhaustive; a target outside it is not considered without a new entry. Counts
+are ChEMBL_37-specific (2026-12-15). No model is trained here.
 
 ---
 

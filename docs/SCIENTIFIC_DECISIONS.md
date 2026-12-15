@@ -1715,3 +1715,49 @@ identity.
    reportable outcome.
 
 No model is trained by this entry; it is the protocol Phase 5/6 must follow.
+
+---
+
+## D-049 APPLICATION (2026-12-15) — result: NO qualifier, escalated to owner
+
+Added **after** the D-049 rule was committed (commit `fb05181`), so the rule
+provably preceded the data. The rule was applied verbatim; the outcome is
+recorded as-is and **not** engineered.
+
+**Candidate resolution.** Six of the seven pre-registered enzymes resolved to a
+reviewed (Swiss-Prot) single-protein ChEMBL target in the correct organism;
+**CTX-M-15 was dropped** because its only native-organism ChEMBL target
+(`CHEMBL1667694`, Q2PUH3) is TrEMBL (unreviewed) — no reviewed single-protein
+CTX-M-15 target was found, and the rule forbids substitution. Full evidence
+(ChEMBL target search + EBI Proteins API, ChEMBL_37) is in
+`reports/d005_benchmark_targets_resolution.md`; raw retrievals and provenance
+are under `data/raw/BENCH_*`.
+
+**Audited IC50 counts** (`scripts/03_feasibility_d005.py`, reused):
+
+| target | enzyme | unique usable IC50 | ≥ 300 |
+|---|---|---:|:---:|
+| `CHEMBL2026` | AmpC *E. coli* | 199 | no |
+| `CHEMBL2065` | TEM-1 *E. coli* | 89 | no |
+| `CHEMBL5031` | AmpC/PDC *P. aeruginosa* | 68 | no |
+| `CHEMBL5094` | SHV-1 *K. pneumoniae* | 2 | no |
+| `CHEMBL3885669` | OXA-23 *A. baumannii* | 2 | no |
+| `CHEMBL1287604` | OXA-48 *K. pneumoniae* | 1 | no |
+
+**Decision (`scripts/05_benchmark_select.py`, the tested rule):** 0 of 6
+candidates reach the pre-registered `>= 300` threshold (highest: AmpC
+*E. coli*, 199). Therefore **no benchmark target is selected**; per D-049 the
+threshold is **not** loosened here and the choice is **escalated to the
+owner** (`reports/d005_benchmark_selection.md`). Phase 2+ stays gated until the
+owner rules.
+
+**Context for the owner (not a decision taken here):** AmpC *E. coli* (199)
+sits in the D-005 `150–299` reduced-capacity band. Options that would require
+an owner decision (each a change to the pre-registered rule): proceed on AmpC
+at reduced capacity with prominent caveats; lower the benchmark threshold to
+the `150–299` band; broaden the candidate pool; or count a different endpoint.
+None is taken unilaterally.
+
+**Scope guards hold:** IC50 only, not pooled (D-006); KPC-2 and NDM-1 excluded;
+this is a methods-benchmark feasibility result, not a KPC-2 result, and D-045
+stands. No quantum-advantage claim (D-015).
