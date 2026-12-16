@@ -20,6 +20,26 @@
       "fact": "At n=6452 the subsample IS the entire training pool (folds 1-4), so there is no subsample-draw randomness; the 45 repeats differ ONLY by the init + inner-split seed.",
       "consequence": "At that point the R=45 spread measures OPTIMIZER/INIT variance, NOT training-subsample variance as at the smaller n. It is a DIFFERENT estimand from the other grid points and must be stated explicitly in reports. The paired Wilcoxon at n=6452 is still a valid paired comparison of the two arms under matched init/inner-split seeds, but it is a comparison of optimization outcomes on a fixed training set, not of low-data subsampling behaviour."
     },
+    "epoch_ceiling_confound_OBSERVED": {
+      "status": "OBSERVED after the arms were run (2026-12-16); NOT pre-registered. A transparency confound; it does NOT change the frozen protocol, the D-064 metric/statistic/criterion, or the MIXED verdict.",
+      "fact": "The 3000-epoch ceiling (D-071) is symmetric as a RULE but asymmetric in EFFECT: the hybrid needs ~2-4x the epochs of the classical control and is cut off by the ceiling; the classical control is never cut off until n=6452. Verified from committed artifacts (mean epochs_run; ceiling-hit = stopped_early==false).",
+      "table": {
+        "25":   {"hybrid_mean_epochs": 1135, "hybrid_ceiling_hit": "3/45",  "classical_mean_epochs": 559,  "classical_ceiling_hit": "0/45"},
+        "50":   {"hybrid_mean_epochs": 1452, "hybrid_ceiling_hit": "5/45",  "classical_mean_epochs": 580,  "classical_ceiling_hit": "0/45"},
+        "100":  {"hybrid_mean_epochs": 1765, "hybrid_ceiling_hit": "10/45", "classical_mean_epochs": 582,  "classical_ceiling_hit": "0/45"},
+        "200":  {"hybrid_mean_epochs": 2197, "hybrid_ceiling_hit": "15/45", "classical_mean_epochs": 665,  "classical_ceiling_hit": "0/45"},
+        "400":  {"hybrid_mean_epochs": 2617, "hybrid_ceiling_hit": "22/45", "classical_mean_epochs": 708,  "classical_ceiling_hit": "0/45"},
+        "6452": {"hybrid_mean_epochs": 2985, "hybrid_ceiling_hit": "42/45", "classical_mean_epochs": 1810, "classical_ceiling_hit": "13/45"}
+      },
+      "interpretation_consequence": "The small margins at n=200 and n=400 are CONFOUNDED/dirty (hybrid cut off 15/45 and 22/45; part of the classical advantage there may be under-training). The large margins at n=25 and n=50 are NOT materially affected (only 3/45 and 5/45 hybrid runs hit the ceiling), so the decisive classical advantage in the scarcest regime is not an epoch-budget artifact.",
+      "lr_one_directional_note": "The pre-registered LR sensitivity is one-directional: both {1e-3, 3e-3} are BELOW the frozen 1e-2. Among the pre-registered tools, only the epoch sensitivity can answer the under-training question. A higher LR was not pre-registered and is NOT added now.",
+      "owner_approved_sensitivity_budget": {
+        "scope": "low grid n in {25,50,100,200,400}; the low-grid narrowing is a documented narrowing WITHIN each sensitivity's scope, not a change to the frozen primary protocol. Rationale: ~85% of compute cost is at n=6452 while the claim under test is in the low-data regime.",
+        "order": ["epochs=5000", "quantum_init {0.005, 0.02}", "LR {1e-3, 3e-3}"],
+        "n6452_at_5000_epochs": "DELIBERATELY NOT RUN (~10 h; a D-073 different estimand; the effect is inside test-set noise and its D-065 bootstrap CI straddles zero). The PR states it was not run and why.",
+        "verdict_rule": "Sensitivities inform interpretation ONLY; they do NOT change the D-064 MIXED verdict, and no result is re-interpreted nor is the criterion relaxed."
+      }
+    },
     "scope_guard": "These are transparency caveats on how each n's number is interpreted. They do NOT change the protocol, the grid, R, the metric, the statistic, or the success criterion. Adjusting any of those after the classical results were seen is forbidden (D-064/D-071 are frozen)."
   },
   "frozen_unchanged": {
