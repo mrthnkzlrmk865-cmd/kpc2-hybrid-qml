@@ -140,6 +140,27 @@ bootstrap sensitivity; **D-066** raises the repeat count to **R = 45** so the
 Wilcoxon primary test carries the power the t-based derivation targeted. Still
 no model trained; test 19/19; full suite green.
 
+**Phase 4 — representation signal gate (D-068); D-067(a) superseded (D-069);
+larger-n option (D-070).** A cheap, pre-registered **representation diagnostic**
+(not a hypothesis test) was added as a mandatory go/no-go before any expensive
+experiment: on the training pool only (train = folds 1,2,3, validation = fold 4,
+**fold 0 never used**), a candidate representation must let the better of
+ridge/random-forest beat the mean predictor by ≥ 5% validation RMSE. It was first
+**independently reproduced** that the D-067(a) fixed **random projection is no
+better than the mean** (RF 1.2078 vs mean 1.2333 — 2.1%, **FAILS** the gate).
+**D-069** therefore supersedes *only* item (a) of D-067: the reduction is now an
+**a-priori, convention-chosen, data-independent** descriptor subset
+{MolWt, MolLogP, TPSA, NumHDonors} (Lipinski Ro5 + Veber; d = 4 = architecture
+F's n = 4; 0 trainable parameters), which **PASSES** the gate (RF 1.1015 vs mean
+1.2333 — **10.68%**); D-067 items (b)–(e) are unchanged. The random-projection
+script and artifact are kept as a historical record of the rejected method.
+**D-070** pre-registers (but does **not** implement) raising n to 8/16 with a
+larger a-priori set if ever needed — gated behind owner approval because it
+changes the frozen architecture and worsens the barren plateau (variance ~2⁻ⁿ).
+No hypothesis test was run; hybrid/classical controls are not trained; D-064's
+primary metric/test/success criterion are unchanged. New test 17/17; full suite
+green. **Phase 5 may now begin on the gate-passing representation.**
+
 ## D-023 verification — summary and where the evidence lives
 
 The PennyLane parity test was corrected (D-023A–D) and then reproduced. It
@@ -223,8 +244,10 @@ data/     raw/ ChEMBL_37 KPC-2 IC50 + Ki retrievals with provenance sidecars
           (D-045; KPC-2 itself has no model-ready dataset — D-005 closed
           negative). processed/ the BENCHMARK (BACE-1) Phase 2-4 artifacts:
           bace1_dataset.csv, bace1_features_*.{npz,npy}, bace1_split.json,
-          bace1_projection_2265to4.npz (D-067 fixed projection), each with a
-          SHA-256 manifest
+          bace1_representation_apriori4.npy (D-069 frozen representation),
+          bace1_projection_2265to4.npz (D-067a random projection, rejected by
+          the D-068 gate, kept as a historical record), each with a SHA-256
+          manifest
 ```
 
 ## Reproducibility

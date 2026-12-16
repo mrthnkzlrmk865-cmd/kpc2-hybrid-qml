@@ -5,6 +5,77 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-16 — Phase 4 — representation signal gate (D-068); D-067(a) random projection fails and is replaced by a-priori descriptors (D-069); larger-n option (D-070)
+
+**Purpose.** PR #37 merged (main @ `03c17e3`). The owner reported that the
+D-067(a) fixed random projection (2265→4) is **no better than the mean
+predictor**, and asked for independent verification before anything else. Then:
+pre-register a permanent representation **signal gate**, fix D-067(a), and
+pre-register a larger-n fallback. **No hypothesis test run; no model trained;
+D-064 primary metric/test/success criterion unchanged; fold 0 never used.**
+
+**Independent verification (first, with my own code).** Training pool only
+(train = folds 1,2,3; validation = fold 4; **fold 0 untouched**, 1614 held out),
+median-impute + StandardScaler fit on train folds only. My numbers vs the
+owner's: mean predictor **1.2333** (exact); random projection ridge 1.2162 / rf
+1.2078 (owner 1.2322 / 1.2333) — both agree it is signal-poor; **4 a-priori
+descriptors** {MolWt, MolLogP, TPSA, NumHDonors} ridge **1.2142** (exact) / rf
+1.1015 (owner 1.1044); full-2265 rf 0.8406 (owner 0.8326). The full-2265 *ridge*
+differed in a first scratch run (1.44) because that run double-standardized and
+z-scored the binary ECFP bits; the committed gate script preps once and leaves
+bits 0/1, giving ridge 0.994 — but full-2265 is only a reference (RF is the
+meaningful one and matches), so the gate decision is unaffected. **Conclusion
+confirmed:** the random projection carries essentially no usable signal; a-priori
+descriptors do.
+
+**Pre-registration (commit `3b3a40f`, pushed before application).**
+- **D-068 — representation signal gate** (`reports/d068_gate_prereg.json`): a
+  cheap go/no-go diagnostic, NOT a hypothesis test. Probes = mean predictor /
+  candidate / full 2265; models = Ridge(α=1) + RF(100, seed 0), fixed; data =
+  training pool only (folds 1,2,3 train / 4 validation), **fold 0 never used**;
+  scaling fit on train folds only. **Pass** = better of {ridge, RF} reduces
+  validation RMSE ≥ **5%** vs the mean predictor, neither worse than the mean.
+  The 5% bar is principled (above split noise, below real-signal level), set not
+  fitted to margins. If a representation fails, Phase 5/6 do not start; results
+  are recorded, never hidden.
+- **D-069 — supersede D-067(a) only.** Replace the random projection with an
+  **a-priori, convention-chosen, data-independent** descriptor subset
+  {MolWt, MolLogP, TPSA, NumHDonors} (Lipinski Ro5 + Veber), d = 4 = architecture
+  F's n = 4, 0 trainable parameters. Items (b)–(e) of D-067 unchanged; selection
+  from convention, not a performance search; proven on the gate then frozen.
+- **D-070 — larger-n option, pre-registered but NOT implemented.** If d = 4 ever
+  passes only narrowly, raise n to 8/16 with a named larger a-priori set. Blocked
+  by: architecture F is frozen (needs owner approval); barren-plateau variance
+  ~2⁻ⁿ worsens; statevector cost 2ⁿ on two cores. Condition + cost only.
+
+**Application (commit `ac0673f`).** `scripts/32_representation_gate.py` runs the
+gate with a hard fold-0 guard. Results (`reports/d068_representation_gate.{md,json}`,
+mean RMSE 1.2333): **a-priori-4 PASSES** — ridge 1.2142 / rf 1.1015, best
+reduction **10.68%**; **random projection FAILS** — ridge 1.2161 / rf 1.2078,
+2.07%; full-2265 RF 0.8406 (reference). The a-priori-4 set is frozen as the
+D-069 representation: `data/processed/bace1_representation_apriori4.npy` (raw
+columns, 0 trainable params, row-aligned) + SHA-256 manifest. The random-
+projection script (`31_reduce_representation.py`) and artifact are **kept** as a
+historical record of the rejected method. Synthetic offline test **17/17** (incl.
+train-only preprocessing / no val leakage, gate threshold edge cases, signal vs
+no-signal probe).
+
+**Evidence / integrity.** Full suite after the changes: **30 pass / 0 fail / 4
+PennyLane rc=77 sentinels**. Frozen contracts (03/05/06/07/20/30/31,
+`src/preprocess`) untouched. D-067 annotated (item (a) superseded, text kept);
+every output carries provenance + SHA-256; the two Phase-1.2/1.3 working docs
+remain untracked. Fold 0 was not loaded anywhere this phase.
+
+**Still unknown / next.** Phase 5 (classical baselines) is now unblocked by the
+gate but NOT started; Phase 6 (hybrid) not started. The D-065 test-set bootstrap
+and D-059/D-061 exclusion sensitivities execute with the training phases. Whether
+the a-priori-4 signal (modest, nonlinear — ridge 1.5% vs RF 10.7%) is enough for
+a meaningful hybrid-vs-classical comparison is itself an open question the gate
+does not answer; D-070 stands by if more capacity is wanted (owner approval).
+No quantum-advantage claim is or will be made (D-015).
+
+---
+
 ## 2026-12-16 — Phase 3 — representation protocol frozen; D-037 resolved (D-067); estimand clarified (D-065); R=42→45 (D-066)
 
 **Purpose.** PR #36 merged (main @ `66e13cd`). Before any training run, freeze

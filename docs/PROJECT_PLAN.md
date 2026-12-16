@@ -28,9 +28,9 @@ molecules are never described as drugs or as validated inhibitors.
 | 0 | Environment, structure, docs | — | **done** |
 | 1 | Target identification + data feasibility | network access to ChEMBL | **done — D-005 CLOSED NEGATIVE** (D-045): KPC-2 ChEMBL_37 retrieved; 5 usable IC50 / 2 Ki compounds, `< 150`; single-target modelling not defensible |
 | 2 | Standardization + dataset construction | **gate MET (D-056) + characterized (D-058)** — human BACE-1 `CHEMBL4822`, 8066 usable IC50 ≥ 297 (D-054) | **done**: `scripts/20_build_dataset.py` → `data/processed/bace1_dataset.csv` (8066 compounds, median pIC50 per D-009; 583 `flag_high_spread` kept per D-059, 517 `cross_assay_disagree_gt1log` kept per D-061) + SHA-256 manifest; D-062 secondary cliffs STRENGTHEN the R6 caveat (128→1723 pairs); test 11/11 + 7/7 |
-| 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | **done**: `scripts/30_featurize.py` → ECFP4 (2048-bit) ⊕ RDKit descriptors, **D = 217 measured** (total dim 2265), row-aligned; 86 NaN / 0 inf; test 20/20. **D-037 RESOLVED (D-067)**: fixed data-independent projection 2265→**4** (`scripts/31_reduce_representation.py`, seed 20260118, 0 trainable params; no trainable encoder); scaling/imputation per-fold in Phase 5; test 19/19 |
+| 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | **done**: `scripts/30_featurize.py` → ECFP4 (2048-bit) ⊕ RDKit descriptors, **D = 217 measured** (total dim 2265); test 20/20. **D-037 RESOLVED (D-067)** with no trainable encoder. Representation reduction: D-067(a) random projection **FAILED the D-068 signal gate** (no better than the mean) → **superseded by D-069**: a-priori Lipinski/Veber descriptors {MolWt, MolLogP, TPSA, NumHDonors}, d=4, 0 trainable params, which **PASSES** (RF 10.68% RMSE reduction). Tests 19/19 + 17/17 |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | **done**: `scripts/40_split.py` materializes the D-064 fixed test set — 5-fold Bemis-Murcko split, test = fold 0 (**1614 compounds**, ordered-ID SHA-256 `503350cb…`), training pool 6452, scaffold leakage **NONE**; test 14/14 |
-| 5 | Classical baselines | Phase 4 fixed folds + representation protocol frozen | not started — metric/statistic FROZEN (D-064, R=45 per D-066, estimand per D-065) and representation protocol FROZEN (D-067) before first training run |
+| 5 | Classical baselines | Phase 4 fixed folds + representation frozen + **D-068 gate passed** | not started — frozen before first run: metric/statistic (D-064, R=45 per D-066, estimand per D-065), representation (D-067 + D-069 a-priori set). **D-068 signal gate PASSED** (a-priori-4, 10.68% > 5%), so Phase 5 is unblocked |
 | 6 | Hybrid quantum-classical model | Phase 5 baselines reported | not started |
 | 7 | Compression ablations (bottleneck / PCA / autoencoder) | Phase 6 stable training | not started |
 | 8 | Barren-plateau + optimization diagnostics | none (dataset-independent) | **partially done** |
@@ -189,6 +189,23 @@ Pearson 0.57), and is shared identically by both arms. The projection is frozen
 in `data/processed/bace1_projection_2265to4.npz` + manifest; protocol in
 `reports/d067_representation_protocol.json`; test 19/19.
 
+**Representation signal gate — D-068, and the D-067(a) fix — D-069 (2026-12-16,
+Phase 4, commits `3b3a40f`/`ac0673f`).** A mandatory, cheap, pre-registered
+**diagnostic** (not a hypothesis test) was added before any expensive experiment:
+on the **training pool only** (train = folds 1,2,3, validation = fold 4,
+**fold 0 never used**), the better of ridge/random-forest must beat the mean
+predictor by ≥ 5% validation RMSE. The D-067(a) **random projection FAILED** it
+(RF 1.2078 vs mean 1.2333 — 2.1%; independently reproduced). **D-069 supersedes
+only item (a)**: an a-priori, convention-chosen, data-independent descriptor set
+{MolWt, MolLogP, TPSA, NumHDonors} (Lipinski Ro5 + Veber; d = 4 = n qubits; 0
+trainable parameters) **PASSES** (RF 1.1015 — 10.68%). D-067 items (b)–(e) stand.
+The random-projection script/artifact are kept as a historical record.
+`scripts/32_representation_gate.py`, `reports/d068_representation_gate.{md,json}`,
+new artifact `data/processed/bace1_representation_apriori4.npy`; test 17/17.
+**D-070** pre-registers (does not implement) a larger-n fallback, gated behind
+owner approval (it changes the frozen architecture and worsens the barren
+plateau, variance ~2⁻ⁿ).
+
 ## Phase 4 — Splits and leakage prevention
 
 5-fold Bemis-Murcko scaffold cross-validation; identical folds for every
@@ -218,6 +235,13 @@ R=42 repeats; subsamples are drawn only from the training pool. Output
 `data/processed/bace1_split.json` + manifest. Synthetic test 14/14.
 
 ## Phase 5 — Classical baselines
+
+**Entry gate (D-068): PASSED.** Phase 5 may begin only once a representation
+clears the D-068 signal gate; the D-069 a-priori descriptor set passed
+(RF 10.68% RMSE reduction over the mean on the training-pool validation fold),
+so the gate is satisfied. Phase 5 uses that frozen representation
+(`bace1_representation_apriori4.npy`) with per-fold scaling (D-067b). Still not
+started here; no model is trained in Phase 4.
 
 Ridge, SVR (RBF), Random Forest, LightGBM/XGBoost, a plain MLP, and — the
 critical control — a **parameter-matched** MLP whose trainable parameter count
