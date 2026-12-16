@@ -161,6 +161,29 @@ No hypothesis test was run; hybrid/classical controls are not trained; D-064's
 primary metric/test/success criterion are unchanged. New test 17/17; full suite
 green. **Phase 5 may now begin on the gate-passing representation.**
 
+**Phase 5 — training protocol frozen for both arms (D-071); PennyLane parity
+re-verified; classical baselines run.** The training protocol was **frozen for
+BOTH arms before either was trained** (D-071, `reports/d071_training_protocol.json`)
+and the freeze was **pushed before the first run**, so one arm's result cannot
+tune the other's protocol. The parameter match at n=4 is **proven, not assumed**
+(verified from `src/quantum/numpy_sim.py`): quantum block 20 + shared readout 5
+= classical block 20 + shared readout 5 = **25 per arm** (the 4 final-layer ω are
+identically inert, D-017/D-018; D-038 is annotated SUPERSEDED-for-n=4). Because
+the a-priori-4 signal is non-linear (D-068), the classical control is non-linear
+by mandate: `Linear(4,2,no-bias)→tanh→Linear(2,4)→tanh` (output in [−1,1]⁴,
+matching ⟨Z_q⟩) → the shared readout. PennyLane 0.45.1 + lightning 0.45.0 were
+installed (pins bounded per D-063) and the four D-042 parity suites **re-verified
+green** (1226 checks, no rc=77 sentinel; `reports/d042_phase5_reverify/`). The
+control + Ridge/RF/mean references were run under the frozen protocol (D-050 grid,
+R=45, subsampling the training pool only, per-subsample scaling, evaluating on the
+fixed test set fold 0 — never used for selection): the 25-param control is worse
+than the mean at n=25 (extreme scarcity, reported as-is), crosses below it ~n=100,
+and **beats the linear ridge by n≥400** (e.g. n=6452: control 1.1267 vs ridge
+1.1847). The **D-071 validity gate PASSES** (control 1.1419 ≤ 1.2142 ridge floor).
+The new control test passes 26/26 (analytic gradient == finite differences to
+1e-10). **The hybrid arm is NOT trained and D-064's paired Wilcoxon test is NOT
+run here — that is Phase 6.** Results: `reports/d071_classical_baselines.*`.
+
 ## D-023 verification — summary and where the evidence lives
 
 The PennyLane parity test was corrected (D-023A–D) and then reproduced. It
