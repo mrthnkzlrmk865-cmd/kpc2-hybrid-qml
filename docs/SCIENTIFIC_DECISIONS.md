@@ -2756,3 +2756,62 @@ frozen n=4 architecture (D-038 annotated).
   test is NOT run in Phase 5 — only the classical control + references. The
   hybrid arm and the paired comparison are Phase 6, after this freeze is pushed.
 - D-064, D-065, D-066, D-067, D-069, D-053, D-015 stand.
+
+---
+
+## D-072 — matched-init confound control elevated to a PRIMARY reported analysis
+**Status: PRE-REGISTERED (2026-12-16), before the hybrid arm is trained.**
+Machine-readable: `reports/d072_d073_prereg.json`. This is an **additional
+analysis only**; it does **not** modify the frozen D-071 primary protocol or the
+frozen D-064 success criterion. Pushed before the hybrid run.
+
+At n=25 and n=50 the 25-parameter classical control is **worse than the mean
+predictor** (1.4575, 1.3087 vs 1.2368, 1.2357 on the fixed test set), so in that
+regime the comparison effectively asks *which arm over-fit less*, and the quantum
+arm's `0.01·randn` near-identity start can act as an implicit regularizer. A
+low-data "win" for the hybrid could then come from the **initialization scale**,
+not the quantum feature map.
+
+The classical small-angle-init sensitivity already pre-registered in D-071 is
+therefore **elevated to a primary confound control**, reported **beside** the
+primary result at every n (not a footnote). Procedure: re-run the classical
+control with `0.01·randn` small-angle init on the block Linear layers (readout
+stays `0.01·randn`, so only the block init scheme changes) under the **identical
+(k,r) seeds, subsamples, inner splits, scaling and optimizer** as the primary,
+and report its RMSE and the hybrid-vs-small-angle-classical paired differences
+next to the hybrid-vs-Glorot-classical ones at every n.
+
+**Pre-registered interpretation rule (written before seeing the hybrid
+results):** if a small-n hybrid advantage over the Glorot-init control
+**disappears** (loses significance *and* shrinks toward zero median difference)
+when the classical control is given the matched small-angle init, that advantage
+is attributed to **initialization scale, not the quantum feature map**, and no
+quantum-favorable claim is made at that n. If it persists under matched init, the
+init-scale confound is ruled out as its sole explanation. The primary classical
+control remains Glorot-init; this cannot change the frozen criterion.
+
+---
+
+## D-073 — estimand caveats for n=25 and n=6452 (recorded, not a correction)
+**Status: PRE-REGISTERED (2026-12-16).** Machine-readable:
+`reports/d072_d073_prereg.json`. Transparency caveats on how each n is
+interpreted; they do **not** change the protocol, grid, R, metric, statistic, or
+success criterion (adjusting any of those after the classical results were seen
+is forbidden — D-064/D-071 are frozen).
+
+- **n=25 inner-validation is 5 compounds.** The 20% inner-val split (D-071, with
+  a ≥4 floor) holds 5 compounds at n=25, so early stopping (patience 200) is
+  governed by a noisy 5-point signal. Both arms carry the **same** disadvantage
+  (identical inner split via matched (k,r) seeds), so the paired test at n=25 is
+  still **valid**, but the n=25 point's interpretation is **weak** and is labelled
+  as such in reports; the overall verdict does not lean on it.
+- **n=6452 has no subsample-draw variance.** At the full-pool size the subsample
+  *is* the entire training pool, so the 45 repeats differ **only** by the
+  init + inner-split seed. The R=45 spread there measures **optimizer/init
+  variance, not training-subsample variance** as at smaller n — a **different
+  estimand**, stated explicitly in reports. The paired Wilcoxon at n=6452 remains
+  a valid paired comparison under matched init/inner-split seeds, but of
+  optimization outcomes on a fixed training set, not of low-data subsampling
+  behaviour.
+
+D-064, D-065, D-066, D-067bcde, D-069, D-071, D-053, D-015 all stand.
