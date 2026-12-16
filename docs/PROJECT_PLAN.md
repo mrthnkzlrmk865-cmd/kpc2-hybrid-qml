@@ -27,7 +27,7 @@ molecules are never described as drugs or as validated inhibitors.
 |---|---|---|---|
 | 0 | Environment, structure, docs | — | **done** |
 | 1 | Target identification + data feasibility | network access to ChEMBL | **done — D-005 CLOSED NEGATIVE** (D-045): KPC-2 ChEMBL_37 retrieved; 5 usable IC50 / 2 Ki compounds, `< 150`; single-target modelling not defensible |
-| 2 | Standardization + dataset construction | **gate MET (D-056): primary benchmark selected — human BACE-1 `CHEMBL4822`, 8066 usable IC50 ≥ 297 (D-054)** | ready to start on the BACE-1 benchmark (methods benchmark, not KPC-2); D-050 curve 25…400, R = 42 (D-055) |
+| 2 | Standardization + dataset construction | **gate MET (D-056) + characterized (D-058)** — human BACE-1 `CHEMBL4822`, 8066 usable IC50 ≥ 297 (D-054) | **ready to build**: construction rules fixed by the pre-registered characterization — random subsampling within the scaffold split (R1), flagged compounds kept in primary + sensitivity (D-059), assay heterogeneity a documented limitation (D-060), activity-cliff RMSE caveat (R6); D-050 curve 25…400, R = 42 (D-055) |
 | 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | designed |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | splitter written + tested |
 | 5 | Classical baselines | Phase 4 fixed folds | not started |
@@ -114,6 +114,21 @@ low-power secondary replication only (**D-053** binds any reduced-data result to
 comparative-only claims). Evidence: `reports/d054_threshold_derivation.md`,
 `reports/d054_threshold_application.md`, `reports/d056_benchmark_scope_prereg.md`,
 `reports/d056_benchmark_selection.md`, `reports/d056_feasibility_*.json`.
+
+**Characterization gate (Phase 1.9, 2026-12-16): PASSED (D-058).** Before any
+dataset is built, BACE-1 was characterized against pre-registered metrics +
+decision rules (`reports/d058_characterization_prereg.json`, fixed before any
+value was seen; applied mechanically by `scripts/07_characterize_benchmark.py`;
+results `reports/d058_bace1_characterization.{md,json}` + figures). Outcome fixes
+the Phase-2 construction choices: **2953** Murcko scaffolds, largest family 1.5%
+→ **random subsampling within the scaffold split** (R1); 583 flagged compounds
+(spread median 1.39 log < 2.0) **kept in primary** under D-009 median aggregation
+with a mandatory exclude-flagged **sensitivity analysis** (**D-059**);
+cross-assay |ΔpIC50| median 0.20 log → assay heterogeneity a **documented
+limitation** (**D-060**); censoring 5.1% (negligible); **128 activity-cliff**
+pairs (2.7% of compounds) → RMSE/R² cliff caveat (R6); years 2002–2025, no
+single-year dominance (temporal split optional). A repository size guard
+(**D-057**) was added without changing the committed-raw policy or history.
 
 Pipeline: parse → cleanup → largest fragment → uncharge → canonical tautomer →
 canonical SMILES, **preserving stereochemistry** (D-008). Original SMILES and

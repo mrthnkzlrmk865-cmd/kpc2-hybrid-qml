@@ -1,0 +1,176 @@
+{
+  "decision_id": "D-058-APPLICATION",
+  "target": "CHEMBL4822 (human BACE-1)",
+  "metrics": {
+    "scaffold_diversity": {
+      "n_compounds": 8066,
+      "n_unique_murcko": 2953,
+      "largest_family_size": 121,
+      "largest_family_share": 0.015001239771881975,
+      "top10_cumulative_share": 0.10166129432184479,
+      "singleton_fraction": 0.23357302256384826
+    },
+    "assay_heterogeneity": {
+      "assays_per_compound": {
+        "n": 8066,
+        "median": 1.0,
+        "p90": 2.0,
+        "max": 27.0,
+        "mean": 1.5271510042152243
+      },
+      "compounds_per_assay": {
+        "n": 698,
+        "median": 7.0,
+        "p90": 35.0,
+        "max": 501.0,
+        "mean": 17.64756446991404
+      },
+      "cross_assay_abs_dpic50": {
+        "n": 3214,
+        "median": 0.19788509135001187,
+        "p90": 1.2456838289500285,
+        "max": 4.8750612633917,
+        "mean": 0.4515251984224399,
+        "n_compounds_ge2_assays": 3214,
+        "frac_gt_1_log": 0.16085874299937772
+      },
+      "coarse_assay_groups": {
+        "biochemical/enzyme": 12721
+      },
+      "n_coarse_assay_groups": 1
+    },
+    "label_noise": {
+      "n_multi_measurement": 3338,
+      "replicate_spread": {
+        "n": 3338,
+        "median": 0.21011346282736643,
+        "p90": 1.3098181059288383,
+        "max": 4.8750612633917,
+        "mean": 0.4800427887726277
+      },
+      "n_flagged": 583,
+      "flagged_fraction": 0.0722787007190677,
+      "flagged_spread": {
+        "n": 583,
+        "median": 1.3928003690196267,
+        "p90": 2.420784195773246,
+        "max": 4.8750612633917,
+        "mean": 1.6229153885839198
+      },
+      "median_to_farthest_replicate_gap_flagged": {
+        "n": 583,
+        "median": 0.8021698788114309,
+        "p90": 1.618526696648808,
+        "max": 4.267171728403014,
+        "mean": 1.0014128628170378
+      }
+    },
+    "pic50_distribution": {
+      "n": 8066,
+      "min": 2.5445460312213717,
+      "max": 10.958607314841775,
+      "mean": 6.739203545067707,
+      "median": 6.838631997765026,
+      "std": 1.2335215380026507,
+      "skewness": -0.17931897727701346,
+      "censoring": {
+        "n_raw_ic50": 13777,
+        "n_censored": 703,
+        "censored_fraction": 0.05102707410902228
+      },
+      "activity_cliffs": {
+        "n_fingerprinted": 8066,
+        "sim_threshold": 0.9,
+        "dvalue_threshold": 2.0,
+        "n_cliff_pairs": 128,
+        "n_compounds_in_cliffs": 214,
+        "frac_compounds_in_cliffs": 0.026531118274237542
+      }
+    },
+    "time_distribution": {
+      "available": true,
+      "year_min": 2002,
+      "year_max": 2025,
+      "n_distinct_years": 24,
+      "max_single_year_compound_share": 0.19985122737416317,
+      "fraction_last_5_years": 0.09980163649888421,
+      "records_per_year": {
+        "2002": 23,
+        "2003": 73,
+        "2004": 79,
+        "2005": 24,
+        "2006": 128,
+        "2007": 238,
+        "2008": 475,
+        "2009": 425,
+        "2010": 764,
+        "2011": 409,
+        "2012": 872,
+        "2013": 682,
+        "2014": 1116,
+        "2015": 1781,
+        "2016": 1593,
+        "2017": 1084,
+        "2018": 571,
+        "2019": 1077,
+        "2020": 214,
+        "2021": 800,
+        "2022": 88,
+        "2023": 121,
+        "2024": 70,
+        "2025": 14
+      },
+      "compounds_per_year": {
+        "2002": 23,
+        "2003": 70,
+        "2004": 67,
+        "2005": 23,
+        "2006": 108,
+        "2007": 188,
+        "2008": 304,
+        "2009": 299,
+        "2010": 684,
+        "2011": 316,
+        "2012": 552,
+        "2013": 488,
+        "2014": 949,
+        "2015": 1612,
+        "2016": 1091,
+        "2017": 921,
+        "2018": 407,
+        "2019": 954,
+        "2020": 164,
+        "2021": 521,
+        "2022": 84,
+        "2023": 118,
+        "2024": 68,
+        "2025": 14
+      }
+    }
+  },
+  "decisions": {
+    "R1_subsampling_mode": "random_within_scaffold_split",
+    "R2_scaffold_diversity_label": "MODERATE_OR_LOW",
+    "R3_assay_policy": "documented_limitation",
+    "R4_flagged_primary": "keep_median",
+    "R5_censoring": "negligible",
+    "R6_activity_cliff_caveat": "record_caveat",
+    "R7_skew": "approx_symmetric",
+    "R8_temporal_split": "optional"
+  },
+  "provenance": {
+    "generated_utc": "2026-12-16T04:27:05Z",
+    "activity_file": "BENCH_BACE1_IC50__20261215T211139Z.json",
+    "assay_file": "BENCH_BACE1_assays__20261215T211316Z.json",
+    "chembl_release": "ChEMBL_37",
+    "frozen_helpers": "src/preprocess/{raw_loader,filters,standardize} (unchanged)",
+    "prereg": "reports/d058_characterization_prereg.json"
+  },
+  "figures": [
+    "reports/figures/d058_bace1_scaffold_families.png",
+    "reports/figures/d058_bace1_pic50_distribution.png",
+    "reports/figures/d058_bace1_replicate_spread.png",
+    "reports/figures/d058_bace1_assays_per_compound.png",
+    "reports/figures/d058_bace1_compounds_per_year.png"
+  ]
+}

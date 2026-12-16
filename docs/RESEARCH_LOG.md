@@ -5,6 +5,78 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-16 — Phase 1.9 — BACE-1 benchmark characterized (D-058); label-noise (D-059) & assay-heterogeneity (D-060) policies; size guard (D-057)
+
+**Purpose.** PR #34 merged (main @ `d69db84`). Before building the Phase-2
+dataset on the selected benchmark (BACE-1, `CHEMBL4822`, 8066 usable IC50), the
+owner required a characterization gate: pre-register the metrics and the
+decision rule for each, **then** measure — never "measure and see".
+
+**Pre-registration (`8d9c0be`, pushed before measuring).**
+- **D-057 size guard** (committed-raw policy and history **unchanged**; measured
+  71 MB `data/raw` tree, `.git` 6.3 MB / size-pack 5.81 MiB / 740 objects,
+  largest file 28.5 MB): before any file-adding commit, no single staged file
+  > 50 MB and projected packed repo ≤ 100 MiB, else STOP and ask.
+- **D-054 annotation** (value kept, label corrected): n_test = 97 is a
+  proportion/variance-0.25 construct, **not** derived for the RMSE/R² metric; it
+  is a conservative convention, conservative for the D-053 paired comparison
+  because shared test molecules make the *difference* more precise than either
+  absolute score.
+- **D-058** fixes five metric groups each with an a-priori rule (R1–R8);
+  machine-readable in `reports/d058_characterization_prereg.json`. **D-059**
+  (label noise) and **D-060** (assay heterogeneity) pre-commit the policies for
+  the 583 flagged and the 1226-assay pooling, before their magnitudes were seen.
+
+**Application (`05f4545`).** `scripts/07_characterize_benchmark.py` (new) reuses
+the frozen preprocessing contracts **unchanged** to rebuild the per-record and
+per-compound frames from the committed raw files (no new retrieval), computes
+the metrics, and applies R1–R8 mechanically. Synthetic offline test 46/46; full
+suite **24 pass / 0 fail**, 4 PennyLane rc=77 sentinels untouched.
+
+Measured values and the branch each rule took:
+- **(a) scaffold** — 2953 Murcko scaffolds; largest family **1.5%** (121
+  compounds), top-10 **10.2%**, singleton fraction 23.4% → **R1
+  random_within_scaffold_split** (no chemotype dominates), R2 MODERATE_OR_LOW.
+- **(b) assay** — assays/compound median 1 (p90 2, max 27); compounds/assay
+  median 7 (max 501); cross-assay |ΔpIC50| for **3214** shared compounds median
+  **0.198** log (p90 1.25; 16.1% exceed 1 log); coarse grouping almost entirely
+  biochemical/enzyme → **R3 documented_limitation** (median ≤ 1.0; D-060).
+- **(c) label noise** — replicate spread median 0.21 log (p90 1.31, max 4.875);
+  the **583** flagged compounds' spread median **1.393** log, median
+  median→farthest-replicate gap 0.802 log → **R4 keep_median**: under D-059 the
+  583 stay in the **primary** set (median aggregation, D-009) with a mandatory
+  exclude-flagged **sensitivity analysis**. (Had the flagged median exceeded 2.0
+  log they would have moved to sensitivity-only; it did not.)
+- **(d) pIC50** — range [2.545, 10.959], mean 6.739, std 1.234, skew −0.179;
+  censoring **5.1%** (703 of 13777 raw IC50, measured pre-filter since the audit
+  drops non-'=' relations) → **R5 negligible**; **128 activity-cliff** pairs
+  (ECFP4 Tanimoto ≥ 0.90, |ΔpIC50| ≥ 2.0) over 214 compounds (2.7%) → **R6
+  record_caveat**; **R7 approx_symmetric**.
+- **(e) time** — 2002–2025, max single-year compound share 0.200 → **R8
+  temporal split optional**; the primary split stays scaffold-based (D-050).
+
+Figures (D-048 category-3, provenance footers): `reports/figures/d058_bace1_*.png`.
+Outputs `reports/d058_bace1_characterization.{md,json}`.
+
+**The 583 flagged and 3338 multi-measurement decision.** Flagged compounds are
+not gross contradictions (median spread 1.39 log, i.e. ~25×, below the 100×
+D-059 exclusion bar), so they stay in the primary set; dropping them would bias
+the set toward easy chemistry and shrink it non-randomly. The exclude-flagged
+sensitivity analysis is committed regardless.
+
+**Assay-heterogeneity finding.** Within-target pooling of 1226 BACE-1 assays is
+defensible: the median shared-compound cross-assay disagreement (0.20 log) sits
+well inside the within-replicate bound; it is recorded as a documented
+limitation (D-060), not a stratification trigger. 16% of shared compounds still
+disagree by > 1 log — noted, but the pre-registered rule keyed on the median.
+
+**What this does not establish.** No model has been trained; these are
+dataset-characterization results (D-015: no performance or quantum-advantage
+claim). Phase 2 (dataset construction) may now begin on BACE-1 with the
+construction choices fixed above.
+
+---
+
 ## 2026-12-15 — Phase 1.8 — D-052 threshold bug fixed (D-054/D-055); benchmark scope made mechanism-neutral (D-056); primary benchmark selected
 
 **Purpose.** The owner flagged a suspected bug in the D-052 threshold
