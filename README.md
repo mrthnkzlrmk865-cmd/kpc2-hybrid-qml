@@ -77,6 +77,24 @@ Phase 2+ unblocked.**
   only as an **exploratory, low-power** secondary replication (D-053). The KPC-2
   (D-045) and 28-pool (D-051/D-054) negatives stand and remain reportable.
 
+**Phase 1.9 — BACE-1 characterized; Phase 2 dataset-construction gate passed.**
+Before building the dataset, the benchmark was characterized against metrics and
+decision rules **pre-registered before any value was seen** (D-058; rules in
+`reports/d058_characterization_prereg.json`, applied mechanically by
+`scripts/07_characterize_benchmark.py`; results in
+`reports/d058_bace1_characterization.{md,json}` + figures). Findings (8066
+compounds): **2953** Murcko scaffolds, largest family only **1.5%** → random
+subsampling within the scaffold split is adequate (no chemotype dominance);
+replicate-spread median **0.21** log and flagged-compound (583) spread median
+**1.39** log (< 2.0) → the 583 flagged stay in the **primary** set under D-009
+median aggregation, with a sensitivity analysis excluding them (**D-059**);
+cross-assay |ΔpIC50| median **0.20** log over 3214 shared compounds → assay
+heterogeneity is a **documented limitation**, not a stratification trigger
+(**D-060**); censoring **5.1%** (negligible); **128 activity-cliff** pairs (2.7%
+of compounds) → recorded as an RMSE/R² caveat; years 2002–2025, no single-year
+dominance. A repository **size guard** (**D-057**) was added (committed-raw
+policy and history unchanged). Phase 2 may now begin on BACE-1.
+
 ## D-023 verification — summary and where the evidence lives
 
 The PennyLane parity test was corrected (D-023A–D) and then reproduced. It
