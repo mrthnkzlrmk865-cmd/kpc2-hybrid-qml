@@ -5,6 +5,97 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-16 — Phase 6 — hybrid arm trained and the D-064 paired test run: **verdict MIXED** (classical wins the low-data grid; a different-estimand pool point goes the other way)
+
+**Purpose.** PR #39 merged (main @ `98136b6`); the frozen D-071 protocol and
+the D-064 metric/statistic/criterion were already in place from Phase 5. This
+phase (a) pre-registers two owner findings that *sharpen interpretation without
+changing the frozen protocol* (D-072, D-073); (b) estimates the compute budget
+before running; (c) trains the hybrid arm under the frozen protocol; (d) runs
+the D-064 paired test exactly as frozen; (e) documents. The result was **not**
+known to any protocol or criterion choice — D-071 and D-064 were frozen and
+pushed in Phase 5, before this arm existed.
+
+**Pre-registration (commit A, `1216a7f`), written before any hybrid result.**
+- **D-072** elevates the classical small-angle-init sensitivity (already in
+  D-071) to a **primary confound control**, reported beside the primary at every
+  n, with a pre-registered interpretation rule: *if a small-n hybrid advantage
+  over the Glorot-init control disappears under matched small-angle init,
+  attribute it to initialization scale, not the quantum feature map.*
+- **D-073** records (does not correct) two estimand caveats: at n=25 the inner
+  validation fold is 5 compounds (noisy early stopping; the paired test stays
+  valid but the label is weak); at n=6452 the subsample is the **whole pool**
+  (no subsample-draw variance — the 45 repeats vary only by init/inner-split
+  seed, so this point measures optimizer/init variance, a **different estimand**
+  from the low-data points).
+
+**Compute budget → owner decision (commit B, `76e9ac9`).** A parameter-shift
+hybrid grid was measured at ≈40 h on 2 cores — unreasonable. Per the standing
+rule I **stopped and asked the owner rather than shortening epochs/repeats/grid.**
+The owner approved an **exact analytic adjoint gradient** as the fast path. I
+built a batch-vectorized architecture-F forward + exact adjoint Jacobian +
+single-sweep reverse-mode VJP (`src/hybrid/vectorized_circuit.py`,
+`src/hybrid/model.py`), and **re-proved parity**: forward vs the frozen
+`ReferenceCircuit` (all 6 archs, ~5e-16) and vs PennyLane (arch F); adjoint ==
+parameter-shift (~6e-16); VJP == cotangent·Jacobian (4.4e-16); full-MSE grad ==
+finite-difference over all 25 params (5.33e-11). The VJP cut the grid to ~7 h;
+the runner was made resumable + 2-worker parallel.
+
+**Hybrid arm (commit C, `6fbd946`; float64 fix `9e95169`).** Trained under the
+frozen D-071 protocol — same (k,r) seeds, subsamples, inner splits, optimizer /
+LR / epochs / early-stop, per-subsample scaling (D-067b), a-priori-4 (D-069) —
+on grid n = [25, 50, 100, 200, 400, 6452], R = 45. **D-071 validity gate applied
+to the hybrid too: RMSE 1.1477 ≤ 1.2142 → PASS** (valid, not skipped).
+Fixed-test (fold 0) RMSE, mean ± sd: 25 → 2.3877 ± 0.5962; 50 → 1.8215 ± 0.3128;
+100 → 1.5249 ± 0.2505; 200 → 1.2963 ± 0.1284; 400 → 1.1891 ± 0.0331;
+6452 → 1.1201 ± 0.0046. Per-compound fold-0 predictions stored at **float64** so
+they reproduce the committed scalar RMSEs exactly (the paired test asserts this
+to 1e-9; float32 storage missed by ~1e-7 and was corrected).
+
+**Paired test — D-064, applied verbatim (commit D, `9948339`).** diff = RMSE_classical
+− RMSE_hybrid (diff > 0 ⇒ hybrid better). Classical fold-0 predictions were
+re-derived under the frozen protocol with identical seeds and verified
+**bit-identical** to the committed baselines at every n.
+
+| n | median diff [95% CI] | dz [95% CI] | q(BH) | D-065 test-boot CI |
+|---:|---|---|---|---|
+| 25 | −0.8339 [−0.9465, −0.6357] | −1.531 [−1.934, −1.287] | 5.1e-13 | [−0.894, −0.755] |
+| 50 | −0.4264 [−0.5425, −0.3646] | −1.618 [−2.040, −1.363] | 3.4e-13 | [−0.490, −0.384] |
+| 100 | −0.2071 [−0.3551, −0.1504] | −1.160 [−1.450, −0.971] | 2.8e-12 | [−0.245, −0.168] |
+| 200 | −0.0770 [−0.1006, −0.0538] | −0.743 [−1.050, −0.550] | 9.6e-08 | [−0.104, −0.056] |
+| 400 | −0.0295 [−0.0425, −0.0184] | −0.905 [−1.292, −0.648] | 9.6e-08 | [−0.049, −0.012] |
+| 6452 | +0.0057 [+0.0047, +0.0078] | +0.895 [+0.676, +1.248] | 2.0e-08 | [−0.009, +0.020] |
+
+**Verdict = MIXED** (significant results in *both* directions; the frozen
+criterion is not re-interpreted). Reading it honestly:
+- Across the entire **low-data grid (n = 25…400)** — the regime the whole study
+  is about — the parameter-matched **classical control is decisively better**:
+  large negative effect sizes, CIs entirely below zero, tiny q-values, and the
+  D-065 test-set bootstrap CIs also entirely negative.
+- At **n = 6452** the hybrid is "better" by **+0.0057 RMSE**. Per D-073 this is a
+  **different estimand** (whole pool, no subsample-draw variance), and its D-065
+  test-set bootstrap CI **straddles zero** [−0.0085, +0.0204] → the pool
+  advantage is not robust to resampling the test compounds. It is reported, not
+  elevated.
+- **D-072 confound control:** there is no small-n hybrid advantage to explain —
+  the small-angle-init control is also MIXED and classical still wins at small n.
+
+**Cheap sensitivities (no hybrid retraining), all MIXED:** D-059 (exclude 142
+high-spread flagged), D-061 (exclude 124 cross-assay > 1 log), D-072
+small-angle, paired-t, BY. The result is stable to these.
+
+**What this does NOT establish / what remains.** The result is **conditional on
+the fixed test set** (D-065), **comparative / per-parameter / low-data only**
+(D-053, D-015); it is a null-to-classical result for *this* architecture pair,
+*this* representation, *this* target — not a general statement about quantum ML.
+The three **retraining sensitivities** pre-registered in D-064 (LR {1e-3, 3e-3},
+epochs {1000, 5000}, quantum init {0.005, 0.02}) each need a full hybrid-grid
+re-run (~28–34 h on 2 cores; epochs=5000 at n=6452 ~12 h alone). Per the
+standing budget rule these were **not** launched unilaterally; the primary
+verdict is in, and this budget is flagged to the owner for a decision.
+
+---
+
 ## 2026-12-16 — Phase 5 — training protocol frozen for BOTH arms (D-071); PennyLane parity re-verified; classical baselines run
 
 **Purpose.** PR #38 merged (main @ `c817102`); the D-068 gate passed on the

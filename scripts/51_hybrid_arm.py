@@ -281,7 +281,10 @@ def main() -> int:
     # extract per-compound fold-0 predictions into a separate .npz (D-065 bootstrap),
     # and strip them from the JSON rows to keep the committed report lean.
     pred_keys = [f"{r['n']}:{r['r']}" for r in rows]
-    pred_arr = np.array([r.get("test_pred", []) for r in rows], dtype=np.float32)
+    # float64: the stored per-compound predictions must reproduce the committed
+    # float64 test RMSEs exactly (the paired test asserts this to 1e-9), so the
+    # D-064 diffs / D-065 bootstrap use the same numbers that generated the arm.
+    pred_arr = np.array([r.get("test_pred", []) for r in rows], dtype=np.float64)
     for rr in rows:
         rr.pop("_key", None)
         rr.pop("test_pred", None)

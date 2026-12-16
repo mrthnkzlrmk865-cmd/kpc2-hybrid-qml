@@ -184,6 +184,33 @@ The new control test passes 26/26 (analytic gradient == finite differences to
 1e-10). **The hybrid arm is NOT trained and D-064's paired Wilcoxon test is NOT
 run here — that is Phase 6.** Results: `reports/d071_classical_baselines.*`.
 
+**Phase 6 — hybrid arm trained and the D-064 paired test run: verdict MIXED.**
+The hybrid arm (architecture F: 20 circuit + 5 shared readout = 25 trainable)
+was trained under the **frozen D-071 protocol** — same (k,r) seeds, subsamples,
+inner splits, optimizer/LR/epochs/early-stop as the classical control — using an
+**owner-approved exact adjoint gradient** fast path that is parity-proven to the
+frozen reference and to PennyLane (~6e-16; FD 5.3e-11). The compute budget was
+estimated first; the parameter-shift path (~40 h) was reported and the owner
+chose the exact-adjoint path (~7 h) rather than shortening the protocol. The
+**D-071 validity gate passes for the hybrid too** (1.1477 ≤ 1.2142). The D-064
+paired test was then applied **verbatim** (two-sided Wilcoxon per n, BH FDR
+α=0.05, Cohen's dz + CI, median diff + bootstrap CI, D-065 test-set bootstrap):
+the **verdict is MIXED**. Across the entire low-data grid n = 25…400 — the
+regime the study is about — the **parameter-matched classical control is
+decisively better** (large negative effect sizes, q ≪ 0.05, D-065 bootstrap CIs
+entirely below zero); at n = 6452 the hybrid is better by only +0.0057 RMSE,
+which per **D-073** is a *different estimand* (whole pool, no subsample-draw
+variance) and whose D-065 test-set bootstrap CI straddles zero, so it is not
+robust. The **D-072** matched small-angle-init control is also MIXED, so there is
+no small-n hybrid advantage to attribute to anything. Cheap sensitivities
+(D-059, D-061, D-072, paired-t, BY) are all MIXED. This is a **conditional
+(D-065), comparative, per-parameter, low-data** result (D-053, D-015) for this
+architecture pair / representation / target — **not** a quantum-advantage or
+quantum-disadvantage claim in general. The three pre-registered **retraining
+sensitivities** (LR, epochs, quantum init) each need a full hybrid re-run
+(~28–34 h) and were **not** launched unilaterally; they are flagged to the owner.
+Results: `reports/d071_hybrid_arm.*`, `reports/d064_paired_test.*`.
+
 ## D-023 verification — summary and where the evidence lives
 
 The PennyLane parity test was corrected (D-023A–D) and then reproduced. It
