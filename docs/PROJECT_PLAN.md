@@ -30,8 +30,8 @@ molecules are never described as drugs or as validated inhibitors.
 | 2 | Standardization + dataset construction | **gate MET (D-056) + characterized (D-058)** — human BACE-1 `CHEMBL4822`, 8066 usable IC50 ≥ 297 (D-054) | **done**: `scripts/20_build_dataset.py` → `data/processed/bace1_dataset.csv` (8066 compounds, median pIC50 per D-009; 583 `flag_high_spread` kept per D-059, 517 `cross_assay_disagree_gt1log` kept per D-061) + SHA-256 manifest; D-062 secondary cliffs STRENGTHEN the R6 caveat (128→1723 pairs); test 11/11 + 7/7 |
 | 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | **done**: `scripts/30_featurize.py` → ECFP4 (2048-bit) ⊕ RDKit descriptors, **D = 217 measured** (total dim 2265); test 20/20. **D-037 RESOLVED (D-067)** with no trainable encoder. Representation reduction: D-067(a) random projection **FAILED the D-068 signal gate** (no better than the mean) → **superseded by D-069**: a-priori Lipinski/Veber descriptors {MolWt, MolLogP, TPSA, NumHDonors}, d=4, 0 trainable params, which **PASSES** (RF 10.68% RMSE reduction). Tests 19/19 + 17/17 |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | **done**: `scripts/40_split.py` materializes the D-064 fixed test set — 5-fold Bemis-Murcko split, test = fold 0 (**1614 compounds**, ordered-ID SHA-256 `503350cb…`), training pool 6452, scaffold leakage **NONE**; test 14/14 |
-| 5 | Classical baselines | Phase 4 fixed folds + representation frozen + **D-068 gate passed** | not started — frozen before first run: metric/statistic (D-064, R=45 per D-066, estimand per D-065), representation (D-067 + D-069 a-priori set). **D-068 signal gate PASSED** (a-priori-4, 10.68% > 5%), so Phase 5 is unblocked |
-| 6 | Hybrid quantum-classical model | Phase 5 baselines reported | not started |
+| 5 | Classical baselines | Phase 4 fixed folds + representation frozen + **D-068 gate passed** | **done**: training protocol **frozen (D-071)** and pushed before any run — n=4 param match **proven** (quantum 20 + readout 5 = classical 20 + readout 5 = 25), symmetric hyperparameters, init-asymmetry sensitivity pre-registered, validity gate (≤1.2142 ridge floor). PennyLane 0.45.1 installed + **D-042 parity re-verified green** (1226 checks). Parameter-matched classical control + Ridge/RF/mean run on D-069 a-priori-4, D-050 grid, **R=45** (`scripts/50_classical_baselines.py`); test 26/26. Control beats ridge by n≥400; **validity gate PASS** (control 1.1419 ≤ 1.2142). Hybrid NOT trained, paired test NOT run (Phase 6) |
+| 6 | Hybrid quantum-classical model | Phase 5 baselines reported + **D-071 frozen & pushed** | not started — unblocked: the training protocol is frozen for BOTH arms and the classical baselines are reported; Phase 6 trains the hybrid arm under the *same* D-071 protocol, applies the same validity gate, then runs D-064's paired Wilcoxon |
 | 7 | Compression ablations (bottleneck / PCA / autoencoder) | Phase 6 stable training | not started |
 | 8 | Barren-plateau + optimization diagnostics | none (dataset-independent) | **partially done** |
 | 8B | Architecture audit + full-readout diagnostics | none (dataset-independent) | **done** (PennyLane parity CONFIRMED later, narrow scope, D-042) |
@@ -240,18 +240,67 @@ R=42 repeats; subsamples are drawn only from the training pool. Output
 clears the D-068 signal gate; the D-069 a-priori descriptor set passed
 (RF 10.68% RMSE reduction over the mean on the training-pool validation fold),
 so the gate is satisfied. Phase 5 uses that frozen representation
-(`bace1_representation_apriori4.npy`) with per-fold scaling (D-067b). Still not
-started here; no model is trained in Phase 4.
+(`bace1_representation_apriori4.npy`) with per-subsample scaling (D-067b).
 
-Ridge, SVR (RBF), Random Forest, LightGBM/XGBoost, a plain MLP, and — the
-critical control — a **parameter-matched** MLP whose trainable parameter count
-equals the hybrid model's. Exact parameter counts are computed and reported.
+**Status: done (2026-12-16).** The training protocol was **frozen before any
+arm was trained (D-071)** and the freeze commit was **pushed before the first
+run**, so one arm's result cannot tune the other's protocol. The critical
+control is a **parameter-matched** MLP whose trainable-parameter count equals
+the hybrid head's; the match is **proven, not assumed** (quantum block 20 +
+shared readout 5 = classical block 20 + shared readout 5 = **25 per arm**;
+`reports/d071_training_protocol.json`, independently verified from
+`src/quantum/numpy_sim.py`). Because the a-priori-4 signal is **non-linear**
+(D-068: ridge 1.5% vs RF 10.7%), a linear control would trivially lose and the
+comparison would be meaningless, so the control is **non-linear by mandate**:
+`Linear(4,2,bias=False) → tanh → Linear(2,4,bias=True) → tanh` (output in
+[−1,1]⁴, matching the ⟨Z_q⟩ range) → the shared readout.
+
+**Results (`scripts/50_classical_baselines.py`, R=45, fixed-test-set RMSE):**
+
+| n | control (25p) | ridge | random forest | mean predictor |
+|---:|---|---|---|---|
+| 25 | 1.4575 | 1.3650 | 1.2769 | 1.2368 |
+| 50 | 1.3087 | 1.2729 | 1.2563 | 1.2357 |
+| 100 | 1.2284 | 1.2233 | 1.2187 | 1.2286 |
+| 200 | 1.1926 | 1.2074 | 1.2006 | 1.2261 |
+| 400 | 1.1559 | 1.1962 | 1.1827 | 1.2242 |
+| 6452 | 1.1267 | 1.1847 | 1.0864 | 1.2223 |
+
+The 25-parameter control is worse than the mean predictor at n=25 (extreme
+scarcity — reported as-is, not hidden), crosses below it around n=100, and by
+n≥400 **beats the linear ridge**, as expected from the non-linear signal. The
+**D-071 validity gate** (control on folds 1,2,3 → fold 4, require RMSE ≤ 1.2142
+ridge floor) **PASSES**: control 1.1419 ≤ 1.2142, and the ridge floor recomputed
+on that split is exactly 1.2142 (reproducing the D-068 pre-registration). The
+control is therefore adequately trained at the largest configuration and the
+Phase-5 baselines are valid.
+
+Also in this phase: PennyLane 0.45.1 + lightning 0.45.0 installed (pins bounded
+per D-063), and the four D-042 parity suites **re-verified green** (1226 checks,
+no rc=77 sentinel) so numpy_sim ↔ PennyLane parity is confirmed before any
+hybrid training (`reports/d042_phase5_reverify/`).
 
 No improvement may be attributed to the quantum layer if a larger parameter
-count or a longer training budget could explain it. A GNN is an optional later
-extension, not a prerequisite.
+count or a longer training budget could explain it. The hybrid arm is **not**
+trained here and D-064's paired Wilcoxon test is **not** run (Phase 6); this
+ordering is what guarantees neither arm's result can tune the other.
 
 ## Phase 6 — Hybrid model
+
+**Entry gate (D-071): PASSED.** The training protocol for BOTH arms is frozen
+(D-071) and pushed, and the Phase-5 classical baselines are reported. Phase 6
+trains the **hybrid arm under the identical D-071 protocol** (same Adam/LR,
+epoch budget, inner-val early stopping, per-subsample scaling, D-050 grid and
+R=45 seeds — matched (k,r) so both arms see the same subsample and inner split,
+only the init scheme differing), applies the **same validity gate** (hybrid on
+folds 1,2,3 → fold 4, require RMSE ≤ 1.2142), and only then runs D-064's
+**paired two-sided Wilcoxon signed-rank** test on the per-seed classical−hybrid
+RMSE differences (with BH FDR across the n grid, Cohen's dz). Any configuration
+whose arm fails the validity gate is declared INVALID, skipped, and reported —
+never silently dropped. The classical control it is compared against is the
+25-parameter tanh/tanh model already run in Phase 5. The hybrid circuit is
+architecture F (n=4, L=2); the parameter match is 20+5 vs 20+5 = 25 per arm,
+proven in D-071.
 
 ```
 input → Linear(d, 256) + ReLU + Dropout(0.2)

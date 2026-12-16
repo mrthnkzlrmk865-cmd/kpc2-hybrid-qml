@@ -5,6 +5,95 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-16 — Phase 5 — training protocol frozen for BOTH arms (D-071); PennyLane parity re-verified; classical baselines run
+
+**Purpose.** PR #38 merged (main @ `c817102`); the D-068 gate passed on the
+D-069 a-priori-4 representation. Freeze the training protocol for BOTH arms
+**before either is trained**, install PennyLane and prove numpy_sim↔PennyLane
+parity goes green, then run the classical control + references under the frozen
+protocol. **The hybrid arm is NOT trained and D-064's paired Wilcoxon test is
+NOT run (Phase 6); the freeze commit was pushed before the first run so one
+arm's result cannot tune the other.**
+
+**Owner findings — independently verified (first, with my own code).**
+- **D-038 is invalid for n=4** (it was written for the old 6-qubit arch). The
+  correct n=4 match, verified from `src/quantum/numpy_sim.py`: the full weight
+  tensor `QuantumLayer(n=4, L=2)` has `3·n·L = 24` slots, of which the 4
+  final-layer ω at indices (1,0,2),(1,1,2),(1,2,2),(1,3,2) have **identically
+  zero gradient** (confirmed by a parameter-shift gradient check across random
+  draws — the architecture-F 2-parameter final layer, D-017/D-018). Trainable
+  quantum block = 24 − 4 = **20**. Classical block
+  `Linear(4,2,bias=False)+Linear(2,4,bias=True)` = 8+12 = **20**. Shared readout
+  `Linear(4,1)` = **5** in both arms. **Per arm = 25; 20+5 == 20+5.** Proven,
+  not assumed.
+- **A non-linear control is mandatory.** The a-priori-4 signal is non-linear
+  (D-068: ridge 1.5% vs RF 10.7% RMSE reduction). A linear control would
+  trivially lose, so the control is `tanh/tanh` with output in [−1,1]⁴ matching
+  the ⟨Z_q⟩ range.
+
+**Protocol freeze (commit `594afc3`, pushed before any training).** D-071
+(`reports/d071_training_protocol.json`, and the full entry in
+SCIENTIFIC_DECISIONS) freezes, identically for both arms: the architectures and
+the proven 25-param match; symmetric hyperparameters (Adam β1 0.9/β2 0.999/ε
+1e-8, LR 1e-2 fixed, full-batch, max 3000 epochs, 20% seeded inner-val early
+stopping patience 200 with best-weight restore, MSE loss, fold 0 never used for
+any stopping/selection); matched (k,r) seeds so both arms see the same subsample
+and inner split, only the init scheme differing (quantum 0.01·randn small-angle,
+classical Glorot, readout 0.01·randn both) — the asymmetry is explicit and an
+init-scale **sensitivity is pre-registered**; and a **validity gate** (train
+folds 1,2,3 → eval fold 4, require RMSE ≤ 1.2142 ridge floor, else that
+configuration is INVALID, skipped, reported). D-064/065/066/067/069 scope
+guards all stand. D-038 annotated SUPERSEDED-for-n=4 (text preserved, D-035).
+
+**PennyLane install + parity (commit `a5a8b35`).** Installed PennyLane 0.45.1 +
+lightning 0.45.0 (numpy stayed 2.4.6, no breakage); pins bounded to
+`>=0.45,<0.46` (D-063 style). The four D-042 parity suites were re-run in the
+installed environment and go **GREEN** (rc=0, not the rc=77 skip sentinel):
+parity 208/208, full-MSE-gradient 144/144, optimizer-trajectory 154/154,
+training-diff 720/720 = **1226 checks** on `lightning.qubit`. Provenance +
+SHA-256 manifest in `reports/d042_phase5_reverify/`. numpy_sim↔PennyLane parity
+is confirmed before any hybrid training is contemplated.
+
+**Classical baselines (commit `9d6b5e1`).** `src/classical/mlp.py` (new,
+non-frozen) implements the 25-param control with pure-NumPy forward, **exact
+analytic backprop** (verified == central finite differences to **1e-10** over
+all 25 params), a from-scratch Adam, and the D-071 early-stopping loop; the
+synthetic/offline/deterministic test passes **26/26**. `scripts/50_classical_baselines.py`
+runs the control + Ridge/RF/mean references on the D-069 a-priori-4
+representation, D-050 grid n=25,50,100,200,400,pool(6452), **R=45**, subsampling
+the training pool (folds 1-4; scaffold-disjoint from fold 0, asserted),
+per-subsample scaling (D-067b), evaluating on the **fixed test set fold 0** (the
+frozen D-064 eval set — used for evaluation, never for selection).
+
+Fixed-test-set RMSE (mean ± sd over R=45):
+
+| n | control (25p) | ridge | random forest | mean predictor |
+|---:|---|---|---|---|
+| 25 | 1.4575 ± 0.1785 | 1.3650 ± 0.1876 | 1.2769 ± 0.0576 | 1.2368 ± 0.0195 |
+| 50 | 1.3087 ± 0.0938 | 1.2729 ± 0.0701 | 1.2563 ± 0.0465 | 1.2357 ± 0.0196 |
+| 100 | 1.2284 ± 0.0514 | 1.2233 ± 0.0294 | 1.2187 ± 0.0335 | 1.2286 ± 0.0119 |
+| 200 | 1.1926 ± 0.0407 | 1.2074 ± 0.0291 | 1.2006 ± 0.0273 | 1.2261 ± 0.0064 |
+| 400 | 1.1559 ± 0.0257 | 1.1962 ± 0.0107 | 1.1827 ± 0.0182 | 1.2242 ± 0.0038 |
+| 6452 | 1.1267 ± 0.0066 | 1.1847 ± 0.0000 | 1.0864 ± 0.0033 | 1.2223 ± 0.0000 |
+
+The 25-param control is **worse than the mean predictor at n=25** (extreme
+scarcity — reported as-is), crosses below it ~n=100, and by n≥400 **beats the
+linear ridge**, consistent with the non-linear signal. **Validity gate: PASS** —
+control on folds 1,2,3 → fold 4 gives RMSE **1.1419 ≤ 1.2142**, and the ridge
+floor recomputed on that split is exactly **1.2142** (reproducing the D-068
+pre-registration). Provenance + SHA-256 manifest in
+`reports/d071_classical_baselines.*`.
+
+**Still unknown / next (Phase 6).** Train the **hybrid arm** under the identical
+D-071 protocol (matched seeds, same validity gate), then — and only then — run
+D-064's paired two-sided Wilcoxon signed-rank test on the per-seed
+classical−hybrid RMSE differences with BH FDR across the n grid and Cohen's dz.
+Whether the 25-param hybrid head beats this 25-param classical control
+per-parameter in the low-data regime is exactly the open question Phase 6
+answers; a null result is valid and reportable (D-015).
+
+---
+
 ## 2026-12-16 — Phase 4 — representation signal gate (D-068); D-067(a) random projection fails and is replaced by a-priori descriptors (D-069); larger-n option (D-070)
 
 **Purpose.** PR #37 merged (main @ `03c17e3`). The owner reported that the

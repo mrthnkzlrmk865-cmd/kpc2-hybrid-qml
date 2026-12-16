@@ -1,0 +1,65 @@
+{
+  "decision_id": "D-071",
+  "kind": "FROZEN training protocol for BOTH arms (classical control + hybrid), frozen before either arm is trained",
+  "status": "FROZEN before any model is trained. Immutable: any change requires a NEW decision entry AND explicit owner approval. Pushed before any training run so one arm's result cannot tune the other.",
+  "scope_guards": {
+    "D-064": "primary metric (RMSE on fixed test set), primary test (two-sided Wilcoxon signed-rank), and success criterion are UNCHANGED by this freeze.",
+    "D-065": "estimand is conditional on the fixed test set; reports say so.",
+    "D-066": "R = 45 repeats.",
+    "D-067bcde": "fixed data-independent representation; subsample-local scaling; trainable-head-only matching; H2 scope; full parameter accounting.",
+    "D-069": "representation = the a-priori 4 descriptors {MolWt, MolLogP, TPSA, NumHDonors}.",
+    "D-053": "comparative claims only.", "D-015": "not a quantum-advantage test; null valid."
+  },
+  "parameter_matching_n4": {
+    "verified_independently_2026_12_16": true,
+    "quantum_block": {
+      "full_weight_tensor": "numpy_sim.QuantumLayer(n=4, L=2).n_params = n_layers*n_qubits*3 = 24",
+      "unobservable_final_layer_omega": "n = 4 weights at (l=L-1, q, k=2) have identically-zero gradient across all <Z_q> and all random draws (D-017; verified: the 4 inactive indices are exactly (1,0,2),(1,1,2),(1,2,2),(1,3,2))",
+      "trainable": "3nL - n = 24 - 4 = 20 (architecture F uses the 2-parameter final layer per D-018, so the 4 inert omega are not parameters at all)"
+    },
+    "classical_block": {
+      "layers": "Linear(4,2,bias=False) + Linear(2,4,bias=True)",
+      "count": "4*2 + (2*4 + 4) = 8 + 12 = 20"
+    },
+    "shared_readout": "Linear(4,1) = 4 weights + 1 bias = 5, identical structure in BOTH arms",
+    "per_arm_total_trainable": 25,
+    "equality": "quantum 20 + readout 5 = 25 == classical 20 + readout 5 = 25"
+  },
+  "architectures": {
+    "input": "the D-069 a-priori 4 descriptors {MolWt, MolLogP, TPSA, NumHDonors}, scaled WITHIN the training subsample (D-067b): subsample-train median impute + StandardScaler, applied unchanged to the evaluation set.",
+    "quantum_arm": "AngleEmbedding(4 features, RY) -> architecture F circuit (n=4, L=2, data-reuploading): Rot(phi,theta,omega) per qubit per non-final layer, 2-parameter final layer RZ(phi)+RY(theta) (no trailing omega, D-018), CNOT ring per layer; measure <Z_q> for all 4 qubits (local full readout, D-027); trainable circuit params = 20. Shared readout Linear(4,1) maps the 4 expectations to the pIC50 prediction.",
+    "classical_arm": "the SAME 4 scaled descriptors -> Linear(4,2,bias=False) -> tanh -> Linear(2,4,bias=True) -> tanh (output in [-1,1]^4, matching the <Z_q> range of the quantum arm, D-038 tanh/tanh requirement) -> the SAME shared readout Linear(4,1). Trainable block = 20.",
+    "why_nonlinear_control": "the a-priori-4 signal is non-linear (D-068: ridge 1.5% vs RF 10.7% RMSE reduction). A LINEAR control would trivially lose and the comparison would be meaningless; the tanh/tanh block gives the classical arm genuine non-linear capacity matched in trainable parameters to the quantum block."
+  },
+  "symmetric_hyperparameters": {
+    "applies_identically_to_both_arms": true,
+    "optimizer": "Adam (beta1=0.9, beta2=0.999, eps=1e-8)",
+    "learning_rate": "1e-2, FIXED (no per-subsample LR search), identical for both arms; an LR sensitivity at {1e-3, 3e-3} is pre-registered below.",
+    "batching": "full-batch gradient descent (the subsamples are small); no shuffling, so batch order is deterministic and identical.",
+    "epoch_budget": "max 3000 epochs.",
+    "early_stopping": "on an inner-validation split = 20% of the training subsample (seeded; at least 4 compounds held in inner-val), patience 200 epochs on inner-val MSE, restore the best-inner-val weights. The inner split uses ONLY the training subsample; the fixed test set (fold 0) is never used for any stopping or selection decision.",
+    "loss": "mean squared error on pIC50 (its root is the D-064 primary metric).",
+    "hyperparameter_search_rule": "there is no per-subsample hyperparameter search in the primary protocol (fixed LR). If any search were ever added, it would run ONLY in an inner-validation split of the training subsample, identically for both arms, never on the training pool at large and never on fold 0."
+  },
+  "init": {
+    "quantum": "circuit weights ~ 0.01 * N(0,1) (D-011 small-angle, near-identity start).",
+    "classical": "Glorot/Xavier uniform for the two Linear layers.",
+    "readout_both_arms": "0.01 * N(0,1).",
+    "asymmetry_note": "the init schemes differ because the parametrizations differ (angles vs linear weights); D-038 is aware of this. It is an asymmetry, so an init-scale SENSITIVITY is pre-registered, not hidden.",
+    "seeding": "subsample draw seed = BASE_SEED 20260116 + 1000*k + r (D-064 formula; k = n-grid index, r = repeat 0..44). Model-init + inner-split seed = INIT_BASE 20260201 + 1000*k + r, matched (k,r) across both arms so they see the SAME subsample and SAME inner split; only the init scheme differs."
+  },
+  "validity_gate": {
+    "definition": "At the largest training size, train the arm with this frozen protocol on folds 1,2,3 and evaluate on fold 4 (exactly the D-068 validation split), and require its validation RMSE <= 1.2142 (the ridge floor on the a-priori-4 representation, D-068). If an arm fails, it is under-trained: that arm's comparison is declared INVALID at that configuration, skipped, and reported (never silently dropped).",
+    "threshold": 1.2142,
+    "threshold_source": "the ridge-regression validation RMSE on the a-priori-4 representation, folds 1,2,3 train / fold 4 validation (D-068 gate result).",
+    "rationale": "ridge on the same 4 features is a trivial-to-fit linear baseline. A correctly trained 25-parameter non-linear control (or hybrid) given the full training-pool folds must at least match it; failing to do so means the optimizer/epoch budget did not fit the model, so any comparison at that configuration reflects a training failure, not a representational or architectural difference.",
+    "applies_to": "the classical control in Phase 5 (this phase) and, identically, the hybrid arm in Phase 6."
+  },
+  "sensitivity_analyses_preregistered": [
+    "learning rate in {1e-3, 3e-3} (vs the 1e-2 primary), applied identically to both arms",
+    "epoch budget in {1000, 5000} (vs 3000 primary)",
+    "quantum init scale in {0.005, 0.02} (vs 0.01 primary) — for the hybrid arm in Phase 6",
+    "classical init scheme: small-angle 0.01*N(0,1) instead of Glorot (to test whether the init asymmetry itself drives any difference)"
+  ],
+  "not_in_this_phase": "The HYBRID arm is NOT trained and D-064's paired Wilcoxon test is NOT run in Phase 5. Only the classical control and reference baselines run (Phase 5). The hybrid arm and the paired comparison are Phase 6, after this freeze is committed and pushed. This ordering guarantees neither arm's result can tune the other's protocol."
+}

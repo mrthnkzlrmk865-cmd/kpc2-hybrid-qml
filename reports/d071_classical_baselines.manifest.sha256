@@ -1,0 +1,12 @@
+{
+  "generated_utc": "2026-12-16T13:40:50Z",
+  "d071_classical_baselines.json": "216abff3b1e5a46c6bf6ad9f7ab14b01070eaa02689992cefe243ec8d7490cc6",
+  "d071_classical_baselines.md": "c16a3f3893a3f1751752c6685cf2d6301988fda92b769dd3a811a8dd3834b118",
+  "inputs": {
+    "bace1_dataset.csv": "3481eaba9a87f02f4b88d3646ae230b85afc7a3de443caa9c4430cffee1b39af",
+    "bace1_representation_apriori4.npy": "2fe02795343bbc4724994b4413500ebf8dd2188094729606e332129f18a4dc3e",
+    "bace1_split.json": "237c6de27375443bb2c53047f1abfc34ffe8bcf248aaf7b76ada1bcc76d5cbd5",
+    "src/classical/mlp.py": "2ee308ee962387f0b811f2708bb5275d4ec25f73f499b03260f81643561888b2",
+    "scripts/50_classical_baselines.py": "52b443621b25d5d5a9691aa08825f67867268f44d8c36d27b2d098a1f3be9db0"
+  }
+}
