@@ -1,13 +1,13 @@
 {
-  "generated_utc": "2026-12-16T20:43:50Z",
-  "d071_hybrid_arm.json": "6698916ae1805b8de3bab11b4853fd157298596aec3a54a9e448b4a2635f9d65",
+  "generated_utc": "2026-12-16T20:47:54Z",
+  "d071_hybrid_arm.json": "9ba460034f1d300ed4354a765568191e0002541c93da81d5fc5826bf7997afa3",
   "d071_hybrid_arm.md": "50ea8cd23f3d53c9cfe10ec21c9f0fca443d68671bed43e0b5c2c30b7ae23eca",
-  "d071_hybrid_fold0_predictions.npz": "cadb4764d52001b79df22243136050838ff0483002ea0b467afe104a185d7503",
+  "d071_hybrid_fold0_predictions.npz": "b43104927a710904d9990967105a092ac697824e484e40d3167f6b16188d4fb9",
   "inputs": {
     "bace1_representation_apriori4.npy": "2fe02795343bbc4724994b4413500ebf8dd2188094729606e332129f18a4dc3e",
     "bace1_split.json": "237c6de27375443bb2c53047f1abfc34ffe8bcf248aaf7b76ada1bcc76d5cbd5",
     "src/hybrid/model.py": "1c1f0a356cf65f4dcbbcb379f3920add020e40a510897999a9be5716109abf96",
     "src/hybrid/vectorized_circuit.py": "0099a0162e9ecd331904fbb1ce6758eaf86c56686ff3dd348f995c862d77a939",
-    "scripts/51_hybrid_arm.py": "eee13f77addd46c38dfea4509027f8792d7184690b4315c52a0cca93bc45e7e6"
+    "scripts/51_hybrid_arm.py": "141a074ab222d62343ae7050c693870e7daf0c9a1b5ea6452b7881d59b7a3637"
   }
 }

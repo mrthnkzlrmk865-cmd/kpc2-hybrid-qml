@@ -1,6 +1,6 @@
 {
   "artifact": "D-071/Phase-6 hybrid arm (architecture F n=4/L=2, 25 trainable params)",
-  "generated_utc": "2026-12-16T20:43:50Z",
+  "generated_utc": "2026-12-16T20:47:54Z",
   "protocol_freeze": "reports/d071_training_protocol.json",
   "representation": "D-069 a-priori 4 descriptors",
   "representation_sha256": "2fe02795343bbc4724994b4413500ebf8dd2188094729606e332129f18a4dc3e",
