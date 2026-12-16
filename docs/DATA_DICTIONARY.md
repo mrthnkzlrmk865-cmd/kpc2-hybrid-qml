@@ -308,4 +308,24 @@ on the n training compounds in Phase 5 and is **not** part of this artifact.
 `bace1_projection.manifest.json` carries provenance, the SHA-256, and a
 diagnostic summary (reduced dimension, sparsity, and a pairwise-distance
 information-loss indicator — for d = 4 the loss is large and reported honestly,
-shared by both arms).
+shared by both arms). **Superseded by D-069 (2026-12-16):** this random
+projection failed the D-068 representation signal gate (no better than the mean
+predictor), so it is NOT the representation Phase 5/6 uses. It is kept only as a
+historical record of the rejected method; see
+`bace1_representation_apriori4.npy` below.
+
+## `data/processed/bace1_representation_apriori4.npy` — Phase-4 frozen representation (D-069)
+
+Built by `scripts/32_representation_gate.py`. A `float32` matrix of shape
+`(8066, 4)`: the four **a-priori, convention-chosen** RDKit descriptors that
+replace the rejected random projection — in frozen order **MolWt, MolLogP, TPSA,
+NumHDonors** (Lipinski Rule of Five + Veber). Row i aligns with row i of
+`bace1_dataset.csv`. Values are the **raw** descriptor values (with `NaN` where a
+descriptor was non-finite); **no scaling or imputation is applied in this file** —
+median imputation + StandardScaler are fit **within each training subsample** in
+Phase 5 (D-067b). The selection has **0 trainable parameters** and **no data
+dependence** (it comes from convention, not a performance search), and it
+**passes** the D-068 gate (better model ≥ 5% validation-RMSE reduction over the
+mean predictor; see `reports/d068_representation_gate.{md,json}`). d = 4 matches
+architecture F's n = 4 qubits (one feature per qubit). Provenance, descriptor
+indices and SHA-256 in `bace1_representation_apriori4.manifest.json`.
