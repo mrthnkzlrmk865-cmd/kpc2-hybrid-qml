@@ -2519,9 +2519,21 @@ count; the primary test is unchanged.
 ---
 
 ## D-067 — Representation protocol: resolve D-037 with a fixed, data-independent reduction
-**Status: FROZEN (2026-12-16), before any training run. CRITICAL.** Full
-machine-readable text: `reports/d067_representation_protocol.json`. Resolves
+**Status: FROZEN (2026-12-16); item (a) SUPERSEDED by D-069 (2026-12-16).**
+Full machine-readable text: `reports/d067_representation_protocol.json`. Resolves
 **D-037** (encoder-size risk).
+
+> **Annotation — D-069 (2026-12-16) supersedes ONLY item (a) below.** A
+> representation signal gate (D-068) found that the item-(a) fixed **random
+> projection** 2265→4 is no better than the mean predictor (independently
+> reproduced; see `reports/d068_representation_gate.json`): it fails the gate.
+> D-069 replaces the reduction method with an **a-priori, convention-chosen,
+> data-independent descriptor subset** (still d=4, still 0 trainable parameters,
+> still data-independent). **Items (b), (c), (d) and (e) of D-067 stand unchanged**
+> — only the way the 4 numbers fed to the circuit are produced changes. The
+> random-projection artifact `bace1_projection_2265to4.npz` and
+> `scripts/31_reduce_representation.py` are kept as a historical record of the
+> rejected method. The text below is preserved verbatim (D-035).
 
 - **Problem.** The feature space is 2265 (ECFP4 2048 + 217 descriptors), but
   architecture F (n=4, L=2) has only **25 trainable head parameters** (20 circuit
@@ -2572,3 +2584,117 @@ machine-readable text: `reports/d067_representation_protocol.json`. Resolves
 - **Not now.** No model trained. Phase 3 only generates `R`, proves determinism,
   writes it with a SHA-256 manifest, and reports diagnostic properties. Frozen
   sources (03/05/06/07/20/30, `src/preprocess`) untouched. D-053, D-015 stand.
+
+---
+
+## D-068 — Representation signal gate (go/no-go diagnostic before any experiment)
+**Status: FROZEN (2026-12-16), before the gate is applied.** Machine-readable:
+`reports/d068_gate_prereg.json`. A representation **diagnostic**, NOT a
+hypothesis test; it does not touch or change D-064's primary
+metric/statistic/success criterion.
+
+- **Why.** The D-067a fixed random projection (2265→4) was found to be **no
+  better than the mean predictor** on a training-pool probe (reproduced with
+  independent code on 2026-12-16; numbers in
+  `reports/d068_representation_gate.json`). A representation that cannot beat the
+  trivial mean carries no usable pIC50 signal, so the quantum-vs-classical
+  experiment on it would measure noise. This gate makes the check mandatory and
+  pre-registered.
+- **Probes:** (i) mean predictor (zero-information baseline), (ii) the candidate
+  representation, (iii) the full 2265 feature set (upper reference).
+- **Models:** `Ridge(alpha=1.0)` and `RandomForestRegressor(n_estimators=100,
+  random_state=0, n_jobs=2)` — fixed, cheap, pre-specified defaults; no tuning,
+  no model selection. Two models so linear and simple non-linear signal are both
+  detectable.
+- **Data:** the **training pool only**. Train = **folds 1,2,3**; validation =
+  **fold 4**. **FOLD 0 (the fixed test set) is NEVER loaded or used** in the gate
+  (asserted in code). NaN → train-fold median; StandardScaler fit on train folds
+  only; ECFP4 bits unscaled (mirrors D-067b).
+- **Metric:** validation-fold RMSE on pIC50.
+- **Pass criterion (pre-registered):** a candidate PASSES iff the **better** of
+  its two models reduces validation RMSE by **≥ 5%** relative to the mean
+  predictor — `min(RMSE_ridge, RMSE_rf) ≤ 0.95 · RMSE_mean` — and neither model is
+  worse than the mean. **Rationale:** 5% is a standard minimal-meaningful-effect
+  bar; a ~1600-compound validation fold estimates RMSE with a sampling spread of
+  a couple of percent, so the bar sits clearly above split noise yet below the
+  level any genuinely signal-bearing representation reaches. Set on principle,
+  **not** fitted to the observed margins.
+- **Consequence:** if the frozen representation fails the gate, **Phase 5/6 do
+  not start** until a representation passes. The result is recorded in
+  `reports/d068_representation_gate.{md,json}` whatever its outcome — never hidden.
+- No hypothesis test is run; hybrid and matched-classical controls are NOT
+  trained this phase. D-053, D-015, D-064 stand.
+
+---
+
+## D-069 — D-067(a) superseded: a-priori convention descriptor subset replaces the random projection
+**Status: PRE-REGISTERED (2026-12-16); frozen once it passes the D-068 gate.**
+The descriptor set below is fixed a priori from convention in this
+pre-registration commit; it is then run against the D-068 gate in the
+application commit and, on passing, becomes the frozen D-067(a) replacement
+(result in `reports/d068_representation_gate.{md,json}`). If it were to fail, it
+would not be frozen and the matter would return to the owner. Supersedes **only
+item (a)** of D-067; items **(b), (c), (d), (e) stand unchanged**. D-067 is
+annotated, not rewritten (D-035).
+
+- **Why.** The D-067a random projection fails the D-068 gate (no better than the
+  mean). The reduction method is replaced; everything else about the protocol
+  (subsample-local scaling, trainable-head-only matching, H2 scope, full
+  parameter accounting) is untouched.
+- **New (a) — a-priori, data-independent, UNTRAINED descriptor subset.** Feed the
+  circuit the **d = 4** RDKit descriptors below (d = 4 = architecture F's n = 4
+  qubits, one feature per qubit; architecture unchanged). **0 trainable
+  parameters; no data dependence in the selection.** The set is chosen from
+  **established drug-likeness convention (Lipinski Rule of Five + Veber)**, NOT
+  from a performance search:
+  - **MolWt** — molecular weight; Lipinski Ro5 (MW ≤ 500). Fundamental size /
+    permeability descriptor.
+  - **MolLogP** — Crippen logP; Lipinski Ro5 (LogP ≤ 5). Lipophilicity; drives
+    membrane permeability and hydrophobic binding.
+  - **TPSA** — topological polar surface area; Veber (TPSA ≤ 140 Å²). Polarity /
+    H-bonding capacity; absorption and permeability.
+  - **NumHDonors** — H-bond donor count; Lipinski Ro5 (HBD ≤ 5). H-bonding,
+    solubility / permeability.
+  These four are the canonical Lipinski/Veber physicochemical quartet.
+- **Scaling/imputation** remain fit **within each training subsample only**
+  (D-067b): NaN → subsample-train median, StandardScaler on the subsample-train,
+  applied unchanged to the fixed test set.
+- **Proof then freeze.** The set is proven to pass the D-068 gate in
+  `reports/d068_representation_gate.{md,json}` **before** being frozen. Once
+  frozen it is **immutable** and is **not** tuned to results.
+- The random-projection artifacts (`bace1_projection_2265to4.npz`,
+  `scripts/31_reduce_representation.py`) are **kept** as a historical record of
+  the rejected method, with a note that it failed the gate.
+- D-053, D-015, D-064, D-065, D-066 stand.
+
+---
+
+## D-070 — Pre-registered OPTION: larger n if d=4 passes only narrowly (NOT implemented)
+**Status: PRE-REGISTERED OPTION, NOT triggered, NOT implemented.** Requires a new
+decision **and explicit owner approval** before any use, because it changes the
+frozen architecture.
+
+- **Condition.** If the d=4 a-priori representation (D-069) passes the D-068 gate
+  only **narrowly** (better-model relative RMSE reduction only marginally above
+  the 5% threshold), increasing the qubit count is a pre-registered fallback:
+  **n = 8** or **n = 16** qubits, fed by the correspondingly larger a-priori
+  descriptor set (one feature per qubit, still data-independent, still 0
+  trainable parameters). The descriptor sets are fixed a priori by convention:
+  - **n = 8:** the D-069 four + **NumHAcceptors** (Lipinski), **NumRotatableBonds**
+    (Veber), **NumAromaticRings**, **FractionCSP3** (sp³ fraction, Lovering).
+  - **n = 16:** the eight above + **NumHeteroatoms**, **RingCount**, **qed**,
+    **LabuteASA**, **HeavyAtomCount**, **NumSaturatedRings**, **NumAliphaticRings**,
+    **MolMR** (molar refractivity).
+- **Blocking constraints (why this is only an option).**
+  - **Architecture F (n=4, L=2) is frozen** (D-022/D-038); changing n is a new
+    decision needing owner approval.
+  - **Barren-plateau interaction (D-012 / Phase 9):** the gradient variance
+    scales ~ 2^−n, so n=8 or 16 means an **exponentially harsher barren plateau**
+    — more qubits buy representation capacity at a direct, quantified
+    trainability cost.
+  - **Simulation cost:** the statevector is 2^n complex amplitudes, so n=8 is
+    256-state and n=16 is 65 536-state per forward pass, on the two-core
+    environment — a steep compute increase across the n-grid × R=45 repeats.
+- **This phase pre-registers only the condition and the cost; the branch is NOT
+  implemented and the architecture is NOT changed.**
+- D-015 stands.

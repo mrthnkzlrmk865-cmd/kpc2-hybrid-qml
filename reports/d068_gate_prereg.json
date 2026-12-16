@@ -1,0 +1,33 @@
+{
+  "decision_id": "D-068",
+  "kind": "FROZEN representation signal gate (pre-registration) — a go/no-go diagnostic run BEFORE any expensive experiment",
+  "status": "FROZEN before the gate is applied. The gate is a representation diagnostic, NOT a hypothesis test; it does not touch or change D-064's primary metric/statistic/success-criterion.",
+  "motivation": "The D-067a fixed random projection (2265 -> 4) was found to be no better than the mean predictor on a training-pool probe (reproduced independently 2026-12-16; see reports/d068_representation_gate.json for the numbers). A representation that cannot beat the trivial mean carries no usable pIC50 signal, so the quantum-vs-classical experiment on it would measure noise. This gate makes that check mandatory and pre-registered.",
+  "probes": [
+    "(i) mean predictor: predict the training-fold mean pIC50 for every validation compound (the zero-information baseline).",
+    "(ii) candidate representation: the representation under test (e.g. the D-069 a-priori descriptor set).",
+    "(iii) full feature set: all 2265 features (ECFP4 2048 + 217 descriptors), as an upper reference for how much signal the data holds."
+  ],
+  "models": {
+    "ridge": "sklearn.linear_model.Ridge(alpha=1.0)",
+    "random_forest": "sklearn.ensemble.RandomForestRegressor(n_estimators=100, random_state=0, n_jobs=2)",
+    "note": "fixed, cheap, pre-specified defaults. This is a representation diagnostic; NO hyperparameter tuning and NO model selection is performed. Two models are used so that both linear and simple non-linear signal are detectable."
+  },
+  "data": {
+    "source": "data/processed/bace1_split.json fold_id_lists; features row-aligned to bace1_dataset.csv.",
+    "train_folds": [1, 2, 3],
+    "validation_fold": 4,
+    "fold0_rule": "FOLD 0 (the D-064 fixed test set) is NEVER loaded or used anywhere in this gate. The gate operates ONLY on the training pool (folds 1-4). This is asserted in code.",
+    "preprocessing": "per probe: descriptor NaN imputed with the TRAIN-fold column median, then StandardScaler (mean/std) fit on the TRAIN folds only, applied to the validation fold. ECFP4 bits are left as 0/1. No statistic is fit on the validation fold. This mirrors the D-067b subsample-local rule."
+  },
+  "metric": "validation-fold RMSE on the pIC50 (log-molar) scale (lower is better). Same scale as the D-064 primary metric, but this is a diagnostic on the training pool, not the frozen test-set comparison.",
+  "pass_criterion": {
+    "definition": "A candidate representation PASSES iff the BETTER of its two models reduces validation RMSE by at least 5% relative to the mean predictor: min(RMSE_ridge, RMSE_rf) <= 0.95 * RMSE_mean. Secondary: neither model's RMSE exceeds RMSE_mean.",
+    "threshold_relative_reduction": 0.05,
+    "why_better_of_two": "the gate asks whether ANY simple, cheap model extracts signal from the representation; a representation whose signal is non-linear would be missed by ridge but caught by the random forest, so the better of the two is the right summary.",
+    "rationale_for_5pct": "5% relative RMSE reduction is a standard minimal-meaningful-effect bar. The mean predictor is the zero-information baseline; a single validation fold of ~1600 compounds estimates RMSE with a sampling spread of roughly a couple of percent, so the bar must sit clearly above that noise floor. 5% is above plausible split noise yet small enough that any representation carrying genuine structure-activity signal clears it. The threshold is set on these principled grounds, NOT fitted to any observed margin."
+  },
+  "consequence": "If the frozen representation does NOT pass this gate, the main experiment (Phase 5 classical baselines and Phase 6 hybrid) is NOT started. A representation must pass the gate before Phase 5 begins. The gate result is recorded in reports/d068_representation_gate.{md,json} and is never hidden, whatever its outcome.",
+  "not_in_this_phase": "No hypothesis test is run. The hybrid model and the parameter-matched classical control are NOT trained in this phase. D-064's primary metric, primary test and success criterion are unchanged. D-053, D-015 stand.",
+  "provenance_note": "The probe that motivated this gate was reproduced with independent code on 2026-12-16 using only training-pool folds (train = 1,2,3; validation = 4; fold 0 untouched); results in reports/d068_representation_gate.json."
+}
