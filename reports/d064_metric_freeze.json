@@ -1,0 +1,73 @@
+{
+  "decision_id": "D-064",
+  "kind": "FROZEN metric / statistic / success-criterion / fixed-test-set (D-050 item 6)",
+  "status": "FROZEN before any model is trained or any baseline is run. Immutable: any change requires a NEW decision entry AND explicit owner approval.",
+  "benchmark": "CHEMBL4822 (human BACE-1), 8066 unique usable IC50 compounds (D-056/D-058)",
+  "scope_guards": {
+    "D-053": "comparative (paired hybrid-vs-classical) claims only; no absolute-performance claim.",
+    "D-015": "not a quantum-advantage test; a null (no difference) result is a valid, reportable outcome.",
+    "D-003": "no target pooling.", "D-006": "IC50 only, not pooled.",
+    "D-059": "the 583 D-009-flagged compounds stay in the PRIMARY set (median aggregation).",
+    "D-061": "a mandatory cross-assay-disagreement exclusion sensitivity analysis accompanies every primary result."
+  },
+  "primary_metric": {
+    "name": "RMSE on the pIC50 scale, on the FIXED test set",
+    "definition": "root mean squared error between predicted and observed aggregated pIC50 over the fixed test-set compounds; lower is better. Computed on the pIC50 (log-molar) scale, the modelling target.",
+    "why_rmse_not_r2": "RMSE is in interpretable pIC50 log units and its paired difference between two models on the SAME fixed test set is the directly comparative quantity (D-053). R2 depends on the fixed test set's variance and, while reported as a secondary descriptive statistic, is not the primary comparison. The D-054 n_test=97 convention was a proportion construct and is NOT the metric (see D-054 annotation); the metric is frozen here."
+  },
+  "secondary_metrics": ["R2 on the fixed test set (descriptive)", "MAE on pIC50 (descriptive)"],
+  "comparison_unit": {
+    "pairing": "at each training size n, the hybrid model and a parameter-matched classical control (D-038/D-050 item 5, trainable params only, D-042 caveat 7) are trained on the SAME seeded training subsample and evaluated on the SAME fixed test set; the pair is (RMSE_classical, RMSE_hybrid) for that seed.",
+    "paired_difference": "diff_i = RMSE_classical_i - RMSE_hybrid_i",
+    "direction_convention": "diff_i > 0 means the hybrid has LOWER error (hybrid better); diff_i < 0 means the classical is better."
+  },
+  "repeats": {
+    "R": 42,
+    "source": "D-055 corrected required repeats (supersedes D-050 item 2 '10'); D-054 power derivation.",
+    "seeding": "deterministic. BASE_SEED = 20260116. For curve-point index k (0-based over the n-grid) and repeat r (0..R-1), the subsample seed is BASE_SEED + 1000*k + r. Seeds are recorded in the Phase 5/6 run artifacts; no seed is chosen after seeing results."
+  },
+  "n_grid": {
+    "values": [25, 50, 100, 200, 400, "max"],
+    "max_definition": "the full size of the training pool (the non-test scaffold folds); reported explicitly when materialized.",
+    "skip_rule": "an n exceeding the available training pool is skipped and logged, never faked (D-050 item 1)."
+  },
+  "primary_statistic": {
+    "test": "Wilcoxon signed-rank test, two-sided",
+    "null_hypothesis": "the median of the R=42 paired differences diff_i at a given n is zero.",
+    "why_wilcoxon": "RMSE paired differences across seeds need not be normal and can have outliers; the signed-rank test is distribution-free and robust, and with R=42 has adequate power. The paired t-test is reported as a normality sensitivity (below).",
+    "alpha": 0.05,
+    "multiple_comparison": {
+      "method": "Benjamini-Hochberg (BH) FDR control across the n-grid tests (one test per materialized n), alpha = 0.05.",
+      "sensitivity": "Benjamini-Yekutieli (BY), the dependence-robust FDR correction, reported alongside (D-050 item 6; consistent with D-039 / Phase 9A multiple-testing scope)."
+    },
+    "sensitivity_tests": [
+      "paired t-test across the 42 differences (parametric/normality sensitivity)",
+      "BY-corrected q-values (dependence-robust)",
+      "D-059 exclude-flagged re-run (583 flagged compounds removed)",
+      "D-061 exclude-cross-assay-disagreement re-run (compounds with cross-assay |dpIC50| > 1 log removed)"
+    ]
+  },
+  "effect_size": {
+    "primary": "Cohen's dz (paired) = mean(diff_i) / sd(diff_i), with a 95% confidence interval.",
+    "also_reported": "median paired difference with a 95% bootstrap CI (Wilcoxon-consistent), per n.",
+    "reporting": "dz and its CI are reported at every n regardless of significance (D-050 item 6; D-015 null results valid)."
+  },
+  "success_criterion": {
+    "direction": "diff_i = RMSE_classical_i - RMSE_hybrid_i; positive favors hybrid.",
+    "SUPPORTS_hypothesis": "at one or more n, the BH-corrected two-sided Wilcoxon q < 0.05 AND the median paired difference > 0 AND the dz 95% CI lies entirely above 0 (hybrid has lower RMSE). Reported as a COMPARATIVE, per-parameter low-data finding only (D-053), never as absolute performance or quantum advantage (D-015).",
+    "FAVORS_classical": "at one or more n, BH-corrected q < 0.05 AND median paired difference < 0 AND dz 95% CI entirely below 0.",
+    "INCONCLUSIVE_null": "no n reaches BH-corrected q < 0.05. This is a valid, reportable null result (D-015); it is NOT evidence of equivalence, only absence of a detected difference at the pre-set power.",
+    "MIXED": "if different n points reach significance in opposite directions, each is reported per-n with its effect size; no single global claim is made.",
+    "immutability": "these thresholds and directions are frozen; they may not be re-interpreted after seeing results."
+  },
+  "fixed_test_set": {
+    "construction": "a 5-fold Bemis-Murcko scaffold split of the 8066 usable compounds via src/preprocess.scaffold_split_indices (deterministic; scaffold-disjoint folds). The test set is fold index 0; folds 1-4 are the training pool.",
+    "n_folds": 5,
+    "test_fold_index": 0,
+    "splitter_seed_note": "scaffold_split_indices is deterministic from the scaffold groups and n_folds; its `seed` parameter has no effect (documented in-source). Reproducibility comes from the fixed scaffold set + n_folds + test_fold_index, not a seed.",
+    "invariance": "the fixed test set is defined ONCE in Phase 4 and held constant across ALL n and ALL R=42 repeats (D-050 item 4); only the training subsample varies.",
+    "subsampling": "training subsamples are drawn ONLY from the training folds (1-4), respecting the scaffold split, so no scaffold appears in both train and test (D-050 item 3).",
+    "materialization": "Phase 4 writes the explicit frozen test-set compound-ID list with a SHA-256; this JSON fixes the DEFINITION, Phase 4 fixes the MEMBERS."
+  },
+  "not_in_this_phase": "No model is trained and no baseline is run by this freeze or anywhere in Phase 2-4. Training code (Phase 5 classical, Phase 6 hybrid) may not be written until this freeze is committed and pushed. The parameter-matched encoder is unresolved (D-037, OPEN) and is chosen in a later entry using the Phase-3 descriptor count."
+}

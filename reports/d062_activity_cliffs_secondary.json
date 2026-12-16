@@ -1,0 +1,27 @@
+{
+  "decision_id": "D-062-APPLICATION",
+  "target": "CHEMBL4822 (human BACE-1)",
+  "primary_definition_frozen_in": "scripts/07_characterize_benchmark.py (D-058)",
+  "primary": {
+    "n_fingerprinted": 8066,
+    "sim_threshold": 0.9,
+    "dvalue_threshold": 2.0,
+    "n_cliff_pairs": 128,
+    "n_compounds_in_cliffs": 214,
+    "frac_compounds_in_cliffs": 0.026531118274237542
+  },
+  "secondary": {
+    "n_fingerprinted": 8066,
+    "sim_threshold": 0.8,
+    "dvalue_threshold": 1.0,
+    "n_cliff_pairs": 1723,
+    "n_compounds_in_cliffs": 1826,
+    "frac_compounds_in_cliffs": 0.2263823456484007
+  },
+  "interpretation": "STRENGTHENS the R6 caveat: cliffs are substantially more prevalent under the looser definition; the strict count understated cliff prevalence.",
+  "note": "The PRIMARY cliff count and the D-058 R6 branch are UNCHANGED; this only brackets cliff prevalence (D-062).",
+  "provenance": {
+    "generated_utc": "2026-12-16T04:55:49Z",
+    "dataset": "bace1_dataset.csv"
+  }
+}

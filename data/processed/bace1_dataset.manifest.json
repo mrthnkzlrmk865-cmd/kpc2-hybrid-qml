@@ -1,0 +1,41 @@
+{
+  "artifact": "bace1_dataset.csv",
+  "decision_context": "Phase 2 dataset build (D-009 median agg; D-059 keep_median)",
+  "target": "CHEMBL4822 (human BACE-1)",
+  "n_compounds": 8066,
+  "n_flag_high_spread": 583,
+  "n_cross_assay_disagree_gt1log": 517,
+  "columns": [
+    "std_smiles",
+    "canonical_smiles",
+    "molecule_chembl_id",
+    "scaffold",
+    "pIC50",
+    "pIC50_mean",
+    "pIC50_min",
+    "pIC50_max",
+    "pIC50_spread",
+    "n_records",
+    "n_assays",
+    "assay_ids",
+    "n_documents",
+    "flag_high_spread",
+    "cross_assay_disagree_gt1log",
+    "year_min",
+    "year_max"
+  ],
+  "sha256": {
+    "bace1_dataset.csv": "3481eaba9a87f02f4b88d3646ae230b85afc7a3de443caa9c4430cffee1b39af"
+  },
+  "provenance": {
+    "generated_utc": "2026-12-16T04:54:15Z",
+    "activity_file": "BENCH_BACE1_IC50__20261215T211139Z.json",
+    "assay_file": "BENCH_BACE1_assays__20261215T211316Z.json",
+    "chembl_release": "ChEMBL_37",
+    "frozen_helpers": "src/preprocess/{raw_loader,filters,standardize} (unchanged)",
+    "endpoint": "IC50",
+    "min_confidence": 8,
+    "max_spread_log": 1.0,
+    "cross_assay_log": 1.0
+  }
+}

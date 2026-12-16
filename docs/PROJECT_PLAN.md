@@ -27,10 +27,10 @@ molecules are never described as drugs or as validated inhibitors.
 |---|---|---|---|
 | 0 | Environment, structure, docs | — | **done** |
 | 1 | Target identification + data feasibility | network access to ChEMBL | **done — D-005 CLOSED NEGATIVE** (D-045): KPC-2 ChEMBL_37 retrieved; 5 usable IC50 / 2 Ki compounds, `< 150`; single-target modelling not defensible |
-| 2 | Standardization + dataset construction | **gate MET (D-056) + characterized (D-058)** — human BACE-1 `CHEMBL4822`, 8066 usable IC50 ≥ 297 (D-054) | **ready to build**: construction rules fixed by the pre-registered characterization — random subsampling within the scaffold split (R1), flagged compounds kept in primary + sensitivity (D-059), assay heterogeneity a documented limitation (D-060), activity-cliff RMSE caveat (R6); D-050 curve 25…400, R = 42 (D-055) |
-| 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | designed |
-| 4 | Scaffold splits + leakage prevention | Phase 3 features | splitter written + tested |
-| 5 | Classical baselines | Phase 4 fixed folds | not started |
+| 2 | Standardization + dataset construction | **gate MET (D-056) + characterized (D-058)** — human BACE-1 `CHEMBL4822`, 8066 usable IC50 ≥ 297 (D-054) | **done**: `scripts/20_build_dataset.py` → `data/processed/bace1_dataset.csv` (8066 compounds, median pIC50 per D-009; 583 `flag_high_spread` kept per D-059, 517 `cross_assay_disagree_gt1log` kept per D-061) + SHA-256 manifest; D-062 secondary cliffs STRENGTHEN the R6 caveat (128→1723 pairs); test 11/11 + 7/7 |
+| 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | **done**: `scripts/30_featurize.py` → ECFP4 (2048-bit) ⊕ RDKit descriptors, **D = 217 measured** (total dim 2265), row-aligned, no scaling/imputation (per-fold in Phase 5); 86 NaN / 0 inf; test 20/20. D-037 encoder size still OPEN |
+| 4 | Scaffold splits + leakage prevention | Phase 3 features | **done**: `scripts/40_split.py` materializes the D-064 fixed test set — 5-fold Bemis-Murcko split, test = fold 0 (**1614 compounds**, ordered-ID SHA-256 `503350cb…`), training pool 6452, scaffold leakage **NONE**; test 14/14 |
+| 5 | Classical baselines | Phase 4 fixed folds | not started — metric/statistic FROZEN (D-064) before first training run |
 | 6 | Hybrid quantum-classical model | Phase 5 baselines reported | not started |
 | 7 | Compression ablations (bottleneck / PCA / autoencoder) | Phase 6 stable training | not started |
 | 8 | Barren-plateau + optimization diagnostics | none (dataset-independent) | **partially done** |
@@ -138,9 +138,19 @@ Duplicates grouped on isomeric canonical SMILES; median aggregation; groups
 spanning >1 log unit are **flagged for inspection, not dropped** (D-009),
 with contributing assay and document IDs preserved.
 
-Outputs: `data/processed/kpc2_ic50_clean.csv`,
-`kpc2_ki_clean.csv`, `kpc2_molecule_metadata.csv`,
-`reports/standardization_audit.csv`.
+Outputs (**built 2026-12-16**, commit `1dce9ce`): the Phase-2 dataset is the
+selected **benchmark** (BACE-1), not KPC-2 — the original KPC-2 output names
+(`kpc2_ic50_clean.csv` etc.) were never produced because D-005 closed negative.
+`scripts/20_build_dataset.py` reuses the frozen contracts unchanged to write
+`data/processed/bace1_dataset.csv` (8066 compounds, one row each, median pIC50
+per D-009) + `bace1_dataset.manifest.json` (provenance + SHA-256). The 583
+high-spread compounds (`flag_high_spread`, D-059) and the 517 cross-assay
+compounds (`cross_assay_disagree_gt1log`, D-061) stay in the primary set, marked
+in separate columns for the mandatory sensitivity re-runs.
+`scripts/21_activity_cliffs_secondary.py` applies the D-062 secondary loose cliff
+definition (07 is frozen, so cliffs are recomputed there): primary 128 pairs,
+secondary 1723 pairs → **STRENGTHENS** the R6 caveat without changing the primary
+number. Synthetic tests 11/11 and 7/7.
 
 ## Phase 3 — Molecular representation
 
@@ -148,6 +158,17 @@ ECFP4 (Morgan, radius 2, 2048 bits) concatenated with RDKit physicochemical
 descriptors. **The descriptor count is computed and reported, not assumed to
 be 200.** Invalid or missing descriptor values handled explicitly. All scaling
 and imputation fitted on training data only, inside each fold.
+
+**Built 2026-12-16** (commit `d7d8295`): `scripts/30_featurize.py` →
+`data/processed/bace1_features_ecfp4.npz` (CSR uint8, 8066×2048) +
+`bace1_features_descriptors.npy` (float32, 8066×**D=217**, measured not assumed)
++ `bace1_features.manifest.json` (dims, descriptor names, NaN counts, per-file
+SHA-256, row-order hash). Total feature dim 2265; row i aligns with row i of
+`bace1_dataset.csv`. Missing values are NaN (86 cells / 13 descriptors),
+including float64-finite values that overflow float32 (e.g. `Ipc`) mapped to NaN
+so the stored array carries 0 inf. **No scaling/imputation here** — fitted
+per-fold in Phase 5. D-037 (encoder-size risk) stays OPEN; the measured D feeds
+that choice. Synthetic test 20/20.
 
 ## Phase 4 — Splits and leakage prevention
 
@@ -162,6 +183,20 @@ target/assay metadata.
 
 The splitter is implemented and tested (no scaffold spans two folds;
 deterministic; complete coverage).
+
+**Materialized 2026-12-16** (commit `9b10b58`): `scripts/40_split.py` fixes the
+D-064 test set once and for all — a 5-fold Bemis-Murcko split via the frozen
+`scaffold_split_indices` (unchanged), **test = fold 0**, folds 1–4 the training
+pool. Fold sizes 1614/1613/1613/1613/1613; scaffolds 591/590/590/591/591
+(sum 2953, each scaffold in exactly one fold); **fixed test set 1614 compounds**
+(ordered molecule_chembl_id SHA-256 `503350cb…`); training pool 6452. The 20
+ring-less / empty-Murcko compounds are grouped as one via the non-blank sentinel
+`__NO_SCAFFOLD__` (matching the frozen characterization's empty-string group,
+D-058's 2953 = 2952 ring + 1 empty; the splitter delegates blank-label meaning
+to the caller, T7f). The leakage check asserts no scaffold spans more than one
+fold — **NONE**. Per D-064/D-050 this test set is constant across all n and all
+R=42 repeats; subsamples are drawn only from the training pool. Output
+`data/processed/bace1_split.json` + manifest. Synthetic test 14/14.
 
 ## Phase 5 — Classical baselines
 

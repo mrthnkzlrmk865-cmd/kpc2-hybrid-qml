@@ -225,3 +225,68 @@ string as invalid, and **no sentinel** (for example `__ACYCLIC__`) is
 introduced. The choice of a sentinel for genuinely acyclic molecules, and
 whether all acyclic records share one group or are split, is deferred to that
 confirmation. This is a decision pending upstream verification, not a bug.
+
+**Resolved for the BACE-1 dataset (2026-12-16, Phase 4).** RDKit is now run in
+this session, so T7f was checked directly against the real pipeline output: the
+`bace1_dataset.csv` has **20** compounds with an empty (`NaN`) `scaffold`, and
+**all 20 have `RingCount == 0`** (and all parse). An empty Bemis-Murcko scaffold
+here therefore means **acyclic** (no ring system), not "generation failed". The
+original note above is kept unchanged. For the Phase-4 split only,
+`scripts/40_split.py` maps the empty / missing scaffold to the single non-blank
+sentinel `__NO_SCAFFOLD__` so the frozen splitter (which still rejects blank
+labels) places all ring-less compounds in **one** scaffold group — matching the
+frozen characterization's empty-string group (D-058's 2953 = 2952 ring + 1
+empty). The sentinel lives in the split script, not in the splitter or the
+dataset CSV; the splitter's blank-label contract is unchanged.
+
+## `data/processed/bace1_dataset.csv` — Phase-2 benchmark dataset
+
+One row per usable BACE-1 (`CHEMBL4822`) compound, built by
+`scripts/20_build_dataset.py` from the committed raw records via the frozen
+preprocessing contracts (no new retrieval). 8066 rows. Columns:
+
+| Column | Type | Meaning |
+|---|---|---|
+| `std_smiles` | str | standardized isomeric canonical SMILES (D-008, stereo kept); the compound key |
+| `canonical_smiles` | str | representative original ChEMBL canonical SMILES |
+| `molecule_chembl_id` | str | representative ChEMBL molecule id (unique per row) |
+| `scaffold` | str | Bemis-Murcko scaffold SMILES; empty/`NaN` = acyclic (see T7f resolution above) |
+| `pIC50` | float | **primary target**: median pIC50 over the compound's records (D-009 median aggregation) |
+| `pIC50_mean/min/max/spread` | float | aggregation descriptive stats; `spread` = max − min (log units) |
+| `n_records` | int | number of usable IC50 records aggregated into this row |
+| `n_assays` | int | number of distinct assays contributing |
+| `assay_ids` | str | `;`-joined contributing assay ids |
+| `n_documents` | int | number of distinct source documents |
+| `flag_high_spread` | bool | `n_records > 1 & spread > 1.0 log` (583 True) — **kept in primary** (D-009/D-059); marks the D-059 exclude-flagged sensitivity subset |
+| `cross_assay_disagree_gt1log` | bool | per-assay median pIC50 range > 1 log across ≥2 assays (517 True) — **kept in primary** (D-061); marks the D-061 cross-assay exclusion sensitivity subset |
+| `year_min/year_max` | int/float | first/last document year for the compound (`NaN` if unknown) |
+
+Provenance + SHA-256 in `bace1_dataset.manifest.json`. The 583 and 517 flagged
+subsets stay in the primary set and are only *marked*, never dropped; the
+sensitivity re-runs (D-059, D-061) use these columns in the training phases.
+
+## `data/processed/bace1_features_*` — Phase-3 features
+
+Built by `scripts/30_featurize.py`, row-aligned to `bace1_dataset.csv`
+(`row_order_sha256` in the manifest). `bace1_features_ecfp4.npz` is a scipy CSR
+`uint8` matrix 8066×2048 (ECFP4 = Morgan radius 2, 2048 bits, binary).
+`bace1_features_descriptors.npy` is a `float32` matrix 8066×**217** (the full
+RDKit descriptor set; **D measured, not assumed 200**). Missing values are
+`NaN` (86 cells across 13 descriptors) — a descriptor that errors, is non-finite
+in float64, or is finite in float64 but overflows float32 (e.g. `Ipc`) and is
+mapped to `NaN` on the cast; the stored array holds **0** inf. No scaling or
+imputation is applied here (fitted per training fold in Phase 5 to avoid
+leakage). Dimensions, descriptor names, NaN counts and per-file SHA-256 are in
+`bace1_features.manifest.json`.
+
+## `data/processed/bace1_split.json` — Phase-4 fixed scaffold split
+
+Built by `scripts/40_split.py` (D-064 materialization). A 5-fold Bemis-Murcko
+scaffold split via the frozen `scaffold_split_indices`. Keys: `report` (per-fold
+compound and scaffold counts), `fixed_test_set` (fold 0 — **1614**
+`molecule_chembl_ids` plus `ordered_ids_sha256`, the frozen membership hash),
+`training_pool` (folds 1–4, 6452 compounds), `fold_id_lists` (all five folds'
+id lists), and `scaffold_leakage_check` (asserts no scaffold spans >1 fold —
+`leaked: false`). Per D-064/D-050 the test set is constant across all n and all
+R=42 repeats; subsamples are drawn only from the training pool. SHA-256 of the
+file in `bace1_split.manifest.json`.
