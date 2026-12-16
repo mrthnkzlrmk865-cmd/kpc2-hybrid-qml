@@ -1,0 +1,13 @@
+{
+  "generated_utc": "2026-12-16",
+  "sha256": {
+    "reports/d071_hybrid_budget.json": "e63dea5fdf1baa9f5a96dbb24e697ea733612042c4d108edd34ab72c41c7cf0a",
+    "reports/d071_hybrid_budget.md": "71ad639fc37957e151a1e13d294a382780e2cae7ce5cb4a97660e1a3932a748f",
+    "src/hybrid/vectorized_circuit.py": "a7ee24ed9097f50b1ba259a185193aae6b8f171acc301a23b02d5102a72fb1ba",
+    "src/hybrid/model.py": "858123d261ef7a1ccc067acc77e75fc7a45a0e7f955aea2cd109e128c181b51e",
+    "src/hybrid/__init__.py": "5c3c1c91f1dc696381b12f52cdeb97e1a2051fbfa9f05962ab1f47138f1c1c16",
+    "scripts/51_hybrid_arm.py": "eb78c315a2d4fe121ee24f33bf14e7a47936fc52ddd1d2ca54df19d0b50d99c8",
+    "scripts/test_hybrid_vectorized_parity.py": "703b485604d80df388af9d2fd4f136b49b8c3dcd1ab2b1d0771640fdf6d19701",
+    "scripts/test_hybrid_model.py": "ab32d37b41ca052bfea00f74ceff6236c02da9c20c7e2a9797ecca62c0fac058"
+  }
+}

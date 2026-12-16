@@ -1,0 +1,41 @@
+{
+  "artifact": "Phase 6 hybrid-arm compute-budget estimate (measured before any full run)",
+  "generated_utc": "2026-12-16",
+  "purpose": "Measure per-epoch wall time and real early-stopping epoch counts for the hybrid arm under the FROZEN D-071 protocol, extrapolate the full budget for the D-050 grid x R=45, and decide whether it finishes in reasonable time on this 2-core container BEFORE launching. Per the Phase-6 brief, epochs/repeats/grid may NOT be shortened unilaterally; if the budget is unreasonable, STOP and ask the owner.",
+  "environment": {"omp_num_threads": "1", "cores": 2, "python_flags": "-I -B",
+                  "note": "single training process; numpy with OMP_NUM_THREADS=1 is effectively single-threaded, so the second core is only usable by running repeats in parallel."},
+  "gradient_path": {
+    "fast_path": "src/hybrid/vectorized_circuit.py — batch-vectorized statevector forward + parameter-shift Jacobian",
+    "parity": "machine precision (max err ~5e-16) vs frozen ReferenceCircuit (all 6 architectures) and vs PennyLane QNode (arch F); the 4 existing D-042 suites remain green. See scripts/test_hybrid_vectorized_parity.py.",
+    "cost_model": "the parameter-shift Jacobian evaluates 2 batched forwards per trainable circuit param = 2*20 = 40 batched forwards per epoch; this is the dominant per-epoch cost."
+  },
+  "measured_runs_R1_to_completion": [
+    {"n": 25,   "inner_train": 20,   "epochs_run": 456,  "stopped_early": true,  "wall_s": 15.7, "ms_per_epoch": 34.4, "test_rmse": 2.6754},
+    {"n": 50,   "inner_train": 40,   "epochs_run": 538,  "stopped_early": true,  "wall_s": 20.0, "ms_per_epoch": 37.2, "test_rmse": 2.3905},
+    {"n": 100,  "inner_train": 80,   "epochs_run": 668,  "stopped_early": true,  "wall_s": 28.8, "ms_per_epoch": 43.1, "test_rmse": 1.6921},
+    {"n": 200,  "inner_train": 160,  "epochs_run": 1558, "stopped_early": true,  "wall_s": 86.9, "ms_per_epoch": 55.8, "test_rmse": 1.3159},
+    {"n": 400,  "inner_train": 320,  "epochs_run": 3000, "stopped_early": false, "wall_s": 239.9, "ms_per_epoch": 80.0, "test_rmse": 1.1443}
+  ],
+  "measured_epoch_time_only": [
+    {"n": 6452, "inner_train": 5162, "ms_per_epoch": 941.7, "note": "20-epoch timing; NOT run to completion. n=400 already hits the 3000-epoch cap with no early stop and the epoch count rises monotonically with n, so n=6452 is expected to use the full 3000 epochs."}
+  ],
+  "extrapolation_full_grid_R45": [
+    {"n": 25,   "per_run_s": 15.7,  "R45_s": 707,    "basis": "measured, early-stop"},
+    {"n": 50,   "per_run_s": 20.0,  "R45_s": 900,    "basis": "measured, early-stop"},
+    {"n": 100,  "per_run_s": 28.8,  "R45_s": 1296,   "basis": "measured, early-stop"},
+    {"n": 200,  "per_run_s": 86.9,  "R45_s": 3911,   "basis": "measured, early-stop"},
+    {"n": 400,  "per_run_s": 239.9, "R45_s": 10796,  "basis": "measured, full 3000 epochs"},
+    {"n": 6452, "per_run_s": 2825.0, "R45_s": 127125, "basis": "941.7 ms/epoch x 3000 epochs (expected no early stop) x 45"}
+  ],
+  "total_primary_estimate_s": 144735,
+  "total_primary_estimate_hours": 40.2,
+  "validity_gate_estimate_s": 1700,
+  "sensitivity_multiplier_note": "The D-071 pre-registered sensitivities multiply this: LR {1e-3, 3e-3} and quantum init {0.005, 0.02} each re-run the full hybrid grid (~40 h each); epoch budget {5000} is larger still at n=6452. Run naively on 2 cores the primary + hybrid sensitivities are several hundred core-hours.",
+  "bottleneck": "n=6452 (full pool): no early stopping (uses all 3000 epochs) and 942 ms/epoch, so ~35 of the ~40 h. The driver is the 40-forward parameter-shift Jacobian at large batch.",
+  "decision": "STOPPED before launching. ~40 h for the primary hybrid grid alone on this 2-core container (several hundred core-hours with the pre-registered sensitivities) is not a reasonable single-run budget. Per the Phase-6 brief I will NOT shorten epochs, repeats, or the n grid on my own; the owner is asked how to proceed.",
+  "options_for_owner_not_chosen_unilaterally": [
+    "(a) Approve an EXACT analytic adjoint/backprop gradient as the fast path. It computes the identical gradient in ~2 forward-equivalents instead of 40 (~20x faster -> primary grid ~2 h), is parity-checkable to machine precision against the parameter-shift path AND PennyLane, and changes ONLY compute speed — not the frozen D-071 protocol, the circuit definition, the grid, R, the seeds, the metric or the results. This is the recommended option; it keeps every frozen quantity intact and simply replaces a slow-but-exact gradient with a fast-but-exact one.",
+    "(b) Accept the long runtime and run in the background with checkpoint/resume across sessions (needs a checkpointing change; risk of container reclaim on this ephemeral environment).",
+    "(c) Any other instruction from the owner. Epochs / repeats / grid are NOT shortened without the owner's explicit decision."
+  ]
+}
