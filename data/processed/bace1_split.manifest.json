@@ -1,0 +1,10 @@
+{
+  "artifact": "BACE-1 Phase-4 split manifest",
+  "generated_utc": "2026-12-16T05:03:44Z",
+  "file": "bace1_split.json",
+  "sha256": {
+    "bace1_split.json": "237c6de27375443bb2c53047f1abfc34ffe8bcf248aaf7b76ada1bcc76d5cbd5"
+  },
+  "fixed_test_ordered_ids_sha256": "503350cb47ae3048ddf8cfb5877106e4f55d90496f76b9ada9a0746b4e338a0d",
+  "dataset": "bace1_dataset.csv"
+}
