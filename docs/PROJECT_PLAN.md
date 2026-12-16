@@ -31,7 +31,7 @@ molecules are never described as drugs or as validated inhibitors.
 | 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | **done**: `scripts/30_featurize.py` → ECFP4 (2048-bit) ⊕ RDKit descriptors, **D = 217 measured** (total dim 2265); test 20/20. **D-037 RESOLVED (D-067)** with no trainable encoder. Representation reduction: D-067(a) random projection **FAILED the D-068 signal gate** (no better than the mean) → **superseded by D-069**: a-priori Lipinski/Veber descriptors {MolWt, MolLogP, TPSA, NumHDonors}, d=4, 0 trainable params, which **PASSES** (RF 10.68% RMSE reduction). Tests 19/19 + 17/17 |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | **done**: `scripts/40_split.py` materializes the D-064 fixed test set — 5-fold Bemis-Murcko split, test = fold 0 (**1614 compounds**, ordered-ID SHA-256 `503350cb…`), training pool 6452, scaffold leakage **NONE**; test 14/14 |
 | 5 | Classical baselines | Phase 4 fixed folds + representation frozen + **D-068 gate passed** | **done**: training protocol **frozen (D-071)** and pushed before any run — n=4 param match **proven** (quantum 20 + readout 5 = classical 20 + readout 5 = 25), symmetric hyperparameters, init-asymmetry sensitivity pre-registered, validity gate (≤1.2142 ridge floor). PennyLane 0.45.1 installed + **D-042 parity re-verified green** (1226 checks). Parameter-matched classical control + Ridge/RF/mean run on D-069 a-priori-4, D-050 grid, **R=45** (`scripts/50_classical_baselines.py`); test 26/26. Control beats ridge by n≥400; **validity gate PASS** (control 1.1419 ≤ 1.2142). Hybrid NOT trained, paired test NOT run (Phase 6) |
-| 6 | Hybrid quantum-classical model | Phase 5 baselines reported + **D-071 frozen & pushed** | not started — unblocked: the training protocol is frozen for BOTH arms and the classical baselines are reported; Phase 6 trains the hybrid arm under the *same* D-071 protocol, applies the same validity gate, then runs D-064's paired Wilcoxon |
+| 6 | Hybrid quantum-classical model | Phase 5 baselines reported + **D-071 frozen & pushed** | **done (2026-12-16): verdict MIXED.** Hybrid arm (20 circuit + 5 readout = 25) trained under the frozen D-071 protocol via an owner-approved exact-adjoint fast path (parity-proven ~6e-16; FD 5.3e-11); validity gate **PASS** (1.1477 ≤ 1.2142). D-064 paired test applied verbatim: **classical control decisively better across the low-data grid n=25…400** (q ≪ 0.05, D-065 bootstrap CIs entirely < 0); n=6452 hybrid +0.0057 but a D-073 different-estimand point whose D-065 CI straddles zero. D-072 small-angle control + D-059/D-061/paired-t/BY all MIXED. `reports/d071_hybrid_arm.*`, `reports/d064_paired_test.*`; full suite 38/38. The 3 retraining sensitivities (LR/epochs/quantum-init, ~28–34 h) NOT run unilaterally — flagged to owner |
 | 7 | Compression ablations (bottleneck / PCA / autoencoder) | Phase 6 stable training | not started |
 | 8 | Barren-plateau + optimization diagnostics | none (dataset-independent) | **partially done** |
 | 8B | Architecture audit + full-readout diagnostics | none (dataset-independent) | **done** (PennyLane parity CONFIRMED later, narrow scope, D-042) |
@@ -301,6 +301,45 @@ never silently dropped. The classical control it is compared against is the
 25-parameter tanh/tanh model already run in Phase 5. The hybrid circuit is
 architecture F (n=4, L=2); the parameter match is 20+5 vs 20+5 = 25 per arm,
 proven in D-071.
+
+**Status: done (2026-12-16) — verdict MIXED.** The hybrid arm was trained under
+the frozen D-071 protocol (matched (k,r) seeds / subsamples / inner splits /
+optimizer / LR / epochs / early-stop; per-subsample scaling D-067b; a-priori-4
+D-069) via an **owner-approved exact analytic adjoint gradient** fast path
+(`src/hybrid/vectorized_circuit.py`, `src/hybrid/model.py`), parity-proven to the
+frozen `ReferenceCircuit` and PennyLane (~6e-16) and to finite differences over
+all 25 parameters (5.33e-11). The compute budget was estimated **before**
+running: parameter-shift ≈ 40 h was reported, the owner chose the exact-adjoint
+path (≈ 7 h), and **the protocol was not shortened**. The **D-071 validity gate
+PASSES** for the hybrid (1.1477 ≤ 1.2142), so the arm is valid, not skipped.
+The D-064 paired test was applied **verbatim** (no re-interpretation):
+
+| n | median diff (classical − hybrid) [95% CI] | q(BH) | D-065 test-boot CI |
+|---:|---|---|---|
+| 25 | −0.8339 [−0.9465, −0.6357] | 5.1e-13 | [−0.894, −0.755] |
+| 50 | −0.4264 [−0.5425, −0.3646] | 3.4e-13 | [−0.490, −0.384] |
+| 100 | −0.2071 [−0.3551, −0.1504] | 2.8e-12 | [−0.245, −0.168] |
+| 200 | −0.0770 [−0.1006, −0.0538] | 9.6e-08 | [−0.104, −0.056] |
+| 400 | −0.0295 [−0.0425, −0.0184] | 9.6e-08 | [−0.049, −0.012] |
+| 6452 | +0.0057 [+0.0047, +0.0078] | 2.0e-08 | [−0.009, +0.020] |
+
+Significant in **both directions ⇒ MIXED**. The **classical control is
+decisively better across the whole low-data grid n = 25…400** (the regime of
+interest); the lone n = 6452 reversal is a **D-073 different-estimand** point
+(whole pool, no subsample-draw variance) whose D-065 test-set bootstrap CI
+straddles zero. The **D-072** matched small-angle-init control is also MIXED
+(no small-n hybrid advantage to attribute), as are D-059, D-061, paired-t, BY.
+The result is **conditional on the fixed test set (D-065), comparative /
+per-parameter / low-data only (D-053, D-015)** — not a general quantum claim.
+Artifacts: `reports/d071_hybrid_arm.*`, `reports/d064_paired_test.*`,
+`reports/d071_hybrid_fold0_predictions.npz`; full regression suite 38/38.
+**Not yet run (budget-gated, flagged to owner):** the three pre-registered
+retraining sensitivities (LR {1e-3, 3e-3}, epochs {1000, 5000}, quantum init
+{0.005, 0.02}), each a full hybrid-grid re-run (~28–34 h on 2 cores).
+
+_The pseudocode and defaults below are the earlier (6-qubit) plan text, kept for
+history (D-035). The arm actually run is architecture F at n=4, L=2, 25 params,
+as frozen in D-071 — see the status block above and `reports/d071_*`._
 
 ```
 input → Linear(d, 256) + ReLU + Dropout(0.2)
