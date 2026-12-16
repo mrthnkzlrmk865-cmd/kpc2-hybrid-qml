@@ -771,8 +771,16 @@ rather than inherited.
 ---
 
 ## D-038 — Matched-block control specified; the 66-parameter figure is depth-4
-**Status: ASSUMPTION** (proposed protocol, not validated)
-**Completes D-028.**
+**Status: ASSUMPTION; SUPERSEDED for the frozen n=4 architecture by D-071
+(2026-12-16).** The 66-parameter figures below are for the OLD n=6 plan with a
+trainable encoder and depth 2/3/4. The frozen architecture is F, **n=4, L=2**,
+with the fixed D-069 representation (no trainable encoder), so the matched
+counts are different and are re-derived and **independently verified** in D-071:
+quantum block `3nL−n = 20`, classical block
+`Linear(4,2,bias=False)+Linear(2,4,bias=True) = 20`, shared readout 5 → **25 per
+arm**. The matched-block *principle* (D-028) and the tanh/tanh control
+requirement carry over unchanged; only the sizes change. The text below is
+preserved verbatim (D-035).
 
 The proposed `Linear(6,5,bias=False)+Linear(5,6,bias=True)` = 66 is confirmed
 exact — **but 66 is the depth-4 block size.** At the D-029 default of depth 2
@@ -2698,3 +2706,53 @@ frozen architecture.
 - **This phase pre-registers only the condition and the cost; the branch is NOT
   implemented and the architecture is NOT changed.**
 - D-015 stands.
+
+---
+
+## D-071 — FROZEN training protocol for both arms (n=4 parameter match, symmetric hyperparameters, validity gate)
+**Status: FROZEN (2026-12-16), before either arm is trained.** Machine-readable:
+`reports/d071_training_protocol.json`. Pushed before any training run so one
+arm's result cannot tune the other. Supersedes D-038's parameter figures for the
+frozen n=4 architecture (D-038 annotated).
+
+- **Parameter match (n=4, independently verified today).** `numpy_sim.QuantumLayer(
+  n=4, L=2).n_params` is the full tensor `3nL = 24`; exactly the **n=4
+  final-layer ω** weights have identically-zero gradient across all ⟨Z_q⟩ and all
+  random draws (the inactive indices are exactly `(1,0,2),(1,1,2),(1,2,2),(1,3,2)`
+  — D-017), so architecture F (2-parameter final layer, D-018) has **20**
+  trainable circuit parameters. The matched **classical block**
+  `Linear(4,2,bias=False)+Linear(2,4,bias=True) = 8+12 = 20`. The **shared
+  readout** `Linear(4,1) = 5` is identical in both arms. **Both arms: 25
+  trainable** (20+5 = 20+5). 20 = 20 confirmed from source, not assumed.
+- **Architectures.** Input = the D-069 a-priori 4 descriptors, scaled within the
+  training subsample (D-067b). Quantum arm: AngleEmbedding(RY) → architecture F
+  (n=4, L=2) → ⟨Z_q⟩ for all 4 qubits → shared readout. Classical arm: same 4
+  scaled descriptors → `Linear(4,2,nb)` → **tanh** → `Linear(2,4,b)` → **tanh**
+  (output in [−1,1]⁴, matching the ⟨Z_q⟩ range) → the **same** shared readout.
+  The tanh/tanh control is **mandatory** because the a-priori-4 signal is
+  non-linear (D-068: ridge 1.5% vs RF 10.7%); a linear control would trivially
+  lose and void the comparison.
+- **Symmetric hyperparameters (identical both arms).** Adam
+  (β₁0.9/β₂0.999/ε1e-8), **LR 1e-2 fixed** (no per-subsample search), full-batch,
+  max 3000 epochs, early stopping on a seeded 20% inner-validation split
+  (patience 200, restore best), MSE loss. The fixed test set (fold 0) is never
+  used for any stopping or selection decision. Seeds: subsample draw =
+  `20260116 + 1000·k + r` (D-064); init + inner-split = `20260201 + 1000·k + r`,
+  matched (k,r) across arms.
+- **Init asymmetry (declared, not hidden).** Quantum circuit `0.01·randn`
+  (D-011 small-angle); classical Glorot; readout `0.01·randn` in both. Because
+  the schemes differ, an **init-scale sensitivity** is pre-registered (quantum
+  {0.005, 0.02}; classical small-angle instead of Glorot).
+- **Validity gate.** At the largest training size, train the arm on folds 1,2,3
+  and evaluate on fold 4 (the D-068 split); require validation RMSE ≤ **1.2142**
+  (the ridge floor on the a-priori-4 representation, D-068). Failure ⇒ the arm is
+  under-trained; that configuration's comparison is **INVALID, skipped, and
+  reported**. Rationale: a 25-parameter non-linear model that cannot match plain
+  ridge on the same features given the full training pool has failed to train, so
+  any difference there would reflect training failure, not architecture.
+- **Pre-registered sensitivities:** LR {1e-3, 3e-3}; epochs {1000, 5000};
+  quantum init scale {0.005, 0.02}; classical small-angle init.
+- **Not this phase:** the hybrid arm is NOT trained and D-064's paired Wilcoxon
+  test is NOT run in Phase 5 — only the classical control + references. The
+  hybrid arm and the paired comparison are Phase 6, after this freeze is pushed.
+- D-064, D-065, D-066, D-067, D-069, D-053, D-015 stand.
