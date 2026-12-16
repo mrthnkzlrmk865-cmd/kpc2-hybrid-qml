@@ -28,8 +28,10 @@ lightgbm>=4.0
 # --- hybrid model (Phases 6-7) ---
 # CPU build is sufficient: 4-10 qubit statevector simulation is not GPU-bound.
 torch>=2.2
-pennylane>=0.35
-pennylane-lightning>=0.35
+# Pinned to the series verified against numpy_sim in Phase 5 (D-071, D-042
+# parity suites green on 0.45.1 / lightning 0.45.0). Bounded per D-063.
+pennylane>=0.45,<0.46
+pennylane-lightning>=0.45,<0.46
 
 # --- Phase 11, optional: only with IBM Quantum access ---
 # qiskit>=1.0

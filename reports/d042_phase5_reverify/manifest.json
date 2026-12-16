@@ -1,0 +1,16 @@
+{
+  "stdout_logs": {
+    "test_pennylane_parity.stdout": "ea3057ca48f9643567d952e8c6502cc2265f89e826c8fd89e8941d9ec37bc18c",
+    "test_pennylane_full_mse_gradient.stdout": "cbc2ae0ad3e99c535fc054137c7feaa410aeb1c81c1b401d864e3ef94f91140d",
+    "test_pennylane_optimizer_trajectory.stdout": "ae1e97c2f1ebe8d27777756bf7ae0370c7a8ef4381927a93e273945c4e19da59",
+    "test_pennylane_training_diff.stdout": "9294279a30d15b2adc8a5df160093a50170d541802e74db34619b7a5a8dcc55a"
+  },
+  "source_sha256": {
+    "scripts/test_pennylane_parity.py": "09f2436f4d49bd4206ba5e76a302868751933485e6c4c41d0f94a1c9536a2dad",
+    "scripts/test_pennylane_full_mse_gradient.py": "bc974baa731be2e432eb5d806be6e12fdc361c11d84b6d36f076ee4da29d2654",
+    "scripts/test_pennylane_optimizer_trajectory.py": "003a6ce6ceeb70fe64c9cf244f969f87ac14cadf85df6f3b913c5e23d1f84b97",
+    "scripts/test_pennylane_training_diff.py": "bef0483090a0136a28a59f4ef55dc7a128d7304cfd1cbf9ecfda3931c37a1820",
+    "src/quantum/numpy_sim.py": "f8fb9f9e94e28c5964e67984eaf9c6da104e4f0259d8caed4711289d6d9e923b",
+    "src/quantum/pennylane_circuit.py": "7447cff3917517363cf73821678ab3c08dffb1cedd89143a42fbc527d92c409b"
+  }
+}
