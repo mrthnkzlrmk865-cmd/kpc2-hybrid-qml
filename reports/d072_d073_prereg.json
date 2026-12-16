@@ -1,0 +1,35 @@
+{
+  "decisions": ["D-072", "D-073"],
+  "kind": "PRE-REGISTRATION written before the hybrid arm is trained. Additional analyses and estimand caveats ONLY. The FROZEN D-071 training protocol and the FROZEN D-064 metric/statistic/success-criterion are UNCHANGED by this entry; adjusting the protocol or criterion after the classical results were seen is forbidden.",
+  "status": "PRE-REGISTERED before any hybrid training run; pushed before the hybrid arm runs.",
+  "D-072": {
+    "title": "Matched-init confound control elevated to a PRIMARY reported analysis",
+    "motivation": "At n=25 and n=50 the 25-parameter classical control is WORSE than the mean predictor (1.4575 and 1.3087 vs 1.2368 and 1.2357 on the fixed test set). In that regime the comparison effectively asks 'which arm over-fit less', and the quantum arm's 0.01*randn near-identity start can act as an implicit regularizer. A low-data 'win' for the hybrid could therefore come from the INITIALIZATION SCALE, not from the quantum feature map.",
+    "what_it_is": "The 'classical small-angle init (0.01*N(0,1) instead of Glorot)' sensitivity ALREADY pre-registered in D-071 is elevated from a footnote sensitivity to a PRIMARY confound control, reported BESIDE the primary result at every n (not buried).",
+    "procedure": "Re-run the classical control with 0.01*randn small-angle init on the block Linear layers (readout stays 0.01*randn as in the primary, so ONLY the block init scheme changes), using the IDENTICAL (k,r) seeds, subsamples, inner splits, scaling and optimizer as the primary. Report its fixed-test-set RMSE and the hybrid-vs-small-angle-classical paired differences next to the primary hybrid-vs-Glorot-classical differences at every n.",
+    "preregistered_interpretation_rule": "Written BEFORE seeing the hybrid results: if a small-n hybrid advantage over the Glorot-init classical control DISAPPEARS (ceases to be significant AND shrinks toward zero median difference) when the classical control is given the matched small-angle init, then that advantage is attributed to INITIALIZATION SCALE, not to the quantum feature map, and NO quantum-favorable claim is made at that n. If the advantage persists under matched init, the init-scale confound is ruled out as its sole explanation.",
+    "scope_guard": "This does NOT modify the D-071 primary protocol (the primary classical control remains Glorot-init). It is an additional arm of analysis. It cannot change the frozen success criterion."
+  },
+  "D-073": {
+    "title": "Estimand caveats for n=25 and n=6452 (recorded, not a correction)",
+    "n25_inner_validation": {
+      "fact": "At n=25 the 20% inner-validation split holds 5 compounds (D-071: 20% rule with a >=4 floor). Early stopping with patience 200 is governed by a 5-point validation signal, which is noisy.",
+      "consequence": "Both arms carry the SAME disadvantage (identical inner split via matched (k,r) seeds), so the paired test at n=25 remains VALID. But the n=25 point's interpretation is weak; reports must LABEL it as such and not lean on it for the overall verdict."
+    },
+    "n6452_no_subsample_variance": {
+      "fact": "At n=6452 the subsample IS the entire training pool (folds 1-4), so there is no subsample-draw randomness; the 45 repeats differ ONLY by the init + inner-split seed.",
+      "consequence": "At that point the R=45 spread measures OPTIMIZER/INIT variance, NOT training-subsample variance as at the smaller n. It is a DIFFERENT estimand from the other grid points and must be stated explicitly in reports. The paired Wilcoxon at n=6452 is still a valid paired comparison of the two arms under matched init/inner-split seeds, but it is a comparison of optimization outcomes on a fixed training set, not of low-data subsampling behaviour."
+    },
+    "scope_guard": "These are transparency caveats on how each n's number is interpreted. They do NOT change the protocol, the grid, R, the metric, the statistic, or the success criterion. Adjusting any of those after the classical results were seen is forbidden (D-064/D-071 are frozen)."
+  },
+  "frozen_unchanged": {
+    "D-064": "primary metric (RMSE on fixed test set fold 0), primary statistic (two-sided Wilcoxon signed-rank, paired classical-hybrid per n), BH FDR alpha=0.05, success criterion (SUPPORTS / FAVORS_classical / INCONCLUSIVE_null / MIXED) — ALL unchanged.",
+    "D-071": "architectures, proven 25==25 parameter match, symmetric hyperparameters, seeds, validity gate (<=1.2142) — ALL unchanged.",
+    "D-065": "result is conditional on the fixed test set; reports say so.",
+    "D-066": "R=45.",
+    "D-067bcde": "subsample-local scaling; trainable-head-only matching; H2 scope; full parameter accounting.",
+    "D-069": "a-priori 4 descriptors.",
+    "D-015": "not a quantum-advantage test; a null result is valid and reportable.",
+    "D-053": "comparative claims only; no absolute-performance claim."
+  }
+}
