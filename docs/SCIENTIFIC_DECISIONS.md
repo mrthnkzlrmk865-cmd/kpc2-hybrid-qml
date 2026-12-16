@@ -2323,3 +2323,119 @@ low-confidence assays.
   the measurements from comparable assay series?" — is resolved into this
   metric-driven policy: it is answered by the D-058(b) cross-assay disagreement
   metric and R3, rather than left open.
+
+---
+
+## D-061 — mandatory cross-assay-disagreement sensitivity analysis (extends D-060; PRE-REGISTRATION)
+**Status: PRE-REGISTERED.** D-060's primary rule keyed on the **median**
+cross-assay |ΔpIC50| (0.198 log) and therefore could not see the tail: of the
+3214 compounds measured in ≥ 2 assays, **16.1% (~517)** disagree by **more than
+1 log unit** across assays. D-060's primary rule is **not** changed retroactively
+(D-035). Instead this entry pre-registers a **mandatory** sensitivity analysis.
+
+- **Sensitivity analysis (always run alongside the primary):** repeat **every**
+  primary analysis (the full D-064 paired comparison across the n-grid) with the
+  compounds whose cross-assay |ΔpIC50| > 1.0 log **excluded**.
+- **Reporting:** reported **both** jointly with and **separately from** the
+  D-059 exclude-flagged sensitivity, so the two confounds (within-compound
+  replicate noise vs between-assay disagreement) are not conflated.
+- **Dataset support:** the Phase-2 dataset marks these compounds in a dedicated
+  boolean column (`cross_assay_disagree_gt1log`) so the sensitivity set is
+  reproducible without recomputation.
+
+**Lesson (recorded for future pre-registrations).** A decision rule bound to the
+**median** (or any central statistic) of a distribution is structurally blind to
+harm concentrated in the **tail**. Future pre-registrations must bind to **both**
+a central and a tail statistic (e.g. median AND the fraction beyond a bound, or a
+high quantile), so a heavy tail cannot pass a median-only gate unnoticed.
+
+---
+
+## D-062 — secondary (loose) activity-cliff definition (strengthens/weakens D-058 R6; PRE-REGISTRATION)
+**Status: PRE-REGISTERED.** D-058's primary cliff definition (ECFP4 Tanimoto
+≥ 0.90 AND |ΔpIC50| ≥ 2.0) is **strict**; its 128 pairs / 214 compounds (2.7%)
+are therefore a **lower bound** on cliff prevalence. The primary definition is
+**not** changed (D-035). This entry pre-registers a **secondary, looser**
+definition used only to **strengthen or weaken the `record_caveat` branch**, not
+to change the primary count.
+
+- **Secondary definition:** ECFP4 (radius 2, 2048-bit) Tanimoto **≥ 0.80** AND
+  |ΔpIC50| **≥ 1.0**.
+- **Rationale (fixed a priori):** the activity-cliff / SALI literature commonly
+  places the structural-similarity cut for a cliff pair in the **0.8–0.9**
+  Tanimoto range and the potency gap at **≥ 1 log** (a 10-fold change); the
+  strict (0.90, 2.0) pair is the conservative end, the loose (0.80, 1.0) pair is
+  the permissive end. The two bracket the plausible range.
+- **Use:** if the loose count is also small, the `record_caveat` is **weakened**
+  (cliffs are rare under either definition); if it is large, the caveat is
+  **strengthened** (the strict count understated cliff prevalence). Either way
+  the **primary** cliff metric and R6 branch are unchanged.
+- Computed by a dedicated script (D-058's `scripts/07_characterize_benchmark.py`
+  is frozen and is **not** modified); result in
+  `reports/d062_activity_cliffs_secondary.{md,json}`.
+
+---
+
+## D-063 — pin matplotlib in requirements.txt (reproducibility)
+**Status: CONFIRMED (config).** matplotlib was installed manually (3.11.2) for
+the D-058 figures but left unpinned. `requirements.txt` `matplotlib>=3.8` is
+tightened to **`matplotlib>=3.8,<4`**, matching the project's bounded pin style
+(e.g. `pandas>=2.1,<3`), so figure generation is reproducible and a future
+matplotlib 4.x cannot silently change rendering. No code change.
+
+---
+
+## D-064 — FROZEN metric, statistic, success criterion, and fixed test set (D-050 item 6)
+**Status: FROZEN** — fixed **before any model is trained or any baseline is
+run** (D-050 item 6 requires this before the first training run). Machine-readable
+copy: `reports/d064_metric_freeze.json`. **Immutable:** any change needs a new
+decision entry **and** explicit owner approval. No training code may be written
+until this entry is committed and pushed.
+
+- **Primary metric:** **RMSE on the pIC50 scale**, on the fixed test set (lower
+  is better). RMSE is in interpretable log units and its paired difference
+  between two models on the same fixed test set is the directly comparative
+  quantity (D-053). **R² and MAE** are reported as secondary descriptive
+  statistics. (The D-054 `n_test = 97` figure was a proportion construct, **not**
+  the metric — see the D-054 annotation.)
+- **Comparison unit:** at each training size *n*, the hybrid and a
+  **parameter-matched classical** control (D-038 / D-050 item 5; trainable
+  parameters only, D-042 caveat 7) are trained on the **same seeded subsample**
+  and evaluated on the **same fixed test set**. Paired difference
+  **diff_i = RMSE_classical_i − RMSE_hybrid_i**; **diff_i > 0 ⇒ hybrid better**.
+- **Repeats:** **R = 42** (D-055, supersedes D-050 item 2), deterministic seeds
+  `BASE_SEED (20260116) + 1000·k + r` for curve-point index *k*, repeat *r*;
+  seeds recorded, never chosen after seeing results.
+- **n-grid:** 25, 50, 100, 200, 400, **max** (= training-pool size, reported);
+  an *n* above the pool is skipped and logged, never faked (D-050 item 1).
+- **Primary statistic:** **Wilcoxon signed-rank test, two-sided** (H₀: median of
+  the 42 paired differences at *n* is 0). Distribution-free and robust; the
+  **paired t-test** is a normality **sensitivity**. Multiple comparisons across
+  the n-grid corrected with **Benjamini–Hochberg (α = 0.05)**; **Benjamini–
+  Yekutieli** reported as the dependence-robust sensitivity.
+- **Effect size:** **Cohen's dz = mean(diff)/sd(diff) with 95% CI**, plus the
+  median paired difference with a 95% bootstrap CI, reported at **every** *n*
+  regardless of significance.
+- **Success criterion (frozen):**
+  - **SUPPORTS** — at ≥ 1 *n*, BH-corrected q < 0.05 **and** median diff > 0
+    **and** dz 95% CI entirely > 0 (hybrid lower RMSE). Comparative claim only
+    (D-053); never absolute performance or quantum advantage (D-015).
+  - **FAVORS CLASSICAL** — at ≥ 1 *n*, BH-corrected q < 0.05 **and** median
+    diff < 0 **and** dz 95% CI entirely < 0.
+  - **INCONCLUSIVE / NULL** — no *n* reaches BH-corrected q < 0.05. A valid,
+    reportable null (D-015); **not** evidence of equivalence.
+  - **MIXED** — opposite-direction significant *n* points are reported per-*n*
+    with their effect sizes; no single global claim.
+- **Fixed test set:** a **5-fold** Bemis–Murcko scaffold split
+  (`src/preprocess.scaffold_split_indices`, deterministic, scaffold-disjoint);
+  **fold 0 is the test set**, folds 1–4 the training pool. Held constant across
+  **all** *n* and **all** 42 repeats (D-050 item 4); subsamples drawn only from
+  the training folds (D-050 item 3). The splitter's `seed` has no effect
+  (in-source); reproducibility is from the fixed scaffold set + n_folds +
+  test_fold_index. Phase 4 materializes the explicit frozen test-set ID list with
+  a SHA-256 (this entry fixes the **definition**, Phase 4 fixes the **members**).
+- **Sensitivities bound to this freeze:** D-059 (exclude the 583 flagged) and
+  D-061 (exclude cross-assay-disagreement > 1 log) re-runs accompany every
+  primary result.
+- **Not now:** no model trained; the parameter-matched encoder is unresolved
+  (**D-037 OPEN**) and chosen later from the Phase-3 descriptor count.
