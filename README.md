@@ -95,6 +95,30 @@ of compounds) → recorded as an RMSE/R² caveat; years 2002–2025, no single-y
 dominance. A repository **size guard** (**D-057**) was added (committed-raw
 policy and history unchanged). Phase 2 may now begin on BACE-1.
 
+**Phases 2–4 — dataset, features, fixed split built; metric & statistic FROZEN
+before any training (D-064).** Per D-050 item 6 the comparison was frozen before
+a single model was trained: **primary metric** RMSE on the pIC50 scale over the
+**fixed** test set (R²/MAE secondary); **comparison** the paired difference
+RMSE_classical − RMSE_hybrid per seed; **R = 42** repeats (D-055), n-grid
+25/50/100/200/400/max; **primary statistic** two-sided Wilcoxon signed-rank with
+Benjamini–Hochberg FDR across the grid (BY sensitivity); **effect size** Cohen's
+dz + 95% CI reported at every n; and an explicit, non-re-interpretable success
+criterion (SUPPORTS / FAVORS_classical / INCONCLUSIVE-null / MIXED) — all
+comparative only (D-053), with the null a valid result (D-015). The freeze is in
+`reports/d064_metric_freeze.json`. The owner's D-061 (mandatory cross-assay
+exclusion sensitivity + a lesson on median-blind rules), D-062 (secondary loose
+activity-cliff definition) and D-063 (pin matplotlib) were recorded first.
+Then, in separate commits: `scripts/20_build_dataset.py` →
+`data/processed/bace1_dataset.csv` (8066 compounds, median pIC50; 583
+high-spread and 517 cross-assay compounds kept in the primary set, marked for
+sensitivity); `scripts/21_activity_cliffs_secondary.py` shows the secondary cliff
+definition **strengthens** the caveat (128 → 1723 pairs); `scripts/30_featurize.py`
+→ ECFP4 (2048-bit) ⊕ RDKit descriptors with a **measured D = 217** (total dim
+2265); and `scripts/40_split.py` materializes the fixed test set (**1614
+compounds**, scaffold leakage **NONE**). No model has been trained. Four new
+synthetic test suites pass (11 + 7 + 20 + 14 checks); the frozen contracts are
+untouched.
+
 ## D-023 verification — summary and where the evidence lives
 
 The PennyLane parity test was corrected (D-023A–D) and then reproduced. It
@@ -175,7 +199,10 @@ scripts/  preflight, data-retrieval (gated), diagnostics, tests incl.
           test_pennylane_parity.py (the corrected D-023 parity test)
 reports/  generated Phase 8/8B/9A results, audit tables, figures, provenance
 data/     raw/ ChEMBL_37 KPC-2 IC50 + Ki retrievals with provenance sidecars
-          (D-045); no model-ready processed dataset (D-005 closed negative)
+          (D-045; KPC-2 itself has no model-ready dataset — D-005 closed
+          negative). processed/ the BENCHMARK (BACE-1) Phase 2-4 artifacts:
+          bace1_dataset.csv, bace1_features_*.{npz,npy}, bace1_split.json,
+          each with a SHA-256 manifest
 ```
 
 ## Reproducibility

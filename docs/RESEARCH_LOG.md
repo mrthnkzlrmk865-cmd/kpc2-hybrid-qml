@@ -5,6 +5,112 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-16 — Phase 2/3/4 — frozen BACE-1 dataset, features and fixed scaffold split; metric & statistic freeze (D-064); cross-assay/cliff pre-registration (D-061/D-062/D-063)
+
+**Purpose.** PR #35 merged (main @ `791b3ec`). Build the model-ready BACE-1
+dataset, features and the fixed scaffold split — and, per D-050 item 6, FREEZE
+the metric, statistic and success criterion **before any training run**. No
+model was trained this phase (classical baselines = Phase 5, hybrid = Phase 6).
+
+**Pre-registration / freeze (commit `c9c5fb8`, pushed before any build).**
+- **D-061** — the D-060 primary rule keyed on the *median* cross-assay
+  disagreement (0.198 log) and is structurally blind to the tail: 16.1%
+  (~517 of 3214 shared compounds) exceed 1 log. D-060's primary rule is **not**
+  changed retroactively; instead a MANDATORY sensitivity analysis is
+  pre-registered — repeat every primary analysis excluding compounds with
+  cross-assay |ΔpIC50| > 1 log, reported jointly with and separately from the
+  D-059 exclude-flagged sensitivity. **Lesson recorded:** median-bound rules
+  miss tail harm; future pre-registrations must bind to center AND tail.
+- **D-062** — the primary activity-cliff definition (Tanimoto ≥ 0.90 AND
+  |ΔpIC50| ≥ 2.0) is strict; its 128 pairs are a LOWER BOUND. The primary is
+  not changed; a secondary loose definition (Tanimoto ≥ 0.80 AND |ΔpIC50| ≥ 1.0)
+  is pre-registered a priori to test the direction of the R6 caveat only.
+- **D-063** — pin the manually-installed matplotlib: `matplotlib>=3.8` →
+  `matplotlib>=3.8,<4`, matching the existing bounded-pin style.
+- **D-064 METRIC & STATISTIC FREEZE** (`reports/d064_metric_freeze.json`):
+  - **Primary metric:** RMSE on the pIC50 scale on the fixed test set (lower is
+    better). RMSE over R² because its paired difference between two models on the
+    same fixed test set is the directly comparative quantity (D-053); R²/MAE are
+    secondary descriptive. The D-054 n_test = 97 figure was a proportion
+    construct, **not** the metric.
+  - **Comparison unit:** at each n, hybrid and a parameter-matched classical
+    control (trainable params only, D-038/D-042 caveat 7) trained on the SAME
+    seeded subsample, evaluated on the SAME fixed test set; diff_i =
+    RMSE_classical − RMSE_hybrid (> 0 favours hybrid).
+  - **Repeats:** R = 42 (D-055), seed = 20260116 + 1000·k + r, recorded, never
+    chosen after seeing results. **n-grid** 25/50/100/200/400/max; an n above the
+    pool is skipped and logged, never faked.
+  - **Primary statistic:** two-sided Wilcoxon signed-rank (distribution-free),
+    H0 = median paired difference 0; BH FDR across the n-grid at α = 0.05, with
+    BY (dependence-robust) as sensitivity. Sensitivities: paired t, BY,
+    D-059 exclude-flagged, D-061 exclude-cross-assay.
+  - **Effect size:** Cohen's dz (paired) + 95% CI, and median paired difference
+    + 95% bootstrap CI, reported at every n regardless of significance
+    (D-015 — null results are valid).
+  - **Success criterion (frozen, not re-interpretable):** SUPPORTS = some n with
+    BH q < 0.05 AND median diff > 0 AND dz 95% CI entirely above 0 (comparative,
+    per-parameter, low-data only — never absolute performance or quantum
+    advantage); FAVORS_classical = the mirror; INCONCLUSIVE_null = no n reaches
+    BH q < 0.05 (valid null, not equivalence); MIXED = opposite-direction
+    significance reported per-n.
+  - D-053 and D-015 stand. The freeze cannot change without a new decision + owner approval.
+
+**Dataset (commit `1dce9ce`).** `scripts/20_build_dataset.py` (new) reuses the
+frozen contracts (`standardize_frame`, `aggregate_duplicates`,
+`basic_activity_filters`) **unchanged** to produce one row per compound (median
+pIC50, D-009). D-059 keep_median: the 583 high-spread compounds STAY in the
+primary set, marked in `flag_high_spread`. D-061: the 517 compounds with
+cross-assay median range > 1 log STAY in the primary set, marked in
+`cross_assay_disagree_gt1log`. Output `data/processed/bace1_dataset.csv`
+(8066 rows, 2.41 MB) + SHA-256 manifest; D-057 size guard clears. Synthetic test
+**11/11**. `scripts/21_activity_cliffs_secondary.py` (new; 07 is frozen so cliffs
+are recomputed here) applies D-062: primary 128 pairs / 214 compounds,
+secondary 1723 pairs / 1826 compounds → **STRENGTHENS** the R6 record_caveat
+(the strict count understates prevalence); the primary number is unchanged.
+Synthetic test **7/7**.
+
+**Features (commit `d7d8295`).** `scripts/30_featurize.py` (new): ECFP4
+(Morgan r2, 2048-bit binary) ⊕ the full RDKit descriptor set. The descriptor
+count is **measured, not assumed**: **D = 217** for this build (total feature
+dim 2265). Deterministic, fetches nothing, row-aligned to the dataset
+(`row_order_sha256`). Missing-value policy: NaN for a descriptor that errors, is
+non-finite in float64, or is finite in float64 but **overflows float32** (e.g.
+`Ipc`, 2 cells) — mapped to NaN on the cast so the stored array carries no inf
+and the manifest NaN tally (86 cells across 13 descriptors, 0 inf) is complete.
+No scaling/imputation here (fitted per-fold in Phase 5 to avoid leakage). D-037
+(encoder-size risk) stays OPEN; the measured D feeds that later choice. Synthetic
+test **20/20** (incl. the float32-overflow → NaN case). D-057 guard per file.
+
+**Fixed split (commit `9b10b58`).** `scripts/40_split.py` (new) materializes the
+D-064 fixed test set: a 5-fold Bemis-Murcko scaffold split via the frozen
+`scaffold_split_indices` (unchanged). Test = fold 0; folds 1–4 = training pool.
+Ring-less / empty Murcko scaffolds (20 compounds; stored "" → NaN on CSV
+round-trip) are grouped as one via the non-blank sentinel `__NO_SCAFFOLD__`,
+matching the frozen characterization's empty-string group (D-058's 2953 = 2952
+ring + 1 empty); the splitter rejects blank labels and delegates their meaning
+to the caller (T7f), so this is the mechanical application of the existing
+convention, **not** a new decision. Result: folds 1614/1613/1613/1613/1613
+compounds; 591/590/590/591/591 scaffolds (sum 2953, every scaffold in exactly
+one fold); **fixed test set 1614 compounds** (ordered-ID SHA-256
+`503350cb…`); training pool 6452. The leakage check asserts NO scaffold spans
+more than one fold — **NONE**. Output `data/processed/bace1_split.json` + manifest.
+Synthetic test **14/14** (incl. a leakage-detector positive control).
+
+**Evidence / integrity.** No model trained; all claims comparative (D-053),
+null valid (D-015). All four new scripts have synthetic, offline, deterministic
+regression tests run with `python -I -B` (11+7+20+14 = 52 checks, all pass); the
+frozen contracts (03/05/06/07, `src/preprocess`) were not modified. Every output
+carries provenance + SHA-256. The two Phase-1.2/1.3 working docs
+(`reports/target_identity_review.md`, `reports/target_selection_proposal.md`)
+remain intentionally untracked.
+
+**Still unknown / next.** Phase 5 (classical baselines on the fixed folds) and
+Phase 6 (hybrid) are NOT started. D-037 encoder size is still open. The D-059
+and D-061 sensitivity re-runs are defined but not executed (they run with the
+training phases). No quantum-advantage claim is or will be made (D-015).
+
+---
+
 ## 2026-12-16 — Phase 1.9 — BACE-1 benchmark characterized (D-058); label-noise (D-059) & assay-heterogeneity (D-060) policies; size guard (D-057)
 
 **Purpose.** PR #34 merged (main @ `d69db84`). Before building the Phase-2
