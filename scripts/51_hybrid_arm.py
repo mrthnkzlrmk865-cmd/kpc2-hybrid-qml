@@ -119,13 +119,83 @@ def aggregate(rows, n) -> dict:
             "min_rmse": float(vals.min()), "max_rmse": float(vals.max())}
 
 
+# ---------------------------------------------------------------------------
+# Parallel, resumable execution. Each (n, r) job and the gate job are
+# independent and fully seeded, so order and worker count do not affect results.
+# Completed jobs are appended to a JSONL checkpoint and skipped on resume, so a
+# long run can proceed in <=budget chunks across background invocations.
+# ---------------------------------------------------------------------------
+_W: dict = {}
+
+
+def _init_worker(dataset: str):
+    import pandas as pd
+    ds = pd.read_csv(dataset)
+    ids = ds["molecule_chembl_id"].astype(str).tolist()
+    id2row = {m: i for i, m in enumerate(ids)}
+    split = json.load(open(PROCESSED / "bace1_split.json"))
+    fl = split["fold_id_lists"]
+    _W["y"] = ds["pIC50"].to_numpy(float)
+    _W["X"] = np.load(PROCESSED / "bace1_representation_apriori4.npy").astype(np.float64)
+    _W["pool"] = fold_rows(fl, id2row, TRAIN_FOLDS)
+    _W["test0"] = fold_rows(fl, id2row, [TEST_FOLD])
+    _W["gate_tr"] = fold_rows(fl, id2row, GATE_TRAIN_FOLDS)
+    _W["gate_va"] = fold_rows(fl, id2row, [GATE_VAL_FOLD])
+    _W["pool_size"] = int(_W["pool"].size)
+
+
+def _run_job(job):
+    X = _W["X"]; y = _W["y"]; pool = _W["pool"]; pool_size = _W["pool_size"]
+    if job[0] == "gate":
+        gm, gmu, gsd = fit_prep(X[_W["gate_tr"]])
+        Xg_tr = apply_prep(X[_W["gate_tr"]], gm, gmu, gsd)
+        Xg_va = apply_prep(X[_W["gate_va"]], gm, gmu, gsd)
+        g_seed = INIT_BASE + 1000 * GATE_K
+        t0 = time.perf_counter()
+        yhat, res = hybrid_fit_predict(Xg_tr, y[_W["gate_tr"]], Xg_va, g_seed, g_seed)
+        gate_rmse = rmse(yhat, y[_W["gate_va"]])
+        return {"job": "gate", "hybrid_val_rmse": gate_rmse,
+                "hybrid_epochs_run": res.epochs_run, "hybrid_best_epoch": res.best_epoch,
+                "hybrid_stopped_early": res.stopped_early, "seed": g_seed,
+                "n_train": int(_W["gate_tr"].size), "n_eval": int(_W["gate_va"].size),
+                "passed": bool(gate_rmse <= GATE_THRESHOLD), "wall_s": time.perf_counter() - t0}
+    _, k, n, r = job
+    ss_seed = SUBSAMPLE_BASE + 1000 * k + r
+    in_seed = INIT_BASE + 1000 * k + r
+    draw = np.random.default_rng(ss_seed)
+    sub = pool.copy() if n >= pool_size else np.sort(draw.choice(pool, size=n, replace=False))
+    med, mu, sd = fit_prep(X[sub])
+    Xsub = apply_prep(X[sub], med, mu, sd); Xte = apply_prep(X[_W["test0"]], med, mu, sd)
+    t0 = time.perf_counter()
+    yhat, res = hybrid_fit_predict(Xsub, y[sub], Xte, in_seed, in_seed)
+    return {"job": "grid", "k": k, "n": n, "r": r, "model": "hybrid25",
+            "subsample_seed": ss_seed, "init_split_seed": in_seed,
+            "test_rmse": rmse(yhat, y[_W["test0"]]),
+            "test_pred": [float(v) for v in yhat],   # per-compound fold-0 preds (D-065 bootstrap)
+            "inner_val_rmse": float(np.sqrt(res.best_inner_val_mse)),
+            "epochs_run": res.epochs_run, "best_epoch": res.best_epoch,
+            "stopped_early": res.stopped_early, "n_inner_train": res.n_inner_train,
+            "n_inner_val": res.n_inner_val, "wall_s": time.perf_counter() - t0}
+
+
+def _job_key(job) -> str:
+    return "gate" if job[0] == "gate" else f"{job[2]}:{job[3]}"
+
+
 def main() -> int:
+    import multiprocessing as mp
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default=str(PROCESSED / "bace1_dataset.csv"))
     ap.add_argument("--repeats", type=int, default=R_REPEATS)
     ap.add_argument("--only-n", default="", help="comma list of n to run (default: full grid)")
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--time-budget-s", type=float, default=10 ** 9,
+                    help="stop launching new jobs after this wall time; resume later")
+    ap.add_argument("--checkpoint", default="", help="JSONL checkpoint path (resume/append)")
     ap.add_argument("--measure", action="store_true", help="timing only; do not write reports")
-    ap.add_argument("--no-gate", action="store_true", help="skip the validity gate (measurement)")
+    ap.add_argument("--no-gate", action="store_true")
+    ap.add_argument("--assemble-only", action="store_true",
+                    help="assemble final report from an existing complete checkpoint")
     args = ap.parse_args()
     import pandas as pd
 
@@ -133,90 +203,111 @@ def main() -> int:
     ids = ds["molecule_chembl_id"].astype(str).tolist()
     id2row = {m: i for i, m in enumerate(ids)}
     y = ds["pIC50"].to_numpy(float)
-
     rep_path = PROCESSED / "bace1_representation_apriori4.npy"
     X_all = np.load(rep_path).astype(np.float64)
     assert X_all.shape == (len(ids), 4)
-
     split = json.load(open(PROCESSED / "bace1_split.json"))
     fl = split["fold_id_lists"]
     pool = fold_rows(fl, id2row, TRAIN_FOLDS)
     test0 = fold_rows(fl, id2row, [TEST_FOLD])
-    gate_tr = fold_rows(fl, id2row, GATE_TRAIN_FOLDS)
-    gate_va = fold_rows(fl, id2row, [GATE_VAL_FOLD])
     assert len(set(pool.tolist()) & set(test0.tolist())) == 0, "fold-0 leak into pool"
-
     pool_size = int(pool.size)
+
     if args.only_n:
         n_grid = [int(x) for x in args.only_n.split(",")]
-        grid_index = {25: 0, 50: 1, 100: 2, 200: 3, 400: 4, pool_size: 5}
     else:
         n_grid = list(N_GRID_FIXED) + [pool_size]
-        grid_index = {n: k for k, n in enumerate(n_grid)}
-    print(f"pool={pool_size} fold0(test)={test0.size} n_grid={n_grid} R={args.repeats} "
-          f"measure={args.measure}")
+    full_grid = list(N_GRID_FIXED) + [pool_size]
+    grid_index = {n: k for k, n in enumerate(full_grid)}
+    ckpt = pathlib.Path(args.checkpoint) if args.checkpoint else \
+        (REPORTS / "d071_hybrid_arm.partial.jsonl")
 
-    rows = []; skipped = []
-    Xte_raw = X_all[test0]; yte = y[test0]
-
+    # build the full job list
+    jobs = []
+    skipped = []
     for n in n_grid:
-        k = grid_index[n]
         if n > pool_size:
             skipped.append({"n": n, "reason": "n exceeds training pool", "pool_size": pool_size})
-            print(f"[skip] n={n} > pool {pool_size}"); continue
-        t_n = time.perf_counter()
+            continue
         for r in range(args.repeats):
-            ss_seed = SUBSAMPLE_BASE + 1000 * k + r
-            in_seed = INIT_BASE + 1000 * k + r
-            draw = np.random.default_rng(ss_seed)
-            sub = pool.copy() if n >= pool_size else np.sort(draw.choice(pool, size=n, replace=False))
-            med, mu, sd = fit_prep(X_all[sub])
-            Xsub = apply_prep(X_all[sub], med, mu, sd); Xte = apply_prep(Xte_raw, med, mu, sd)
-            t0 = time.perf_counter()
-            yhat, res = hybrid_fit_predict(Xsub, y[sub], Xte, in_seed, in_seed)
-            dt = time.perf_counter() - t0
-            rows.append({"k": k, "n": n, "r": r, "model": "hybrid25",
-                         "subsample_seed": ss_seed, "init_split_seed": in_seed,
-                         "test_rmse": rmse(yhat, yte),
-                         "inner_val_rmse": float(np.sqrt(res.best_inner_val_mse)),
-                         "epochs_run": res.epochs_run, "best_epoch": res.best_epoch,
-                         "stopped_early": res.stopped_early,
-                         "n_inner_train": res.n_inner_train, "n_inner_val": res.n_inner_val,
-                         "wall_s": dt})
-            if args.measure:
-                print(f"  n={n} r={r} rmse={rmse(yhat,yte):.4f} epochs={res.epochs_run} "
-                      f"early={res.stopped_early} {dt:.1f}s")
-        agg = aggregate(rows, n)
-        print(f"n={n:>5} hybrid mean RMSE {agg['mean_rmse']:.4f} +/- {agg['std_rmse']:.4f} "
-              f"(R={agg['R']}, {time.perf_counter()-t_n:.0f}s)")
-
-    # ---- validity gate ----
-    validity_gate = None
+            jobs.append(("grid", grid_index[n], n, r))
     if not args.no_gate:
-        gm, gmu, gsd = fit_prep(X_all[gate_tr])
-        Xg_tr = apply_prep(X_all[gate_tr], gm, gmu, gsd)
-        Xg_va = apply_prep(X_all[gate_va], gm, gmu, gsd)
-        g_seed = INIT_BASE + 1000 * GATE_K
-        yhat_g, gres = hybrid_fit_predict(Xg_tr, y[gate_tr], Xg_va, g_seed, g_seed)
-        gate_rmse = rmse(yhat_g, y[gate_va]); gate_pass = bool(gate_rmse <= GATE_THRESHOLD)
+        jobs.append(("gate",))
+
+    # load checkpoint
+    done = {}
+    if ckpt.exists():
+        for line in ckpt.read_text().splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            done[rec["_key"]] = rec
+    remaining = [j for j in jobs if _job_key(j) not in done]
+    print(f"pool={pool_size} n_grid={n_grid} R={args.repeats} jobs={len(jobs)} "
+          f"done={len(done)} remaining={len(remaining)} workers={args.workers} "
+          f"budget={args.time_budget_s:.0f}s ckpt={ckpt}")
+
+    if remaining and not args.assemble_only:
+        ckpt.parent.mkdir(parents=True, exist_ok=True)
+        t_start = time.perf_counter()
+        fh = open(ckpt, "a")
+        with mp.Pool(args.workers, initializer=_init_worker, initargs=(args.dataset,)) as poolproc:
+            for rec in poolproc.imap_unordered(_run_job, remaining):
+                rec["_key"] = "gate" if rec["job"] == "gate" else f"{rec['n']}:{rec['r']}"
+                fh.write(json.dumps(rec) + "\n"); fh.flush()
+                done[rec["_key"]] = rec
+                tag = rec["_key"]
+                extra = (f"rmse={rec['test_rmse']:.4f} ep={rec['epochs_run']}"
+                         if rec["job"] == "grid" else
+                         f"gate_rmse={rec['hybrid_val_rmse']:.4f} pass={rec['passed']}")
+                print(f"  [{len(done)}/{len(jobs)}] {tag} {extra} ({rec['wall_s']:.0f}s)")
+                if time.perf_counter() - t_start > args.time_budget_s:
+                    print("[budget] time budget reached; stopping — resume to continue")
+                    poolproc.terminate(); break
+        fh.close()
+
+    remaining = [j for j in jobs if _job_key(j) not in done]
+    if remaining:
+        print(f"INCOMPLETE: {len(remaining)} jobs left; re-run to resume. No final report written.")
+        return 0
+    if args.measure:
+        print("[measure] all jobs done; no reports written (measure mode)")
+        return 0
+
+    # ---- assemble final report from the complete checkpoint ----
+    rows = [rec for rec in done.values() if rec["job"] == "grid"]
+    rows.sort(key=lambda r: (r["k"], r["r"]))
+    # extract per-compound fold-0 predictions into a separate .npz (D-065 bootstrap),
+    # and strip them from the JSON rows to keep the committed report lean.
+    pred_keys = [f"{r['n']}:{r['r']}" for r in rows]
+    pred_arr = np.array([r.get("test_pred", []) for r in rows], dtype=np.float32)
+    for rr in rows:
+        rr.pop("_key", None)
+        rr.pop("test_pred", None)
+    if pred_arr.size and pred_arr.shape[1] == test0.size:
+        np.savez_compressed(REPORTS / "d071_hybrid_fold0_predictions.npz",
+                            preds=pred_arr,
+                            keys=np.array(pred_keys),
+                            n=np.array([r["n"] for r in rows]),
+                            r=np.array([r["r"] for r in rows]),
+                            test0_rows=test0.astype(np.int64),
+                            y_true=y[test0].astype(np.float64))
+    validity_gate = None
+    if "gate" in done:
+        g = done["gate"]
         validity_gate = {
             "definition": "hybrid on folds 1,2,3 -> fold 4; require RMSE <= 1.2142 (D-071).",
             "train_folds": GATE_TRAIN_FOLDS, "eval_fold": GATE_VAL_FOLD,
-            "n_train": int(gate_tr.size), "n_eval": int(gate_va.size),
-            "threshold": GATE_THRESHOLD, "hybrid_val_rmse": gate_rmse,
-            "hybrid_epochs_run": gres.epochs_run, "hybrid_best_epoch": gres.best_epoch,
-            "hybrid_stopped_early": gres.stopped_early, "passed": gate_pass,
+            "n_train": g["n_train"], "n_eval": g["n_eval"], "threshold": GATE_THRESHOLD,
+            "hybrid_val_rmse": g["hybrid_val_rmse"], "hybrid_epochs_run": g["hybrid_epochs_run"],
+            "hybrid_best_epoch": g["hybrid_best_epoch"], "hybrid_stopped_early": g["hybrid_stopped_early"],
+            "passed": g["passed"], "seed": g["seed"],
             "consequence": ("hybrid adequately trained at the largest configuration."
-                            if gate_pass else
-                            "hybrid FAILS the floor -> under-trained; that configuration is "
-                            "INVALID (reported, not dropped)."),
-            "seed": g_seed}
-        print(f"validity gate: hybrid RMSE {gate_rmse:.4f} vs floor {GATE_THRESHOLD} "
-              f"-> {'PASS' if gate_pass else 'FAIL'}")
-
-    if args.measure:
-        print("[measure] no reports written")
-        return 0
+                            if g["passed"] else
+                            "hybrid FAILS the floor -> under-trained; INVALID (reported, not dropped).")}
+        print(f"validity gate: hybrid RMSE {g['hybrid_val_rmse']:.4f} vs {GATE_THRESHOLD} "
+              f"-> {'PASS' if g['passed'] else 'FAIL'}")
 
     aggs = [aggregate(rows, n) for n in n_grid if n <= pool_size]
     import importlib.metadata as md
@@ -276,9 +367,12 @@ def main() -> int:
                      f"{validity_gate['consequence']}"]
     (REPORTS / "d071_hybrid_arm.md").write_text("\n".join(md_lines) + "\n")
 
+    pred_npz = REPORTS / "d071_hybrid_fold0_predictions.npz"
     manifest = {"generated_utc": _utcnow(),
                 out_json.name: _sha256_file(out_json),
                 "d071_hybrid_arm.md": _sha256_file(REPORTS / "d071_hybrid_arm.md"),
+                **({"d071_hybrid_fold0_predictions.npz": _sha256_file(pred_npz)}
+                   if pred_npz.exists() else {}),
                 "inputs": {
                     "bace1_representation_apriori4.npy": _sha256_file(rep_path),
                     "bace1_split.json": _sha256_file(PROCESSED / "bace1_split.json"),

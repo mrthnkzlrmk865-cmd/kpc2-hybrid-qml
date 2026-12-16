@@ -83,23 +83,34 @@ class Params:
         return Params(W1, W2, b2, Wr, br)
 
 
-def init_params(seed: int) -> Params:
+def init_params(seed: int, scheme: str = "glorot") -> Params:
     """D-071 initialization.
 
-    Block Linear layers: Glorot/Xavier UNIFORM on the weights; the Linear(2,4)
-    bias is initialized to zero (the standard Glorot convention applies to
-    weight matrices, biases start at zero). Shared readout (weight AND bias):
-    0.01 * N(0, 1) in BOTH arms (D-071 `readout_both_arms`).
+    `scheme="glorot"` (the D-071 PRIMARY, default, unchanged): block Linear
+    layers use Glorot/Xavier UNIFORM weights, the Linear(2,4) bias is zero
+    (standard Glorot convention). Shared readout (weight AND bias) is
+    0.01 * N(0,1) in BOTH arms (D-071 `readout_both_arms`).
+
+    `scheme="small_angle"` (the D-072 confound-control sensitivity ONLY): the two
+    block Linear weights are drawn 0.01 * N(0,1) instead of Glorot, matching the
+    quantum arm's small-angle init; the readout is unchanged. Used only in the
+    D-072 analysis, never in the primary protocol.
     """
+    if scheme not in ("glorot", "small_angle"):
+        raise ValueError("scheme must be 'glorot' or 'small_angle'")
     rng = np.random.default_rng(seed)
 
     def glorot(fan_out: int, fan_in: int) -> np.ndarray:
         limit = np.sqrt(6.0 / (fan_in + fan_out))
         return rng.uniform(-limit, limit, size=(fan_out, fan_in))
 
-    W1 = glorot(2, 4)              # Linear(4 -> 2), bias=False
-    W2 = glorot(4, 2)              # Linear(2 -> 4) weight
-    b2 = np.zeros(4)               # Glorot convention: zero bias
+    if scheme == "glorot":
+        W1 = glorot(2, 4)          # Linear(4 -> 2), bias=False
+        W2 = glorot(4, 2)          # Linear(2 -> 4) weight
+    else:                           # small_angle (D-072)
+        W1 = 0.01 * rng.standard_normal((2, 4))
+        W2 = 0.01 * rng.standard_normal((4, 2))
+    b2 = np.zeros(4)               # zero bias in both schemes
     Wr = 0.01 * rng.standard_normal((1, 4))   # shared readout weight
     br = 0.01 * rng.standard_normal((1,))      # shared readout bias
     return Params(W1, W2, b2, Wr, br)
@@ -205,13 +216,14 @@ def inner_split(n: int, seed: int, val_frac: float = 0.20,
 
 def train(X: np.ndarray, y: np.ndarray, *, init_seed: int, split_seed: int,
           lr: float = 1e-2, max_epochs: int = 3000, patience: int = 200,
-          val_frac: float = 0.20) -> TrainResult:
+          val_frac: float = 0.20, init_scheme: str = "glorot") -> TrainResult:
     """D-071 training loop for the classical control.
 
     Full-batch Adam on the inner-train portion; early stopping on inner-val MSE
     with patience and best-weight restoration. `X` is the ALREADY-SCALED
     training subsample (scaling is fit by the caller within the subsample,
-    D-067b). The fixed test set is never passed here.
+    D-067b). The fixed test set is never passed here. `init_scheme` is "glorot"
+    (D-071 primary, default) or "small_angle" (D-072 sensitivity only).
     """
     X = np.asarray(X, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
@@ -220,7 +232,7 @@ def train(X: np.ndarray, y: np.ndarray, *, init_seed: int, split_seed: int,
     Xtr, ytr = X[tr_idx], y[tr_idx]
     Xva, yva = X[va_idx], y[va_idx]
 
-    p = init_params(init_seed)
+    p = init_params(init_seed, scheme=init_scheme)
     opt = Adam(lr=lr)
 
     best = p.copy()

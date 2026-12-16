@@ -102,6 +102,22 @@ def _expval_z_batched(state: np.ndarray, wire: int, n: int) -> np.ndarray:
     return p[:, 0] - p[:, 1]
 
 
+def _apply_Z_batched(state: np.ndarray, wire: int, n: int) -> np.ndarray:
+    """Z_wire |state> : negate amplitudes whose bit on `wire` is 1. (B, 2**n)."""
+    B = state.shape[0]
+    st = state.reshape((B,) + (2,) * n).copy()
+    idx = [slice(None)] * (n + 1)
+    idx[wire + 1] = 1
+    st[tuple(idx)] *= -1.0
+    return st.reshape(B, 2 ** n)
+
+
+# Generator matrices (-i * Pauli/2) for the adjoint derivative d/dtheta of a
+# single-qubit rotation U(theta) = exp(-i theta P / 2): dU/dtheta = (-iP/2) U.
+_GEN_RY = np.array([[0.0, -0.5], [0.5, 0.0]], dtype=np.complex128)        # -i Y/2
+_GEN_RZ = np.array([[-0.5j, 0.0], [0.0, 0.5j]], dtype=np.complex128)      # -i Z/2
+
+
 class VectorizedCircuit:
     """Batch-vectorized architecture-F circuit, defined by a frozen ReferenceCircuit."""
 
@@ -151,7 +167,11 @@ class VectorizedCircuit:
 
     def jacobian(self, X: np.ndarray, weights: np.ndarray) -> np.ndarray:
         """dz/dtheta for every trainable param, by parameter shift.
-        Returns (B, n, n_trainable); columns follow spec.trainable_indices()."""
+        Returns (B, n, n_trainable); columns follow spec.trainable_indices().
+
+        EXACT but SLOW (2*n_trainable batched forwards). Kept as the reference
+        that `jacobian_adjoint` is parity-checked against; training uses the
+        adjoint method."""
         X = np.asarray(X, dtype=np.float64)
         if X.ndim == 1:
             X = X[None, :]
@@ -163,3 +183,147 @@ class VectorizedCircuit:
             wm = w.copy(); wm[idx] -= h
             cols.append(0.5 * (self.forward(X, wp) - self.forward(X, wm)))
         return np.stack(cols, axis=2)
+
+    # -- elementary-op decomposition (shared by the adjoint path) ---------
+    def _op_list(self) -> list:
+        """Circuit as an ordered list of ELEMENTARY ops, exactly matching
+        `forward`. Each op is one of:
+            ('ryf', wire, feat_index)      data-encoding RY(x_feat) (not trainable)
+            ('rz',  wire, (l,q,k))         trainable RZ(weight)
+            ('ry',  wire, (l,q,k))         trainable RY(weight)
+            ('cnot', control, target)      CNOT
+        A full Rot(phi,theta,omega)=RZ(omega)@RY(theta)@RZ(phi) is emitted as
+        RZ(phi), RY(theta), RZ(omega) in application order, so the composed
+        unitary is identical to `forward`'s single `_rot` matrix."""
+        n = self.n
+        ops: list = []
+        for l in range(self.L):
+            last = (l == self.L - 1)
+            if l == 0 or self.data_reuploading:
+                for q in range(n):
+                    ops.append(("ryf", q, q))
+            if last and self.final_rot == "rz_ry":
+                for q in range(n):
+                    ops.append(("rz", q, (l, q, 0)))
+                    ops.append(("ry", q, (l, q, 1)))
+            else:
+                for q in range(n):
+                    ops.append(("rz", q, (l, q, 0)))
+                    ops.append(("ry", q, (l, q, 1)))
+                    ops.append(("rz", q, (l, q, 2)))
+            if (not last) or self.entangle_final_layer:
+                r = self.ranges[l]
+                for q in range(n):
+                    ops.append(("cnot", q, (q + r) % n))
+        return ops
+
+    def _forward_state_ops(self, X: np.ndarray, w: np.ndarray, ops: list) -> np.ndarray:
+        B, n = X.shape
+        state = np.zeros((B, 2 ** n), dtype=np.complex128)
+        state[:, 0] = 1.0
+        for op in ops:
+            kind = op[0]
+            if kind == "ryf":
+                state = _apply_1q_batched(state, _ry_batch(X[:, op[2]]), op[1], n)
+            elif kind == "rz":
+                state = _apply_1q_batched(state, _rz(w[op[2]]), op[1], n)
+            elif kind == "ry":
+                state = _apply_1q_batched(state, _ry(w[op[2]]), op[1], n)
+            else:  # cnot
+                state = _apply_cnot_batched(state, op[1], op[2], n)
+        return state
+
+    def jacobian_adjoint(self, X: np.ndarray, weights: np.ndarray) -> np.ndarray:
+        """dz/dtheta for every trainable param by EXACT adjoint differentiation.
+
+        Returns (B, n, n_trainable); columns follow spec.trainable_indices(),
+        identical to `jacobian`. Cost is O(1) backward sweeps (a few
+        forward-equivalents) regardless of the number of parameters, rather than
+        the 2*n_trainable forwards of parameter shift. Parity with `jacobian`
+        and with PennyLane is proven to machine precision in
+        scripts/test_hybrid_vectorized_parity.py."""
+        X = np.asarray(X, dtype=np.float64)
+        if X.ndim == 1:
+            X = X[None, :]
+        w = np.asarray(weights, dtype=np.float64)
+        B, n = X.shape
+        P = self.n_trainable
+        col = {idx: i for i, idx in enumerate(self.trainable)}
+        ops = self._op_list()
+
+        psi = self._forward_state_ops(X, w, ops)          # (B, 2**n)
+        # phi[o] = Z_o |psi>, one bra-side state per observable
+        phi = np.stack([_apply_Z_batched(psi, o, n) for o in range(n)], axis=0)  # (n,B,2^n)
+        lam = psi.copy()
+        J = np.zeros((B, n, P), dtype=np.float64)
+
+        for op in reversed(ops):
+            kind = op[0]
+            if kind == "ryf":
+                g = _ry_batch(-X[:, op[2]])               # U^dagger of RY(x)
+                lam = _apply_1q_batched(lam, g, op[1], n)
+                for o in range(n):
+                    phi[o] = _apply_1q_batched(phi[o], g, op[1], n)
+            elif kind in ("rz", "ry"):
+                idx = op[2]; wire = op[1]
+                gen = _GEN_RZ if kind == "rz" else _GEN_RY
+                mu = _apply_1q_batched(lam, gen, wire, n)  # (-iP/2)|lam>
+                ip = np.einsum("obi,bi->ob", np.conj(phi), mu, optimize=True)  # (n,B)
+                J[:, :, col[idx]] = 2.0 * ip.real.T       # (B,n)
+                udag = _rz(-w[idx]) if kind == "rz" else _ry(-w[idx])
+                lam = _apply_1q_batched(lam, udag, wire, n)
+                for o in range(n):
+                    phi[o] = _apply_1q_batched(phi[o], udag, wire, n)
+            else:  # cnot (self-inverse)
+                lam = _apply_cnot_batched(lam, op[1], op[2], n)
+                for o in range(n):
+                    phi[o] = _apply_cnot_batched(phi[o], op[1], op[2], n)
+        return J
+
+    def vjp(self, X: np.ndarray, weights: np.ndarray,
+            cotangent: np.ndarray) -> np.ndarray:
+        """Reverse-mode vector-Jacobian product: given cotangent g[b,q] = dL/dz[b,q],
+        return grad[p] = sum_{b,q} g[b,q] * dz[b,q]/dtheta_p, shape (n_trainable,).
+
+        Single adjoint sweep with ONE combined bra-state phi_b = sum_q g[b,q] Z_q|psi_b>,
+        so the cost is ~2 forward-equivalents regardless of n_qubits or n_params
+        (vs the n-observable `jacobian_adjoint`). Equivalent to
+        np.einsum('bq,bqp->p', cotangent, jacobian_adjoint(X, weights)); this
+        identity is asserted in scripts/test_hybrid_vectorized_parity.py."""
+        X = np.asarray(X, dtype=np.float64)
+        if X.ndim == 1:
+            X = X[None, :]
+        w = np.asarray(weights, dtype=np.float64)
+        g = np.asarray(cotangent, dtype=np.float64)
+        B, n = X.shape
+        P = self.n_trainable
+        col = {idx: i for i, idx in enumerate(self.trainable)}
+        ops = self._op_list()
+
+        psi = self._forward_state_ops(X, w, ops)                 # (B, 2**n)
+        # combined bra-state: phi_b = sum_q g[b,q] * Z_q |psi_b>
+        phi = np.zeros_like(psi)
+        for q in range(n):
+            phi += g[:, q][:, None] * _apply_Z_batched(psi, q, n)
+        lam = psi.copy()
+        grad = np.zeros(P, dtype=np.float64)
+
+        for op in reversed(ops):
+            kind = op[0]
+            if kind == "ryf":
+                gm = _ry_batch(-X[:, op[2]])
+                lam = _apply_1q_batched(lam, gm, op[1], n)
+                phi = _apply_1q_batched(phi, gm, op[1], n)
+            elif kind in ("rz", "ry"):
+                idx = op[2]; wire = op[1]
+                gen = _GEN_RZ if kind == "rz" else _GEN_RY
+                mu = _apply_1q_batched(lam, gen, wire, n)
+                ip = np.einsum("bi,bi->", np.conj(phi), mu, optimize=True)
+                grad[col[idx]] = 2.0 * ip.real
+                udag = _rz(-w[idx]) if kind == "rz" else _ry(-w[idx])
+                lam = _apply_1q_batched(lam, udag, wire, n)
+                phi = _apply_1q_batched(phi, udag, wire, n)
+            else:  # cnot
+                lam = _apply_cnot_batched(lam, op[1], op[2], n)
+                phi = _apply_cnot_batched(phi, op[1], op[2], n)
+        return grad

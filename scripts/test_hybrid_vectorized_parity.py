@@ -76,7 +76,40 @@ def test_jacobian_arch_F() -> None:
     check(Jb.shape == (B, N, 20), f"jacobian shape (B,N,20) -- got {Jb.shape}")
     Jref = np.stack([spec.jacobian(X[i], w) for i in range(B)], axis=0)  # (B,N,P)
     err = float(np.max(np.abs(Jb - Jref)))
-    check(err < RTOL, f"vectorized jacobian == reference parameter-shift (max err {err:.2e})")
+    check(err < RTOL, f"vectorized parameter-shift jacobian == reference (max err {err:.2e})")
+    # EXACT adjoint jacobian == parameter-shift jacobian (the training gradient path)
+    Jadj = vec.jacobian_adjoint(X, w)
+    check(Jadj.shape == (B, N, 20), f"adjoint jacobian shape (B,N,20) -- got {Jadj.shape}")
+    errA = float(np.max(np.abs(Jadj - Jb)))
+    check(errA < RTOL, f"adjoint jacobian == parameter-shift jacobian (max err {errA:.2e})")
+
+
+def test_adjoint_all_architectures() -> None:
+    """The exact adjoint matches parameter shift for EVERY architecture variant."""
+    rng = np.random.default_rng(99)
+    X = rng.standard_normal((B, N)) * 1.0
+    w = rng.standard_normal((L, N, 3)) * 0.6
+    for name in ARCHITECTURES:
+        spec = _spec(name)
+        vec = VectorizedCircuit(spec)
+        err = float(np.max(np.abs(vec.jacobian_adjoint(X, w) - vec.jacobian(X, w))))
+        check(err < RTOL, f"{name}: adjoint == parameter-shift jacobian (max err {err:.2e})")
+
+
+def test_vjp_identity() -> None:
+    """The single-sweep VJP (the training gradient path) equals the contraction
+    of an arbitrary cotangent with the full adjoint Jacobian."""
+    rng = np.random.default_rng(31)
+    X = rng.standard_normal((B, N)) * 1.0
+    w = rng.standard_normal((L, N, 3)) * 0.6
+    cot = rng.standard_normal((B, N))
+    spec = _spec("F_corr_range1_2p")
+    vec = VectorizedCircuit(spec)
+    g_vjp = vec.vjp(X, w, cot)
+    g_ref = np.einsum("bq,bqp->p", cot, vec.jacobian_adjoint(X, w))
+    err = float(np.max(np.abs(g_vjp - g_ref)))
+    check(g_vjp.shape == (20,), f"vjp shape (20,) -- got {g_vjp.shape}")
+    check(err < RTOL, f"vjp == cotangent . jacobian (max err {err:.2e})")
 
 
 def test_against_pennylane_arch_F() -> None:
@@ -123,6 +156,8 @@ def main() -> int:
     print("=" * 74)
     test_forward_all_architectures()
     test_jacobian_arch_F()
+    test_adjoint_all_architectures()
+    test_vjp_identity()
     test_against_pennylane_arch_F()
     test_determinism_and_single_sample()
     print("-" * 74)

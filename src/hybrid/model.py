@@ -100,9 +100,9 @@ class HybridModel:
         dyhat = (2.0 / N) * (yhat - y)                   # (B,)
         grad_Wr = (dyhat[:, None] * z).sum(0)            # (4,)
         grad_br = np.array([dyhat.sum()])                # (1,)
-        J = self.vec.jacobian(X, p.w_full)               # (B, 4, 20)
-        Wr_vec = p.Wr.reshape(4)
-        grad_theta = np.einsum("b,bqp,q->p", dyhat, J, Wr_vec)   # (20,)
+        # circuit params: exact reverse-mode VJP with cotangent dL/dz = dyhat * Wr
+        cotangent = dyhat[:, None] * p.Wr.reshape(1, 4)  # (B, 4)
+        grad_theta = self.vec.vjp(X, p.w_full, cotangent)       # (20,)
         return np.concatenate([grad_theta, grad_Wr, grad_br])
 
 
