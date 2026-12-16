@@ -733,6 +733,20 @@ The superseded guide is kept at
 ---
 
 ## D-037 — Encoder size is an unresolved risk for a 150–300 compound dataset
+**Status: ~~OPEN~~ → RESOLVED by D-067 (2026-12-16).** The original entry below
+is kept verbatim (D-035). Resolution: the risk was that a *trainable* encoder
+(2265→4 ≈ 9000 parameters) would dominate architecture F's 25 trainable head
+parameters and make the comparison measure encoder noise while collapsing the
+low-data regime. **D-067 removes the trainable encoder entirely**: the 2265-dim
+features are reduced to d=4 (= the n=4 qubits of architecture F) by a **fixed,
+data-independent random projection** (0 trainable parameters, fit to no data),
+and the quantum head is compared against a parameter-matched classical head on
+that same fixed representation. Option D's fold-local PCA was data-dependent and
+"changes the research question"; the fixed projection does not look at data at
+all. The project tests **H2** (all data-learned parameters come only from the n
+training compounds); **H1** (pool-learned representation) is declared out of
+scope. See `reports/d067_representation_protocol.json` and D-067 below.
+
 **Status: OPEN** — blocks Phase 5/6 design, not Phase 9B auditing
 
 At n=6, depth 2 (quantum block 30, readout 7), with `d = 2048 + D`:
@@ -2095,6 +2109,15 @@ pool alone (200). **STOP confirmed.** No sub-threshold target substituted.
 ---
 
 ## D-055 — D-050 repeat-count corrected (supersedes D-050 item 2)
+**Status: CONFIRMED; R=42 → R=45 by D-066 (2026-12-16).** The R=42 figure
+below is kept verbatim (D-035); its operative value is now **R=45**, revised by
+D-066 (this entry's own escape clause anticipated it: "re-derive and log a new R
+… with design justification and no reference to any observed count"). The
+derivation of 42 assumed a paired-*t* power formula; the primary test is the
+Wilcoxon signed-rank test (asymptotic relative efficiency ~0.955 under
+normality), so R was scaled by 1/0.955 (42/0.955 = 43.98 → 45) to carry the
+power the t-derivation targeted. No results were seen. See D-066.
+
 **Status: CONFIRMED.** Supersedes **only item 2** of D-050 ("10 repeats"), which
 is inconsistent with the corrected power analysis (D-054). D-050's body is
 preserved (D-035); all other items stand.
@@ -2439,3 +2462,113 @@ until this entry is committed and pushed.
   primary result.
 - **Not now:** no model trained; the parameter-matched encoder is unresolved
   (**D-037 OPEN**) and chosen later from the Phase-3 descriptor count.
+
+---
+
+## D-065 — D-064 estimand clarification + mandatory test-set-bootstrap sensitivity
+**Status: FROZEN annotation on D-064 (2026-12-16).** Adds to D-064 without
+altering its primary metric, primary test, or success criterion
+(`reports/d064_metric_freeze.json` → `annotations.D-065_estimand`).
+
+- **Estimand (made explicit).** D-064's null hypothesis is on the median of the
+  paired differences, which vary **only** with the training subsample; the
+  **fixed test set contributes no variance** to the primary statistic.
+  Therefore the primary inference **generalizes over training subsamples and is
+  CONDITIONAL on this one fixed test set** — it does **not** generalize to new
+  molecules. A significant result is a statement about this scaffold-held-out
+  test set, not about the population of BACE-1 chemotypes.
+- **Reporting rule.** Every report states this conditionality. No unconditional
+  "the hybrid is better" phrasing; claims are "on this fixed test set, per
+  trainable parameter, in the low-data regime" (consistent with **D-053**).
+- **Mandatory added sensitivity (test-set bootstrap).** At each *n*, in addition
+  to the R repeats over training subsamples, resample the **test-set compounds**
+  with replacement and recompute the paired RMSE-difference summary with the
+  trained models held fixed. **B_test = 1000** replicates, fixed a priori;
+  seed `TEST_BOOT_BASE_SEED = 20260117 + 1000*k + b`. Report a 95% percentile
+  interval of the per-*n* median paired difference under test-set resampling
+  **alongside** the primary result. This is an **addition**; it does not replace
+  the primary Wilcoxon-over-training-repeats test, and the success criterion is
+  unchanged. It makes the test-draw conditioning visible; it does **not** turn
+  the estimand into a population claim.
+- D-053, D-015 stand.
+
+---
+
+## D-066 — R = 42 → 45 to match the Wilcoxon primary test
+**Status: FROZEN (2026-12-16), before any results.** Revises only the repeat
+count; the primary test is unchanged.
+
+- **Problem.** R = 42 (D-054/D-055) was derived from a normal-approximation
+  paired-*t* power formula, but the **primary test is the Wilcoxon signed-rank
+  test**. Under normality the Wilcoxon test's asymptotic relative efficiency
+  (ARE) vs the *t*-test is ~**0.955**, so at R = 42 the Wilcoxon test carries
+  slightly less power than the derivation targeted.
+- **Decision (chosen between the two owner-offered options).** **Raise R to 45**
+  (rather than keep 42 with a power-loss caveat). Justification: 42 / 0.955 =
+  43.98, rounded up to **45**, restores at least the power the *t*-derivation
+  targeted when the less-efficient Wilcoxon test is used. Cost is 3 extra
+  repeats per curve point — trivial — and it removes the derivation/test
+  mismatch outright, which is cleaner than carrying a standing caveat.
+- **Scope.** Only the repeat count changes. The primary test (two-sided
+  Wilcoxon signed-rank), the metric, and the success criterion are untouched.
+  The seeding formula is unchanged with r now ranging 0..44
+  (`BASE_SEED + 1000*k + r`). Decided with no results seen. D-055's R=42 is
+  annotated as superseded; D-064's `repeats.R` is 45 with `R_history` recorded.
+- D-015 stands: a power/design correction, not a quantum-advantage claim.
+
+---
+
+## D-067 — Representation protocol: resolve D-037 with a fixed, data-independent reduction
+**Status: FROZEN (2026-12-16), before any training run. CRITICAL.** Full
+machine-readable text: `reports/d067_representation_protocol.json`. Resolves
+**D-037** (encoder-size risk).
+
+- **Problem.** The feature space is 2265 (ECFP4 2048 + 217 descriptors), but
+  architecture F (n=4, L=2) has only **25 trainable head parameters** (20 circuit
+  `3nL−n` + 4 readout + 1 bias). A **trainable** 2265→4 encoder is ~9000
+  parameters, so the quantum block would be a fraction of a percent of the model
+  and a "parameter-matched" comparison would measure encoder noise — and fitting
+  such an encoder on the 6452-compound pool would make "n=25" not a 25-compound
+  regime at all.
+- **(a) Fixed, UNTRAINED reduction.** Reduce 2265 → **d = 4** with a **fixed
+  Gaussian random projection** `R` (shape 2265×4, iid N(0,1)/√2265, seed
+  **20260118**), **data-independent** (fit to no data), 0 trainable parameters,
+  frozen as a committed artifact. **d = 4 is dictated by the architecture**:
+  `AngleEmbedding(rotation='Y')` encodes exactly one feature per qubit (the
+  circuit raises if `features.size != n`), so n=4 qubits ingest 4 features with
+  **no trainable layer** between projection and circuit. Random projection, not
+  PCA: PCA is data-dependent and (per D-037 option D) "changes the research
+  question"; the fixed projection never looks at data. Severe 2265→4 information
+  loss is an accepted, pre-registered limitation, **shared identically by both
+  arms**, so the comparison stays fair.
+- **(b) Scaling within subsample.** Every data-dependent statistic is fit on the
+  **n training compounds only** (never pool, never test): descriptor NaN →
+  subsample-train median (the 86 NaN cells / 13 descriptors, D-064); descriptor
+  StandardScaler on the n; ECFP4 bits unscaled; apply `R`; then standardize the
+  4 projected dims on the n before angle embedding. This is the Phase-5 per-fold
+  pipeline; it is **not** run now.
+- **(c) Parameter count — trainable head only.** Frozen hypothesis: *given a
+  fixed representation, does the quantum head beat a parameter-matched classical
+  head?* The fixed projection (0 trainable) and the readout structure are shared
+  and identical in both arms; the classical control gets the **same** 4-dim
+  representation; matching is on **trainable head parameters only** (matched-block
+  D-028/D-038, D-050 item 5, D-042 caveat 7, D-017 masking). The exact classical
+  block is built in Phase 5 to match the count; this entry fixes the matching
+  **rule**.
+- **(d) Two hypotheses, named.** **H1** = quantum head wins on low-labeled data
+  with a representation **learned from the training pool**. **H2** = the hybrid
+  wins when everything learned from data is learned **only from the n training
+  compounds**. **This project tests H2** (the fixed data-independent projection
+  introduces no pool/supervised information; only the head + subsample-local
+  scalers are fit, only on the n). **H1 is OUT OF SCOPE** (a pool-fit
+  representation would collapse the low-data regime); it stays an explicit open
+  question for future work.
+- **(e) Full parameter accounting (sensitivity).** Report the fixed projection's
+  9060 stored-but-untrained values, the 25 trainable head parameters, and the
+  quantum block's share: **80%** of the trainable head (20/25) and **~0.22%** of
+  all stored numbers (20 / (9060+25)). **Never** quote 20 or 25 as "the model
+  size" (mirrors the PROJECT_PLAN "never quote 66" rule); both arms share the
+  9060 untrained numbers.
+- **Not now.** No model trained. Phase 3 only generates `R`, proves determinism,
+  writes it with a SHA-256 manifest, and reports diagnostic properties. Frozen
+  sources (03/05/06/07/20/30, `src/preprocess`) untouched. D-053, D-015 stand.

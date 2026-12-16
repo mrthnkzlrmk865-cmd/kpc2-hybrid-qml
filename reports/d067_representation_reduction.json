@@ -1,0 +1,44 @@
+{
+  "artifact": "BACE-1 fixed data-independent projection (D-067a)",
+  "generated_utc": "2026-12-16T05:49:26Z",
+  "projection": {
+    "file": "bace1_projection_2265to4.npz",
+    "shape": [
+      2265,
+      4
+    ],
+    "dtype": "float64",
+    "method": "Gaussian random projection, iid N(0,1) / sqrt(2265)",
+    "seed": 20260118,
+    "trainable_parameters": 0,
+    "data_independent": true,
+    "sha256": "d864fb7cb7f20ca40d34528e6cda38d28bae736a85db9f84d355c091d1ec275f"
+  },
+  "diagnostic": {
+    "n_compounds": 8066,
+    "input_dim": 2265,
+    "output_dim": 4,
+    "reduced_sparsity_exact_zero_fraction": 0.0,
+    "reduced_col_means": [
+      -0.08761196212913265,
+      -0.021347159942164035,
+      -0.02249847072875428,
+      0.04218548050641843
+    ],
+    "reduced_col_stds": [
+      0.25410793832973966,
+      0.34797848198035053,
+      0.2977408911927076,
+      0.2819072588108734
+    ],
+    "information_loss_indicator": {
+      "n_pairs_used": 49992,
+      "pearson_distance_corr": 0.5692348096932575,
+      "spearman_distance_corr": 0.4547634824456055,
+      "mean_relative_distortion": 0.9635436335787726
+    },
+    "diagnostic_note": "global standardization used here is DIAGNOSTIC ONLY and feeds no model; the training pipeline (D-067b) fits imputation/scaling within each training subsample. d=4 random projection to feed architecture F (n=4) incurs large, pre-registered information loss shared by both arms."
+  },
+  "frozen_decision": "reports/d067_representation_protocol.json",
+  "no_model_trained": true
+}

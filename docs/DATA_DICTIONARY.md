@@ -289,4 +289,23 @@ compound and scaffold counts), `fixed_test_set` (fold 0 — **1614**
 id lists), and `scaffold_leakage_check` (asserts no scaffold spans >1 fold —
 `leaked: false`). Per D-064/D-050 the test set is constant across all n and all
 R=42 repeats; subsamples are drawn only from the training pool. SHA-256 of the
-file in `bace1_split.manifest.json`.
+file in `bace1_split.manifest.json`. (Per D-066 the operative repeat count is
+now R=45; the split artifact itself is independent of R.)
+
+## `data/processed/bace1_projection_2265to4.npz` — Phase-3 fixed projection (D-067)
+
+Built by `scripts/31_reduce_representation.py`. A single array `R` of shape
+`(2265, 4)`, `float64`: the **fixed, data-independent** Gaussian random
+projection that reduces the 2265-dim feature vector (ECFP4 2048 + 217
+descriptors) to **d = 4** — the number of qubits in architecture F, which
+angle-embeds one feature per qubit. Entries are iid `N(0,1)` scaled by
+`1/√2265` (Johnson–Lindenstrauss), drawn from `numpy.random.default_rng(20260118)`.
+It has **0 trainable parameters** and is fit to **no data**: a fixed
+featurization shared identically by the quantum and the classical arm, not a
+learned encoder (this is how D-067 resolves the D-037 encoder-size risk). The
+per-training-subsample scaling/imputation that precedes it (D-067b) is fit only
+on the n training compounds in Phase 5 and is **not** part of this artifact.
+`bace1_projection.manifest.json` carries provenance, the SHA-256, and a
+diagnostic summary (reduced dimension, sparsity, and a pairwise-distance
+information-loss indicator — for d = 4 the loss is large and reported honestly,
+shared by both arms).

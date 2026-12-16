@@ -119,6 +119,27 @@ compounds**, scaffold leakage **NONE**). No model has been trained. Four new
 synthetic test suites pass (11 + 7 + 20 + 14 checks); the frozen contracts are
 untouched.
 
+**Phase 3 (cont.) — representation protocol frozen; D-037 RESOLVED (D-067);
+estimand clarified (D-065); R = 45 (D-066).** Before any training run the
+representation was frozen so the comparison is honest. **D-067** resolves the
+long-open **D-037** encoder-size risk: rather than a trainable ~9000-parameter
+encoder that would dwarf architecture F's 25 trainable head parameters (and,
+if fit on the pool, collapse the low-data regime), the 2265-dim features are
+reduced to **d = 4** by a **fixed, data-independent** Gaussian random projection
+(`scripts/31_reduce_representation.py`, seed 20260118, **0 trainable
+parameters**, fit to no data). d = 4 is dictated by architecture F (n = 4
+qubits, one feature per qubit), so no trainable encoder sits between the
+projection and the circuit; descriptor scaling/imputation are fit **within each
+training subsample only** (Phase 5). The quantum head is compared against a
+**parameter-matched classical head on the same fixed representation**; the
+project tests **H2** (all data-learned parameters come only from the n training
+compounds), with **H1** (a pool-learned representation) declared out of scope.
+**D-065** records that the primary inference is **conditional on the fixed test
+set** (it does not generalize to new molecules) and adds a mandatory test-set
+bootstrap sensitivity; **D-066** raises the repeat count to **R = 45** so the
+Wilcoxon primary test carries the power the t-based derivation targeted. Still
+no model trained; test 19/19; full suite green.
+
 ## D-023 verification — summary and where the evidence lives
 
 The PennyLane parity test was corrected (D-023A–D) and then reproduced. It
@@ -202,7 +223,8 @@ data/     raw/ ChEMBL_37 KPC-2 IC50 + Ki retrievals with provenance sidecars
           (D-045; KPC-2 itself has no model-ready dataset — D-005 closed
           negative). processed/ the BENCHMARK (BACE-1) Phase 2-4 artifacts:
           bace1_dataset.csv, bace1_features_*.{npz,npy}, bace1_split.json,
-          each with a SHA-256 manifest
+          bace1_projection_2265to4.npz (D-067 fixed projection), each with a
+          SHA-256 manifest
 ```
 
 ## Reproducibility

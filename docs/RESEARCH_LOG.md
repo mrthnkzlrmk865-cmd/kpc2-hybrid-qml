@@ -5,6 +5,80 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-16 — Phase 3 — representation protocol frozen; D-037 resolved (D-067); estimand clarified (D-065); R=42→45 (D-066)
+
+**Purpose.** PR #36 merged (main @ `66e13cd`). Before any training run, freeze
+the representation protocol and tie off two loose ends in the D-064 freeze —
+per D-050 item 6, the comparison must be fully specified before a single model
+is trained. **No model trained this phase.**
+
+**Pre-registration / freeze (commit `c6e6296`, pushed before application).**
+- **D-065** annotates D-064 (text unchanged): the **estimand** is made explicit —
+  the primary inference generalizes over *training subsamples* and is
+  **conditional on the one fixed test set**; it does **not** generalize to new
+  molecules (the fixed test set adds no variance to the primary statistic). Every
+  report must state this and avoid unconditional "hybrid is better" wording
+  (D-053). A **mandatory** test-set bootstrap sensitivity is added (B_test = 1000,
+  fixed a priori, seed 20260117 + 1000·k + b), reported alongside — not
+  replacing — the primary Wilcoxon test.
+- **D-066** revises only the repeat count. R = 42 came from a paired-*t* power
+  formula, but the primary test is Wilcoxon signed-rank (ARE ~0.955 under
+  normality). Chose (of the two owner-offered options) to **raise R to 45**
+  (42/0.955 = 43.98 → 45) rather than keep 42 with a standing power-loss caveat:
+  it removes the derivation/test mismatch outright at the cost of 3 repeats per
+  curve point. Primary test/metric/success criterion untouched; decided with no
+  results seen. D-055 annotated superseded; `d064_metric_freeze.json` `repeats.R`
+  = 45 with `R_history`.
+- **D-067 (CRITICAL) resolves D-037.** The risk: a *trainable* encoder reducing
+  2265 → the handful of inputs a small circuit takes is ~9000 parameters, which
+  dwarfs architecture F's 25 trainable head parameters and — if fit on the 6452
+  pool — makes "n = 25" not a 25-compound regime at all. Resolution: **remove the
+  trainable encoder**. Reduce 2265 → **d = 4** with a **fixed, data-independent
+  Gaussian random projection** (seed 20260118, iid N(0,1)/√2265, **0 trainable
+  params**, fit to no data). **d = 4 is dictated by the architecture**:
+  `AngleEmbedding(rotation='Y')` encodes one feature per qubit and the simulator
+  raises if `features.size != n`, so architecture F's n = 4 qubits ingest exactly
+  4 features with no trainable layer between projection and circuit. Scaling/
+  imputation are fit **within each training subsample only** (never pool/test);
+  matching is on **trainable head params only** (quantum circuit + readout, 25 for
+  F, vs a parameter-matched classical head on the *same* fixed representation;
+  matched-block D-028/D-038, D-042 caveat 7, D-017 masking). Two hypotheses are
+  named and separated: the project tests **H2** (everything data-learned comes
+  only from the n compounds); **H1** (pool-learned representation) is **out of
+  scope**. Full parameter accounting is reported as a sensitivity (the fixed
+  projection = 9060 untrained numbers shared by both arms; the quantum block is
+  80% of the trainable head and ~0.22% of all stored numbers; neither 20 nor 25
+  is quoted as "the model size"). Protocol: `reports/d067_representation_protocol.json`.
+
+**Application (commit `9f3bca9`).** `scripts/31_reduce_representation.py` (new)
+generates and freezes the projection `R` (2265×4) to
+`data/processed/bace1_projection_2265to4.npz` (71 KB) + SHA-256 manifest; D-057
+guard clears. It trains no model. A **diagnostic** characterization (global
+standardization, explicitly *not* the training path, feeding no model) reports
+the reduced representation's dimension (4), sparsity (dense, 0 exact zeros) and
+an information-loss indicator — pairwise Euclidean distance preservation over a
+seeded 50k-pair sample: **Pearson 0.569, Spearman 0.455, mean relative distortion
+0.964**. The loss from 2265 → 4 is large, as expected and reported honestly, and
+is identical for both arms (same reduced representation), so the comparison stays
+fair. Synthetic offline test **19/19** (determinism, JL scaling, linearity,
+median-impute + z-score, distance-preservation bounds, identity-projection
+control).
+
+**Evidence / integrity.** Full suite re-run after the changes: **29 pass / 0 fail
+/ 4 PennyLane rc=77 sentinels** (environment-induced, untouched). Frozen contracts
+(03/05/06/07/20/30, `src/preprocess`) unmodified. D-037 annotated RESOLVED;
+D-055 annotated superseded; D-064 annotated (not rewritten). Every output carries
+provenance + SHA-256. The two Phase-1.2/1.3 working docs remain untracked.
+
+**Still unknown / next.** Phase 5 (classical baselines on the fixed folds, with
+the D-067 fixed representation and per-subsample scaling) and Phase 6 (hybrid)
+are NOT started. The D-065 test-set bootstrap and the D-059/D-061 exclusion
+sensitivities are defined but execute with the training phases. H1 (pool-learned
+representation) is an explicit open question, out of scope here. No
+quantum-advantage claim is or will be made (D-015).
+
+---
+
 ## 2026-12-16 — Phase 2/3/4 — frozen BACE-1 dataset, features and fixed scaffold split; metric & statistic freeze (D-064); cross-assay/cliff pre-registration (D-061/D-062/D-063)
 
 **Purpose.** PR #35 merged (main @ `791b3ec`). Build the model-ready BACE-1

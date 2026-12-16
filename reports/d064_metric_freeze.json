@@ -22,9 +22,17 @@
     "direction_convention": "diff_i > 0 means the hybrid has LOWER error (hybrid better); diff_i < 0 means the classical is better."
   },
   "repeats": {
-    "R": 42,
-    "source": "D-055 corrected required repeats (supersedes D-050 item 2 '10'); D-054 power derivation.",
-    "seeding": "deterministic. BASE_SEED = 20260116. For curve-point index k (0-based over the n-grid) and repeat r (0..R-1), the subsample seed is BASE_SEED + 1000*k + r. Seeds are recorded in the Phase 5/6 run artifacts; no seed is chosen after seeing results."
+    "R": 45,
+    "source": "D-055 derived R=42 from a normal-approximation paired-t power formula; D-066 (2026-12-16) revised the OPERATIVE repeat count to R=45 to restore power under the Wilcoxon primary test (see R_history and annotations.D-066). Revised before any results were seen.",
+    "R_history": {
+      "previous": 42,
+      "revised_to": 45,
+      "decision": "D-066",
+      "date": "2026-12-16",
+      "reason": "42 came from a paired-t derivation (D-054/D-055); the PRIMARY test is the Wilcoxon signed-rank test, whose asymptotic relative efficiency vs the t-test under normality is ~0.955. To carry at least the power the t-derivation targeted when using the less-efficient Wilcoxon test, R was scaled up by 1/0.955: 42/0.955 = 43.98, rounded up to 45. The primary test itself (two-sided Wilcoxon signed-rank) is UNCHANGED; only the repeat count is revised.",
+      "no_results_seen": true
+    },
+    "seeding": "deterministic. BASE_SEED = 20260116. For curve-point index k (0-based over the n-grid) and repeat r (0..R-1, i.e. 0..44 under R=45), the subsample seed is BASE_SEED + 1000*k + r. Seeds are recorded in the Phase 5/6 run artifacts; no seed is chosen after seeing results."
   },
   "n_grid": {
     "values": [25, 50, 100, 200, 400, "max"],
@@ -69,5 +77,22 @@
     "subsampling": "training subsamples are drawn ONLY from the training folds (1-4), respecting the scaffold split, so no scaffold appears in both train and test (D-050 item 3).",
     "materialization": "Phase 4 writes the explicit frozen test-set compound-ID list with a SHA-256; this JSON fixes the DEFINITION, Phase 4 fixes the MEMBERS."
   },
-  "not_in_this_phase": "No model is trained and no baseline is run by this freeze or anywhere in Phase 2-4. Training code (Phase 5 classical, Phase 6 hybrid) may not be written until this freeze is committed and pushed. The parameter-matched encoder is unresolved (D-037, OPEN) and is chosen in a later entry using the Phase-3 descriptor count."
+  "annotations": {
+    "note": "Added by D-065/D-066/D-067 (2026-12-16) WITHOUT altering the primary_metric, primary_statistic (test definition), or success_criterion blocks above, which remain immutable. These annotations clarify the estimand, revise only the repeat count, add a sensitivity, and record that the parameter-matched representation is now resolved.",
+    "D-065_estimand": {
+      "estimand": "The primary inference generalizes over TRAINING SUBSAMPLES (the random draws of n compounds from the training pool) and is CONDITIONAL on this one FIXED test set. It does NOT generalize to new molecules: the fixed test set contributes no sampling variance to the primary paired-difference statistic, so a significant result is a statement about this test set, not about the population of BACE-1 chemotypes.",
+      "reporting_rule": "Every report states this conditionality explicitly. No unconditional claim (e.g. 'the hybrid is better') is made; claims are phrased 'on this fixed scaffold-held-out test set, per trainable parameter, in the low-data regime' (consistent with D-053).",
+      "mandatory_sensitivity_test_set_bootstrap": {
+        "what": "At each n, in addition to the R=45 training-subsample repeats, quantify the fixed test set's sampling variability by a nonparametric bootstrap that resamples the test-set compounds (with replacement) and recomputes the paired RMSE-difference summary, holding the trained models fixed.",
+        "B_test": 1000,
+        "B_test_fixed_a_priori": true,
+        "seeding": "TEST_BOOT_BASE_SEED = 20260117; for curve-point index k and bootstrap replicate b (0..B_test-1), the resample seed is TEST_BOOT_BASE_SEED + 1000*k + b. Recorded in run artifacts; no seed chosen after seeing results.",
+        "reporting": "Report a 95% percentile interval of the per-n median paired difference under test-set resampling, ALONGSIDE the primary result. This is an ADDED sensitivity; it does NOT replace the primary Wilcoxon-over-training-repeats test, and the success_criterion is unchanged.",
+        "purpose": "Makes the conditioning on the particular test draw visible; it does not convert the estimand into a population claim."
+      }
+    },
+    "D-066_repeat_count": "The operative repeat count is R = 45 (see repeats.R / repeats.R_history). Every 'R=42' in the frozen text above is historical and now reads as R=45. The primary test (two-sided Wilcoxon signed-rank) is unchanged.",
+    "D-067_representation": "The parameter-matched representation left OPEN in not_in_this_phase (D-037) is RESOLVED by D-067 (reports/d067_representation_protocol.json): a FIXED, data-independent projection 2265 -> d=4 (= the n=4 qubits of architecture F; no trainable encoder), with descriptor scaling/imputation fit within each training subsample only. The comparison matches the trainable HEAD parameter counts (quantum circuit+readout vs a parameter-matched classical head) on the SAME fixed representation. This project tests H2 (fixed data-independent representation; all data-learned parameters come only from the n training compounds); H1 (representation fit on the training pool) is declared OUT OF SCOPE."
+  },
+  "not_in_this_phase": "No model is trained and no baseline is run by this freeze or anywhere in Phase 2-4. Training code (Phase 5 classical, Phase 6 hybrid) may not be written until this freeze is committed and pushed. [ANNOTATION D-067, 2026-12-16: the sentence that follows is HISTORICAL and now superseded.] The parameter-matched encoder is unresolved (D-037, OPEN) and is chosen in a later entry using the Phase-3 descriptor count."
 }

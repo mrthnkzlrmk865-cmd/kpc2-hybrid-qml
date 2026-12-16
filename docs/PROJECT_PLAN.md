@@ -28,9 +28,9 @@ molecules are never described as drugs or as validated inhibitors.
 | 0 | Environment, structure, docs | — | **done** |
 | 1 | Target identification + data feasibility | network access to ChEMBL | **done — D-005 CLOSED NEGATIVE** (D-045): KPC-2 ChEMBL_37 retrieved; 5 usable IC50 / 2 Ki compounds, `< 150`; single-target modelling not defensible |
 | 2 | Standardization + dataset construction | **gate MET (D-056) + characterized (D-058)** — human BACE-1 `CHEMBL4822`, 8066 usable IC50 ≥ 297 (D-054) | **done**: `scripts/20_build_dataset.py` → `data/processed/bace1_dataset.csv` (8066 compounds, median pIC50 per D-009; 583 `flag_high_spread` kept per D-059, 517 `cross_assay_disagree_gt1log` kept per D-061) + SHA-256 manifest; D-062 secondary cliffs STRENGTHEN the R6 caveat (128→1723 pairs); test 11/11 + 7/7 |
-| 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | **done**: `scripts/30_featurize.py` → ECFP4 (2048-bit) ⊕ RDKit descriptors, **D = 217 measured** (total dim 2265), row-aligned, no scaling/imputation (per-fold in Phase 5); 86 NaN / 0 inf; test 20/20. D-037 encoder size still OPEN |
+| 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | **done**: `scripts/30_featurize.py` → ECFP4 (2048-bit) ⊕ RDKit descriptors, **D = 217 measured** (total dim 2265), row-aligned; 86 NaN / 0 inf; test 20/20. **D-037 RESOLVED (D-067)**: fixed data-independent projection 2265→**4** (`scripts/31_reduce_representation.py`, seed 20260118, 0 trainable params; no trainable encoder); scaling/imputation per-fold in Phase 5; test 19/19 |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | **done**: `scripts/40_split.py` materializes the D-064 fixed test set — 5-fold Bemis-Murcko split, test = fold 0 (**1614 compounds**, ordered-ID SHA-256 `503350cb…`), training pool 6452, scaffold leakage **NONE**; test 14/14 |
-| 5 | Classical baselines | Phase 4 fixed folds | not started — metric/statistic FROZEN (D-064) before first training run |
+| 5 | Classical baselines | Phase 4 fixed folds + representation protocol frozen | not started — metric/statistic FROZEN (D-064, R=45 per D-066, estimand per D-065) and representation protocol FROZEN (D-067) before first training run |
 | 6 | Hybrid quantum-classical model | Phase 5 baselines reported | not started |
 | 7 | Compression ablations (bottleneck / PCA / autoencoder) | Phase 6 stable training | not started |
 | 8 | Barren-plateau + optimization diagnostics | none (dataset-independent) | **partially done** |
@@ -167,8 +167,27 @@ SHA-256, row-order hash). Total feature dim 2265; row i aligns with row i of
 `bace1_dataset.csv`. Missing values are NaN (86 cells / 13 descriptors),
 including float64-finite values that overflow float32 (e.g. `Ipc`) mapped to NaN
 so the stored array carries 0 inf. **No scaling/imputation here** — fitted
-per-fold in Phase 5. D-037 (encoder-size risk) stays OPEN; the measured D feeds
-that choice. Synthetic test 20/20.
+per-fold in Phase 5. Synthetic test 20/20.
+
+**Representation protocol — D-037 RESOLVED (2026-12-16, D-067, commit `9f3bca9`).**
+A *trainable* encoder reducing 2265 → the few inputs a small quantum circuit
+takes would be ~9000 parameters, dwarfing architecture F's 25 trainable head
+parameters and collapsing the low-data regime. D-067 removes the trainable
+encoder: `scripts/31_reduce_representation.py` generates a **fixed, data-
+independent Gaussian random projection** 2265 → **d = 4** (seed 20260118, iid
+N(0,1)/√2265, **0 trainable parameters**, fit to no data). d = 4 is dictated by
+architecture F (n = 4 qubits; `AngleEmbedding` takes one feature per qubit), so
+the projection feeds the circuit with no trainable layer between. Descriptor
+imputation/scaling and the 4-dim embedding scaler are fit **within each training
+subsample only** (Phase 5), never on the pool or test set. The quantum head is
+compared against a **parameter-matched classical head on the same fixed
+representation** (matching on trainable head params only). **This project tests
+H2** (everything learned from data is learned only from the n training
+compounds); **H1** (a pool-learned representation) is out of scope. Diagnostic
+information loss for d = 4 is large and reported honestly (pairwise-distance
+Pearson 0.57), and is shared identically by both arms. The projection is frozen
+in `data/processed/bace1_projection_2265to4.npz` + manifest; protocol in
+`reports/d067_representation_protocol.json`; test 19/19.
 
 ## Phase 4 — Splits and leakage prevention
 
@@ -247,6 +266,21 @@ is **66**, not 72; at depth 2 it is **30**. None are structurally inert.
 **matched-block** protocol as primary (D-028): identical encoder and readout
 in both arms, with the quantum block replaced by an exact 66-parameter
 classical block, `Linear(6,5,bias=False)+Linear(5,6,bias=True)`.
+
+> **Annotation — D-067 (2026-12-16) supersedes the trainable-encoder plan.**
+> The "encoder is 99.989%" figure and the `Linear(d,256)→…→Linear(64,n_qubits)`
+> stack in the Phase-6 diagram below describe the *old* trainable-encoder design.
+> D-067 replaces that encoder with a **fixed, data-independent projection**
+> 2265 → d = 4 (0 trainable parameters, shared identically by both arms), so the
+> encoder no longer dominates and the matched-block comparison is on the
+> **trainable head only** (quantum circuit + readout, 25 params for architecture
+> F n=4/L=2, vs a parameter-matched classical head). Full accounting is reported
+> as a sensitivity: the fixed projection carries 9060 untrained numbers (both
+> arms), the quantum block is 80% of the trainable head and ~0.22% of all stored
+> numbers — and, as before, neither 20 nor 25 is quoted as "the model size". The
+> project tests **H2** (data-learned parameters come only from the n training
+> compounds); **H1** (pool-learned representation) is out of scope. See
+> `reports/d067_representation_protocol.json` and D-067 in SCIENTIFIC_DECISIONS.
 
 **Three Phase 8B corrections to the earlier plan** (see
 `reports/phase8b_architecture_audit.md`):

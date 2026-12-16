@@ -1,0 +1,70 @@
+{
+  "decision_id": "D-067",
+  "kind": "FROZEN representation protocol — resolves the D-037 encoder-size risk before any training run",
+  "status": "FROZEN before any model is trained or any baseline is run. Immutable: any change requires a NEW decision entry AND explicit owner approval.",
+  "benchmark": "CHEMBL4822 (human BACE-1), 8066 usable IC50 compounds; feature space 2265 = ECFP4 2048 (binary) + 217 RDKit descriptors (D-064/Phase 3).",
+  "problem_it_solves": {
+    "d037": "D-037 (OPEN) warned that a TRAINABLE encoder reducing the 2265-dim features to the few inputs a small quantum circuit takes would dominate the model: architecture F (n=4, L=2) has only 25 trainable head parameters, whereas a trainable 2265 -> 4 encoder is ~9000 parameters. A 'parameter-matched' comparison would then measure encoder noise, not the quantum vs classical head, and would make the low-data claim vacuous because the encoder would have been fit on far more data than n.",
+    "resolution": "Eliminate the trainable encoder entirely: reduce 2265 -> 4 with a FIXED, data-INDEPENDENT projection (zero trainable parameters, fit to NO data), then compare a quantum head against a parameter-matched classical head on that SAME fixed representation."
+  },
+  "a_fixed_untrained_reduction": {
+    "target_dim_d": 4,
+    "why_d_equals_4": "Architecture F (the frozen config: n=4 qubits, L=2; reports/phase8b, D-038) encodes inputs by AngleEmbedding with rotation='Y' — exactly ONE feature per qubit (src/quantum/numpy_sim.py raises if features.size != n). So the circuit ingests exactly n=4 real features. Choosing d=4 lets the fixed projection feed the circuit directly with NO trainable layer in between. d is therefore dictated by the architecture, not tuned.",
+    "method": "a single fixed Gaussian random projection R of shape (2265, 4): entries iid N(0,1) drawn from a recorded seed, then each column scaled by 1/sqrt(2265) so a unit-variance input maps to O(1)-variance outputs (standard Johnson-Lindenstrauss scaling). R is DATA-INDEPENDENT (it never sees any compound), deterministic from its seed, and is frozen as a committed artifact.",
+    "seed": 20260118,
+    "rng": "numpy.random.default_rng(20260118); R = rng.standard_normal((2265, 4)) / sqrt(2265). Fixed and recorded.",
+    "why_random_projection_not_pca": "D-037 option D was fold-local PCA, which is data-DEPENDENT (unsupervised fit) and the entry itself noted it 'changes the research question'. A fixed random projection is data-INDEPENDENT: it adds no trainable parameters AND does not look at the training data at all, so it neither leaks nor alters the low-data regime. Information loss from 2265 -> 4 is severe and is accepted as a pre-registered limitation; crucially BOTH arms (quantum and classical) receive the identical reduced representation, so the loss is shared and the comparison stays fair.",
+    "reason_recorded_no_pool_fit": "If the reducer were fit on the 6452-compound training pool, the 'n=25' condition would no longer be a 25-compound regime — the representation would already have seen 6452 compounds and the low-data claim would collapse. The fixed projection avoids this by construction."
+  },
+  "b_scaling_within_subsample": {
+    "rule": "All DATA-DEPENDENT statistics are fit on the n training compounds of each repeat ONLY, never on the training pool and never on the test set, then applied unchanged to the fixed test set (no leakage).",
+    "pipeline_per_training_subsample": [
+      "1. descriptor NaN imputation: fill the 217-descriptor block's NaN with the per-column MEDIAN computed on the n training compounds only (median is robust to the heavy-tailed descriptors). ECFP4 bits have no NaN.",
+      "2. descriptor standardization: StandardScaler (mean/std) fit on the n training compounds only, applied to the descriptor block. ECFP4 bits are left as 0/1 (not scaled).",
+      "3. concatenate -> 2265-dim vector, then apply the FIXED projection R -> 4 real values.",
+      "4. embedding scale: standardize the 4 projected dimensions with a StandardScaler fit on the n training compounds only, so the angles fed to AngleEmbedding stay in a sensible range without using test or pool information."
+    ],
+    "nan_policy": "86 NaN cells across 13 descriptors (Phase 3 manifest), including float64-finite values that overflowed float32 (e.g. Ipc) already mapped to NaN. Imputed by subsample-train median (step 1). No global/pool imputation is performed anywhere.",
+    "not_in_this_phase": "Steps 1-4 define the Phase-5 per-fold pipeline; they are NOT executed now (no subsamples exist until Phase 5). This phase only generates and freezes R and characterizes it diagnostically."
+  },
+  "c_parameter_matching_trainable_head_only": {
+    "frozen_hypothesis": "Given a FIXED representation, does the quantum head beat a parameter-matched classical head?",
+    "shared_frozen_components": "the fixed projection R (0 trainable) and the readout structure are identical in both arms; both arms receive the identical 4-dim representation.",
+    "quantum_head_trainable_params": {
+      "circuit": 20,
+      "circuit_formula": "3*n*(L-1) + 2*n at n=4, L=2 = 12 + 8 = 20",
+      "readout_weights": 4,
+      "bias": 1,
+      "total": 25
+    },
+    "classical_control": "receives the SAME fixed 4-dim representation; its trainable parameters are matched to the quantum head's, per the matched-block protocol (D-028 primary, D-038 template, trainable params only per D-050 item 5 and D-042 caveat 7, with the D-017 unobservable-parameter masking respected). The exact classical block is constructed in Phase 5 to match the trainable-head count; this entry fixes the MATCHING RULE, not the block's wiring.",
+    "matching_rule": "equality of TRAINABLE parameter counts between the two heads (the fixed projection and any non-trainable structure are excluded from the count, as they are identical and untrained in both arms)."
+  },
+  "d_two_hypotheses_named": {
+    "H1": "With a representation LEARNED FROM THE TRAINING POOL (6452 compounds), does the quantum head win on low-LABELED data? — requires a pool-fit representation.",
+    "H2": "When everything that is learned from data is learned ONLY from the n training compounds, does the hybrid win? — the representation is fixed and data-independent; only the head parameters and the subsample-local scalers are fit, and only on the n compounds.",
+    "this_project_tests": "H2",
+    "H1_status": "OUT OF SCOPE for this study. Fitting the representation on the pool would mean the n=25 condition is not a true 25-compound regime (the representation would have seen 6452 compounds), which would confound the low-data claim. H1 is left as an explicit open question for future work; it is NOT answered here.",
+    "why_H2_is_what_the_fixed_projection_gives": "A data-independent projection introduces no supervised or pool information. Every data-derived quantity (head weights, descriptor imputation/scaling, embedding scaling) is fit on the n training compounds only. So the regime is honestly 'learn from n labeled compounds on top of a fixed featurization'."
+  },
+  "e_full_parameter_accounting_sensitivity": {
+    "rule": "Alongside the trainable-head comparison, report the FULL parameter accounting so no inflated or deflated figure is quoted in isolation (mirrors the PROJECT_PLAN 'never quote 66 as the model size' rule).",
+    "fixed_projection_stored_values": 9060,
+    "fixed_projection_trainable": 0,
+    "subsample_local_scaler_stats": "217 descriptor means + 217 stds (imputation medians + StandardScaler) + 4 embedding-scaler means + 4 stds, all fit on n compounds per repeat; data-dependent but NOT model weights and NOT shared across repeats.",
+    "quantum_block_trainable": 20,
+    "quantum_head_trainable_total": 25,
+    "quantum_block_share": {
+      "of_trainable_head": "20 / 25 = 80% (circuit share of the trainable head); the full trainable head is 25 in both arms by construction.",
+      "of_all_stored_values": "20 / (9060 fixed-projection + 25 head) = ~0.22% — reported as the honest 'fraction of all numbers in the model', to avoid both the inflated encoder-dominated figure of D-037 option A and the misleading bare '20'."
+    },
+    "never_quote": "Neither 20 nor 25 is quoted as 'the model size'. The fixed projection carries 9060 untrained numbers that both arms share; the data-learned capacity is the 25 trainable head parameters plus the subsample-local scaler statistics."
+  },
+  "scope_guards": {
+    "D-053": "comparative, per-trainable-parameter, low-data claims only; conditional on the fixed test set (D-065).",
+    "D-015": "not a quantum-advantage test; a null result is valid.",
+    "D-037": "this entry RESOLVES D-037 by removing the trainable encoder; see docs/SCIENTIFIC_DECISIONS.md D-037 annotation.",
+    "frozen_sources_untouched": "03, 05, 06, 07, 20, 30 and src/preprocess are not modified."
+  },
+  "not_in_this_phase": "No model is trained. This phase generates the fixed projection R, proves its determinism, writes it with a SHA-256 manifest, and reports diagnostic properties of the reduced representation (dimension, sparsity, information-loss indicator). The per-subsample pipeline (b) runs only in Phase 5."
+}
