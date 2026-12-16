@@ -2047,6 +2047,18 @@ Pre-specified statistics **unchanged** from D-052 (power 0.80, dz 0.5, k_min 3
   set is standardly sized by a target CI half-width on its metric; a metric
   known only to ±0.10 cannot carry per-curve-point comparisons. Margin and
   confidence fixed a priori, with no reference to any real count.
+
+  > **Annotation (D-058, 2026-12-16) — criterion label corrected, value kept.**
+  > The n_test = 97 derivation uses a [0,1] range and worst-case variance 0.25,
+  > i.e. a **proportion/Bernoulli** construct. D-050's actual metric is
+  > **regression** (RMSE / R²): R² can be negative and its sampling variance is
+  > not p(1−p). So n_test = 97 is **not derived** for RMSE/R²; it is adopted as
+  > a deliberately **conservative convention**. It is conservative for the
+  > D-053 paired comparison because the two arms share the same held-out
+  > molecules, so the *difference* in metric is estimated more precisely than
+  > either absolute score — the convention over-provisions rather than
+  > under-provisions test data. The value 297 is unchanged; only the
+  > justification is relabelled (D-035: supersede/annotate, do not rewrite).
 - **(c) Minimum training pool n_pool = 200** — `ceil(n_max/ρ)` = ceil(100/0.5),
   unchanged.
 
@@ -2179,3 +2191,135 @@ a **methods** benchmark; it is **not** a KPC-2 result (D-045 unchanged) and
 carries no quantum-advantage claim (D-015). The AmpC *E. coli* secondary
 replication (199, low-power, D-053) and the KPC-2/28-pool negatives
 (D-045/D-051) stand.
+
+---
+
+## D-057 — repository size guard (committed-raw policy unchanged)
+**Status: POLICY (procedural guard).** The committed-raw reproducibility policy
+(`.gitignore`: raw ChEMBL retrievals + provenance sidecars are committed) is
+**unchanged**. History is **not** rewritten — SCIENTIFIC_DECISIONS.md cites
+commit hashes as provenance, and a rewrite would void every such citation; and
+the clone cost is the *packed* size, which is small because ChEMBL JSON packs
+~12×.
+
+**Measured sizes (2026-12-16, this session).**
+- `data/raw` working tree: **71 MB**.
+- `.git`: **6.3 MB** after `git gc` (12 MB loose before packing).
+- `git count-objects -vH` size-pack: **5.81 MiB** (740 objects).
+- Largest committed file: `BENCH_BACE1_IC50__…json` **28.5 MB**.
+- Consistent in order of magnitude with the owner's earlier measurement
+  (71 MB tree / 8.5 MB .git / 3.42 MiB pack); the pack figure varies with gc
+  aggressiveness.
+
+**Guard (followed before every commit that adds files).**
+1. **Per-file:** if any staged file exceeds **50 MB**, do **not** commit — STOP
+   and ask the owner. (50 MB is GitHub's own warning threshold; 100 MB is a hard
+   reject.)
+2. **Packed repo:** if the packed repository would exceed **100 MiB**, do
+   **not** commit — STOP and ask. Operationally: current size-pack plus a
+   conservative 1/10 of the total bytes of raw files being added (ChEMBL JSON
+   packs ≥ 10×); if that estimate exceeds 100 MiB, stop.
+
+**Justification of 100 MiB.** A full clone transfers the pack; 100 MiB keeps
+`git clone` fast and stays far under GitHub's ~1 GB recommended repo size, while
+leaving ~17× headroom over the current 5.81 MiB for future benchmark
+retrievals. The guard never loosens the policy or rewrites history; it only
+forces an owner decision before the repo grows large.
+
+---
+
+## D-058 — benchmark characterization metrics (PRE-REGISTRATION)
+**Status: PRE-REGISTERED. Machine-readable rules: `reports/d058_characterization_prereg.json`.**
+Phase 2 may not begin until BACE-1 (`CHEMBL4822`, 8066 usable IC50) is
+characterized. This entry fixes **which** metrics are measured and **what is
+done for each outcome** — **before any metric value is observed**. "Measure and
+see" is disallowed; every metric carries an a-priori decision rule with a
+conventional, justified threshold. All metrics are computed from the
+already-committed BACE-1 raw files (no new retrieval; `document_year`,
+`assay_chembl_id`, `assay_description`, `standard_relation`, `canonical_smiles`
+are all present in the raw activity records).
+
+**(a) Scaffold diversity** (Bemis–Murcko): unique scaffolds, largest-family
+share, top-10 cumulative share, singleton fraction. **R1:** largest-family
+share > 0.20 **or** top-10 cumulative > 0.50 ⇒ D-050 subsampling must be
+**scaffold-balanced** (recorded); else random within the scaffold split is
+acceptable. **R2:** singleton fraction > 0.50 ⇒ record HIGH diversity (reporting
+only).
+
+**(b) Assay heterogeneity:** assays-per-compound, compounds-per-assay,
+cross-assay |ΔpIC50| for compounds in ≥ 2 assays, coarse assay-type grouping.
+**R3 (ties to D-060):** median cross-assay |ΔpIC50| > 1.0 log unit ⇒
+assay-type **stratified sensitivity** analysis required; else pooled target kept
+with heterogeneity as a **documented limitation**.
+
+**(c) Label noise:** replicate-spread distribution of the 3338 multi-measurement
+compounds; spread magnitudes of the 583 flagged compounds; how far the
+aggregated median can sit from the farthest replicate. **R4 (ties to D-059):**
+median flagged spread > 2.0 log units (> 100×) ⇒ flagged compounds **excluded
+from primary** (sensitivity-only); else **kept** under D-009 median aggregation,
+with a sensitivity analysis excluding them run regardless.
+
+**(d) pIC50 distribution:** min/max/mean/median/std/skewness; censored fraction
+(`standard_relation` ≠ `=`); activity cliffs (ECFP4 r2 2048-bit Tanimoto ≥ 0.90
+and |ΔpIC50| ≥ 2.0). **R5:** censored fraction > 0.10 ⇒ handle censoring
+explicitly & report. **R6:** any activity-cliff pairs ⇒ record the RMSE/R²
+cliff caveat. **R7:** |skew| > 1.0 ⇒ record asymmetry.
+
+**(e) Time distribution:** records/compounds per `document_year`, year span,
+max single-year share, fraction in the last 5 years. **R8:** max single-year
+share > 0.30 ⇒ record that a temporal-split sensitivity analysis is warranted
+(possible series effect); the primary split stays scaffold-based (D-050).
+
+**Stop conditions.** If any metric needs a new retrieval → STOP and report. If
+an output would violate the D-057 size guard → STOP and ask. The application
+commit reads this JSON and applies every rule mechanically, accepting the
+outcome whatever it is.
+
+---
+
+## D-059 — label-noise policy for flagged compounds (supersedes D-009 handling; PRE-REGISTRATION)
+**Status: PRE-REGISTERED.** Supersedes **only the downstream handling** of
+D-009-flagged compounds (the > 1.0-log-spread flag); D-009's audit behaviour and
+the frozen `03_feasibility_d005.py` are **unchanged** (D-035: annotate/supersede,
+do not rewrite). This governs how the 583 flagged compounds enter Phase-2
+modelling, decided **before** seeing their spread magnitudes.
+
+- **Primary analysis:** **keep** the 583 flagged compounds with D-009 median
+  aggregation. *Rationale (count-blind):* the median is robust to a single
+  discordant replicate, and dropping flagged compounds would bias the set toward
+  "well-behaved" chemistry and shrink it **non-randomly**, confounding the very
+  low-data learning-curve question under study.
+- **Sensitivity analysis (always run):** repeat the headline D-053 paired
+  comparison with the 583 flagged compounds **excluded**; if the conclusion
+  changes materially, report it as a robustness caveat.
+- **Conditional escalation (D-058 R4):** if the median flagged spread exceeds
+  **2.0 log units** (a > 100× activity contradiction a median cannot represent),
+  the flagged compounds are moved to **sensitivity-only** and excluded from the
+  primary set as well.
+- **Weighting is not adopted** — it introduces a tunable knob that invites
+  post-hoc choices; primary/sensitivity separation is cleaner and pre-committed.
+
+---
+
+## D-060 — assay-heterogeneity policy for the pooled BACE-1 target (PRE-REGISTRATION)
+**Status: PRE-REGISTERED.** Collapsing 1226 BACE-1 assays into one pIC50
+regression target assumes the measurements are **commensurable** (comparable
+format/readout up to noise). This is an **within-target** heterogeneity question
+for a single protein (`CHEMBL4822`); it is **not** endpoint pooling (D-006) nor
+target pooling (D-003), both of which remain forbidden. A first control is
+already applied in the audit: the confidence filter (`min_confidence = 8`) drops
+low-confidence assays.
+
+- **Default stance:** keep the pooled single-target regression and record
+  assay heterogeneity as a **documented limitation**; BACE-1 IC50 are expected
+  to be predominantly biochemical enzyme-inhibition assays (to be checked by the
+  D-058(b) coarse-grouping metric).
+- **Conditional (D-058 R3):** if the median cross-assay |ΔpIC50| for compounds
+  measured in ≥ 2 assays exceeds **1.0 log unit** (the D-009 within-replicate
+  bound — i.e. assay identity, not noise, moves the label), then adopt
+  **coarse assay-type stratification** and run a **sensitivity analysis
+  restricted to the single dominant coherent assay group**.
+- **Research-log open question closed/narrowed.** The prior open question — "are
+  the measurements from comparable assay series?" — is resolved into this
+  metric-driven policy: it is answered by the D-058(b) cross-assay disagreement
+  metric and R3, rather than left open.

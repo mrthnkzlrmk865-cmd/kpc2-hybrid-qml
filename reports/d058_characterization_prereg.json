@@ -1,0 +1,87 @@
+{
+  "decision_id": "D-058",
+  "kind": "pre-registration (characterization metrics + a-priori decision rules)",
+  "target": "CHEMBL4822 (human BACE-1), the D-056 primary methods benchmark",
+  "dataset": {
+    "n_unique_usable_compounds": 8066,
+    "n_compounds_multi_measurement": 3338,
+    "n_compounds_flagged_high_spread": 583,
+    "n_assays": 1226,
+    "source_activity_file": "data/raw/activities/BENCH_BACE1_IC50__20261215T211139Z.json",
+    "source_assay_file": "data/raw/assays/BENCH_BACE1_assays__20261215T211316Z.json",
+    "note": "These counts are established facts (D-056 feasibility audit). The NEW characterization metrics below are to be computed; their decision rules are fixed here BEFORE computation. No metric VALUE has been observed when this file is written."
+  },
+  "principle": "Every metric has a decision rule fixed a priori. 'Measure and see' is not allowed. Thresholds are conventional round values justified below, not reverse-engineered from the data.",
+  "metrics": {
+    "a_scaffold_diversity": {
+      "definitions": [
+        "n_unique_murcko: count of distinct Bemis-Murcko scaffolds over the 8066 unique usable compounds (RDKit GetScaffoldForMol on std_smiles; stereo-stripped generic scaffold NOT used -- plain Murcko).",
+        "largest_family_share: size of the most populous scaffold family / n_unique_usable.",
+        "top10_cumulative_share: sum of the 10 most populous families / n_unique_usable.",
+        "singleton_fraction: fraction of scaffold families containing exactly one compound (as a fraction of compounds, i.e. n_singleton_compounds / n_unique_usable)."
+      ],
+      "rules": [
+        {"id": "R1", "test": "largest_family_share > 0.20 OR top10_cumulative_share > 0.50",
+         "if_true": "subsampling_mode = scaffold_balanced: the D-050 subsampling at each curve point must stratify by scaffold family so no single family dominates a draw; recorded in the Phase-2 dataset card.",
+         "if_false": "subsampling_mode = random_within_scaffold_split: ordinary seeded subsampling inside the fixed scaffold split is acceptable.",
+         "justification": "20% single-family / 50% top-10 are standard concentration flags; above them a learning curve could be driven by one chemotype rather than by data volume."},
+        {"id": "R2", "test": "singleton_fraction > 0.50", "if_true": "record HIGH scaffold diversity (supports generalization framing).", "if_false": "record MODERATE/LOW scaffold diversity.", "justification": "reporting rule; no branch changes the protocol."}
+      ]
+    },
+    "b_assay_heterogeneity": {
+      "definitions": [
+        "assays_per_compound: over the usable set, per compound count of distinct assay_chembl_id among its retained records (median, p90, max).",
+        "compounds_per_assay: per assay count of distinct usable compounds (median, p90, max).",
+        "cross_assay_pIC50_abs_diff: for compounds measured in >=2 distinct assays, the max-minus-min of per-assay median pIC50 (distribution: median, p90, max, and fraction > 1.0 log unit).",
+        "n_coarse_assay_groups: assays grouped into coarse types by (bao_format, assay_type) plus a keyword bucketing of assay_description (inhibition/binding/cell/other); report the group sizes."
+      ],
+      "rules": [
+        {"id": "R3", "ties_to": "D-060", "test": "median(cross_assay_pIC50_abs_diff over compounds in >=2 assays) > 1.0",
+         "if_true": "assay_policy = stratified_sensitivity: coarse assay-type stratification is adopted and a sensitivity analysis restricted to the single dominant coherent assay group is required.",
+         "if_false": "assay_policy = documented_limitation: the pooled single-target regression is kept and heterogeneity is recorded as a documented limitation.",
+         "justification": "1.0 log unit is the D-009 replicate-spread bound; cross-assay disagreement above the within-replicate bound means assay identity, not measurement noise, moves the label."}
+      ]
+    },
+    "c_label_noise": {
+      "definitions": [
+        "replicate_spread: for the 3338 multi-measurement compounds, max-minus-min of the per-record pIC50 within a compound (log units); report median, p90, max.",
+        "flagged_spread: the replicate_spread of the 583 compounds already flagged by D-009 (> 1.0 log unit); report median, p90, max.",
+        "masking: n and fraction of the final usable set whose underlying replicates disagree by > 1.0 log unit yet are represented by a single median (this equals the flagged set by construction: 583); ALSO report, for flagged compounds, the median absolute gap between the aggregated median and the farthest replicate (how far the single number can be from a real measurement)."
+      ],
+      "rules": [
+        {"id": "R4", "ties_to": "D-059", "test": "median(flagged_spread) > 2.0",
+         "if_true": "flagged_primary = exclude: the 583 flagged compounds are removed from the PRIMARY modelling set (kept only in the sensitivity analysis); a > 2 log (>100x) disagreement cannot be meaningfully summarised by a median.",
+         "if_false": "flagged_primary = keep_median: flagged compounds stay in the primary set under D-009 median aggregation, and a sensitivity analysis EXCLUDING them is run regardless.",
+         "justification": "2.0 log units = 100-fold activity disagreement; below it a median is a defensible central estimate, above it it is not."}
+      ]
+    },
+    "d_pic50_distribution": {
+      "definitions": [
+        "summary: min, max, mean, median, std, skewness of the aggregated per-compound pIC50 over the usable set.",
+        "censored_fraction: fraction of usable RAW records whose standard_relation is not '=' (i.e. '>' or '<'), measured pre-aggregation (the audit keeps only usable records; this quantifies residual censoring).",
+        "activity_cliffs: count of compound pairs with ECFP4 (radius 2, 2048 bits) Tanimoto >= 0.90 and |delta pIC50| >= 2.0, and the fraction of compounds involved in at least one such pair."
+      ],
+      "rules": [
+        {"id": "R5", "test": "censored_fraction > 0.10", "if_true": "censoring is handled explicitly in Phase 2 (censored records excluded or modelled) and reported.", "if_false": "censoring noted as negligible.", "justification": "10% is a conventional materiality bar for censored observations in a regression target."},
+        {"id": "R6", "test": "n_activity_cliff_pairs > 0", "if_true": "record that scaffold-split RMSE/R2 must be read with an activity-cliff caveat (near-duplicate structures with large activity gaps bound achievable accuracy).", "if_false": "note no cliffs at the threshold.", "justification": "cliffs cap the accuracy any structure-based model can reach; their presence is a reporting obligation, not a protocol change."},
+        {"id": "R7", "test": "abs(skewness) > 1.0", "if_true": "record distribution asymmetry; Phase 2 reports metrics on the raw pIC50 scale and notes the skew.", "if_false": "note approximately symmetric.", "justification": "|skew|>1 is the standard 'highly skewed' bar."}
+      ]
+    },
+    "e_time_distribution": {
+      "definitions": [
+        "per_year: records and distinct usable compounds per document_year.",
+        "year_span: [min, max] document_year.",
+        "max_single_year_fraction: largest per-year share of usable compounds.",
+        "fraction_last_5_years: share of usable compounds with document_year >= (max_year - 4)."
+      ],
+      "rules": [
+        {"id": "R8", "test": "max_single_year_fraction > 0.30", "if_true": "record that a temporal (time-split) sensitivity analysis is warranted as a possible series/batch effect; the PRIMARY split stays scaffold-based (D-050).", "if_false": "note no single-year dominance; temporal split optional.", "justification": "30% of a dataset in one publication year signals a dominant series whose chemistry could leak across a random split."}
+      ]
+    }
+  },
+  "stop_conditions": [
+    "If any metric cannot be computed from the committed raw files without a NEW retrieval, STOP and report (a new retrieval needs its own provenance, not a silent addition here).",
+    "If a size guard (D-057) would be violated by the characterization outputs, STOP and ask the owner."
+  ],
+  "provenance_note": "All metrics are computed from the already-committed BACE-1 raw activity+assay files (document_year, assay_chembl_id, assay_description, standard_relation, canonical_smiles are all present in the raw activity records); NO new network retrieval is required."
+}
