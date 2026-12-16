@@ -1,0 +1,12 @@
+{
+  "generated_utc": "2026-12-16T20:50:03Z",
+  "d064_paired_test.json": "2646d3a4d690c1665180b4d8df4f8f813c543d91b01f0f7da66ff830b1b6a452",
+  "d064_paired_test.md": "7b78f66cff1eee6b94f190db1aaeb13e7d63877f37f506a270e2ae50c05c1dd3",
+  "inputs": {
+    "classical_json_sha256": "216abff3b1e5a46c6bf6ad9f7ab14b01070eaa02689992cefe243ec8d7490cc6",
+    "hybrid_json_sha256": "9ba460034f1d300ed4354a765568191e0002541c93da81d5fc5826bf7997afa3",
+    "hybrid_pred_npz_sha256": "b43104927a710904d9990967105a092ac697824e484e40d3167f6b16188d4fb9",
+    "dataset_sha256": "3481eaba9a87f02f4b88d3646ae230b85afc7a3de443caa9c4430cffee1b39af",
+    "omp_num_threads": "1"
+  }
+}
