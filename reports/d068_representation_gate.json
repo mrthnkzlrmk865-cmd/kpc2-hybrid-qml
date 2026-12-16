@@ -1,0 +1,57 @@
+{
+  "artifact": "D-068 representation signal gate \u2014 results",
+  "generated_utc": "2026-12-16T12:35:55Z",
+  "prereg": "reports/d068_gate_prereg.json",
+  "data": {
+    "train_folds": [
+      1,
+      2,
+      3
+    ],
+    "validation_fold": 4,
+    "fold0_used": false,
+    "n_train": 4839,
+    "n_val": 1613,
+    "n_fold0_held_out": 1614
+  },
+  "models": {
+    "ridge": "Ridge(alpha=1.0)",
+    "rf": "RandomForestRegressor(n_estimators=100, random_state=0, n_jobs=2)"
+  },
+  "mean_predictor_rmse": 1.2333165875766876,
+  "candidate_apriori4": {
+    "descriptors": [
+      "MolWt",
+      "MolLogP",
+      "TPSA",
+      "NumHDonors"
+    ],
+    "rmse_mean": 1.2333165875766876,
+    "ridge": 1.2142122076674677,
+    "rf": 1.1015429995038466,
+    "best_rmse": 1.1015429995038466,
+    "best_relative_reduction": 0.10684490049044064,
+    "neither_worse_than_mean": true,
+    "threshold": 0.05,
+    "passed": true
+  },
+  "rejected_random_projection_D067a": {
+    "rmse_mean": 1.2333165875766876,
+    "ridge": 1.2160983919034778,
+    "rf": 1.2078449611445878,
+    "best_rmse": 1.2078449611445878,
+    "best_relative_reduction": 0.020652950498418515,
+    "neither_worse_than_mean": true,
+    "threshold": 0.05,
+    "passed": false,
+    "note": "historical reference; this is the method D-069 supersedes"
+  },
+  "upper_reference_full2265": {
+    "ridge": 0.9940407330493686,
+    "rf": 0.8406059963211501,
+    "note": "RF is the meaningful upper reference; ridge on standardized sparse ECFP bits is ill-conditioned and not interpreted"
+  },
+  "gate_outcome": "PASS",
+  "consequence": "Phase 5/6 may proceed on the D-069 a-priori representation.",
+  "no_hypothesis_test": true
+}

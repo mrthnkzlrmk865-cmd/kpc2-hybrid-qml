@@ -1,0 +1,27 @@
+{
+  "artifact": "BACE-1 D-069 a-priori representation (4 descriptors, raw/unscaled)",
+  "generated_utc": "2026-12-16T12:35:55Z",
+  "descriptors": [
+    "MolWt",
+    "MolLogP",
+    "TPSA",
+    "NumHDonors"
+  ],
+  "descriptor_indices_in_full_set": [
+    6,
+    130,
+    83,
+    119
+  ],
+  "selection_basis": "Lipinski Rule of Five + Veber convention; NOT a performance search",
+  "d": 4,
+  "n_compounds": 8066,
+  "dtype": "float32",
+  "scaling": "NONE here; median-impute + StandardScaler fit WITHIN each training subsample (D-067b), Phase 5",
+  "row_alignment": "row i aligns with row i of bace1_dataset.csv",
+  "trainable_parameters": 0,
+  "data_independent_selection": true,
+  "file": "bace1_representation_apriori4.npy",
+  "sha256": "2fe02795343bbc4724994b4413500ebf8dd2188094729606e332129f18a4dc3e",
+  "supersedes": "D-067a random projection (bace1_projection_2265to4.npz), which failed the D-068 gate"
+}
