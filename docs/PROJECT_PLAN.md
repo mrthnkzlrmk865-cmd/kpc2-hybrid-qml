@@ -27,7 +27,7 @@ molecules are never described as drugs or as validated inhibitors.
 |---|---|---|---|
 | 0 | Environment, structure, docs | — | **done** |
 | 1 | Target identification + data feasibility | network access to ChEMBL | **done — D-005 CLOSED NEGATIVE** (D-045): KPC-2 ChEMBL_37 retrieved; 5 usable IC50 / 2 Ki compounds, `< 150`; single-target modelling not defensible |
-| 2 | Standardization + dataset construction | **gate NOT met — no benchmark target qualifies (D-051/D-052); escalated to owner** | code written, unrun; cannot start until the owner rules on the benchmark |
+| 2 | Standardization + dataset construction | **gate MET (D-056): primary benchmark selected — human BACE-1 `CHEMBL4822`, 8066 usable IC50 ≥ 297 (D-054)** | ready to start on the BACE-1 benchmark (methods benchmark, not KPC-2); D-050 curve 25…400, R = 42 (D-055) |
 | 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | designed |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | splitter written + tested |
 | 5 | Classical baselines | Phase 4 fixed folds | not started |
@@ -85,28 +85,35 @@ Non-negotiable rules for this phase:
 
 ## Phase 2 — Standardization and dataset construction
 
-**Gate: a benchmark target is selected by the pre-registered D-049 rule.**
-Phase 2 is **not** blocked by D-045 (the KPC-2 negative); it is blocked because
-**no benchmark target currently qualifies.** It would build the dataset for
-whichever data-rich serine β-lactamase the rule selects (≥ 300 unique usable
-IC50 compounds), a **methods benchmark**, never a KPC-2 result. The low-data
-hypothesis would then be tested by subsampling that set per the pre-registered
-D-050 protocol (fixed test set; n = 25/50/100/200/400/max; 10 seeded repeats;
-scaffold-split-respecting; parameter-matched classical control; pre-specified
-statistic with multiple-comparison correction). KPC-2 (and NDM-1) are not the
-benchmark target (D-003/D-006).
+**Gate: a benchmark target is selected by the pre-registered selection rule.**
+Phase 2 is **not** about KPC-2 (D-045, negative); it builds the dataset for the
+selected data-rich **methods benchmark**, never a KPC-2 result. The low-data
+hypothesis is then tested by subsampling that set per the pre-registered D-050
+protocol (fixed test set; n = 25/50/100/200/400/max; **R = 42** seeded repeats
+per curve point — corrected in D-055, not 10; scaffold-split-respecting;
+parameter-matched classical control; pre-specified statistic with
+multiple-comparison correction). KPC-2 (and NDM-1) are not the benchmark target
+(D-003/D-006).
 
-**Gate status (Phase 1.7, 2026-12-15): NOT satisfied — escalated to owner.**
-The owner's two-step escalation was executed (endpoint pooling rejected; IC50
-primary, D-006). **D-051** expanded the pool to 28 reviewed single-protein
-serine β-lactamases with the ≥ 300 threshold fixed → **0 qualified** (max AmpC
-*E. coli* 199; best new *Enterobacter cloacae* AmpC 123). **D-052** re-derived
-the threshold from the D-050 protocol alone → **≈ 242** usable compounds, which
-**exceeds** 199, so no target is selected and the parameters were **not** bent
-to rescue it. Phase 2+ stays gated until the owner rules. If the owner elects a
-reduced benchmark, **D-053** binds it to comparative-only claims. Evidence:
-`reports/d051_benchmark_counts.md`, `reports/d052_threshold_derivation.md`,
-`reports/d005_benchmark_selection.md`.
+**Gate status (Phase 1.8, 2026-12-15): SATISFIED (D-056).** History: the
+serine β-lactamase route was exhausted — **D-051** expanded the pool to 28
+reviewed single proteins (0 qualified at ≥ 300; max AmpC *E. coli* 199), and the
+threshold was re-derived from the D-050 protocol alone. **D-054** then corrected
+a bug in that derivation (paired-repeat count mislabelled as test-set compounds;
+`n_repeats` unused); the corrected threshold is **297** (training pool 200 +
+test set 97; required repeats R = 42 reported separately). Applied to the
+28-pool this still gives **0/28** (the training pool alone, 200, exceeds the
+max 199), so the β-lactamase benchmark **STOPs**. The owner then made the
+scope **mechanism-neutral** (**D-056**): the benchmark need not be a
+β-lactamase. A count-blind pre-registered candidate set of four recognized
+single-protein IC50 QSAR/ML benchmarks was evaluated by the unchanged audit +
+selection at ≥ 297 (pushed before counting); all qualified, and the
+deterministic highest-count choice is **human BACE-1 (`CHEMBL4822`), 8066
+unique usable IC50 compounds**. AmpC *E. coli* (199) remains an exploratory,
+low-power secondary replication only (**D-053** binds any reduced-data result to
+comparative-only claims). Evidence: `reports/d054_threshold_derivation.md`,
+`reports/d054_threshold_application.md`, `reports/d056_benchmark_scope_prereg.md`,
+`reports/d056_benchmark_selection.md`, `reports/d056_feasibility_*.json`.
 
 Pipeline: parse → cleanup → largest fragment → uncharge → canonical tautomer →
 canonical SMILES, **preserving stereochemistry** (D-008). Original SMILES and

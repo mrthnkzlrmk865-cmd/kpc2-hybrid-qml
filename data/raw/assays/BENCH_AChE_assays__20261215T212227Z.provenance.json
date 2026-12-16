@@ -1,0 +1,42 @@
+{
+  "endpoint": "assay",
+  "params": {
+    "target_chembl_id": "CHEMBL220"
+  },
+  "urls": [
+    "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id=CHEMBL220&limit=1000&offset=0",
+    "https://www.ebi.ac.uk/chembl/api/data/assay.json?limit=1000&offset=1000&target_chembl_id=CHEMBL220",
+    "https://www.ebi.ac.uk/chembl/api/data/assay.json?limit=1000&offset=2000&target_chembl_id=CHEMBL220"
+  ],
+  "started_utc": "2026-12-15T21:22:27Z",
+  "finished_utc": "2026-12-15T21:22:43Z",
+  "http_statuses": [
+    200,
+    200,
+    200
+  ],
+  "n_records": 2448,
+  "total_count_reported": 2448,
+  "chembl_release": "ChEMBL_37",
+  "client_version": "0.1",
+  "total_count_observations": [
+    {
+      "page": 1,
+      "url": "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id=CHEMBL220&limit=1000&offset=0",
+      "total_count_present": true,
+      "total_count": 2448
+    },
+    {
+      "page": 2,
+      "url": "https://www.ebi.ac.uk/chembl/api/data/assay.json?limit=1000&offset=1000&target_chembl_id=CHEMBL220",
+      "total_count_present": true,
+      "total_count": 2448
+    },
+    {
+      "page": 3,
+      "url": "https://www.ebi.ac.uk/chembl/api/data/assay.json?limit=1000&offset=2000&target_chembl_id=CHEMBL220",
+      "total_count_present": true,
+      "total_count": 2448
+    }
+  ]
+}
