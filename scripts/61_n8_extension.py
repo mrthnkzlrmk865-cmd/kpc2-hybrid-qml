@@ -30,6 +30,7 @@ import datetime
 import hashlib
 import importlib.util
 import json
+import os
 import pathlib
 import sys
 import time
@@ -39,8 +40,10 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.hybrid.model_nq import HybridModelNQ, train as hybrid_train      # noqa: E402
+from src.hybrid.model_nq import (                                         # noqa: E402
+    HybridModelNQ, HybridParamsNQ, train as hybrid_train)
 from src.classical.control_nq import Control, train as control_train      # noqa: E402
+from src.classical.mlp import Adam, inner_split, mse_loss                  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports"
@@ -59,6 +62,7 @@ GATE_K = 900
 LR = 1e-2
 MAX_EPOCHS = 5000
 PATIENCE = 200
+GATE_CKPT_EVERY = 100     # snapshot the (long) hybrid gate fit every N epochs (resume)
 
 
 def _utcnow() -> str:
@@ -201,6 +205,135 @@ def _aggregate(rows, arm, n):
             "median_rmse": float(np.median(vals)), "ceiling_hits": hits, "mean_epochs": mean_ep}
 
 
+# ---------------------------------------------------------------------------
+# Resumable single-job fit for the (long) n=8 hybrid validity gate.
+#
+# The gate trains one hybrid model on folds 1,2,3 (4839 compounds) for up to
+# MAX_EPOCHS, which at n=8 can exceed a single background window. Adam is a
+# deterministic function of its state (t, m, v) and the current params, and the
+# inner-validation split is a deterministic function of (n, split_seed), so a
+# snapshot of (params, best, Adam state, patience counter, epoch index) can be
+# restored to continue a run BIT-IDENTICALLY to one that never paused. This is
+# proven in scripts/test_gate_resume.py (one-shot hybrid_train == resumable, run
+# straight AND run with a forced pause+resume). It changes NO numerics of the
+# pre-registered protocol; it only lets the single long job span windows.
+# ---------------------------------------------------------------------------
+def _save_snapshot(path, p, best, best_mse, best_epoch, since, epoch_next, opt, n_total):
+    tmp = str(path) + ".writing"
+    m = opt.m if opt.m is not None else np.zeros(n_total)
+    v = opt.v if opt.v is not None else np.zeros(n_total)
+    with open(tmp, "wb") as fh:
+        np.savez(fh, w_full=p.w_full, Wr=p.Wr, br=p.br,
+                 bw_full=best.w_full, bWr=best.Wr, bbr=best.br,
+                 opt_m=m, opt_v=v, opt_t=np.int64(opt.t),
+                 best_mse=np.float64(best_mse), best_epoch=np.int64(best_epoch),
+                 since=np.int64(since), epoch_next=np.int64(epoch_next))
+    os.replace(tmp, str(path))
+
+
+def _load_snapshot(path):
+    if not pathlib.Path(path).exists():
+        return None
+    d = np.load(path, allow_pickle=False)
+    return {k: d[k].copy() for k in d.files}
+
+
+def _resumable_hybrid_fit(X, y, *, n_qubits, init_seed, split_seed, lr, max_epochs,
+                          patience, val_frac, snap_path, budget_s, ckpt_every, t0):
+    """Replicates src.hybrid.model_nq.train's loop EXACTLY, with snapshot/resume.
+    Returns ("paused", epoch_next) if the wall budget is hit, else ("done", result)."""
+    X = np.asarray(X, dtype=np.float64); y = np.asarray(y, dtype=np.float64)
+    n = X.shape[0]
+    model = HybridModelNQ(n_qubits)
+    tr_idx, va_idx = inner_split(n, split_seed, val_frac=val_frac)
+    Xtr, ytr = X[tr_idx], y[tr_idx]
+    Xva, yva = X[va_idx], y[va_idx]
+    opt = Adam(lr=lr)
+
+    snap = _load_snapshot(snap_path)
+    if snap is None:
+        p = model.init_params(init_seed)
+        best = p.copy(); best_mse = float("inf"); best_epoch = -1
+        since = 0; start = 0
+    else:
+        p = HybridParamsNQ(snap["w_full"], snap["Wr"], snap["br"])
+        best = HybridParamsNQ(snap["bw_full"], snap["bWr"], snap["bbr"])
+        best_mse = float(snap["best_mse"]); best_epoch = int(snap["best_epoch"])
+        since = int(snap["since"]); start = int(snap["epoch_next"])
+        opt.t = int(snap["opt_t"]); opt.m = snap["opt_m"]; opt.v = snap["opt_v"]
+
+    epochs_run = start
+    stopped_early = False
+    for epoch in range(start, max_epochs):
+        epochs_run = epoch + 1
+        g = model.grad(p, Xtr, ytr)
+        theta = opt.step(model.ravel(p), g)
+        p = model.unravel(theta, p)
+        va_mse = mse_loss(model.predict(p, Xva), yva)
+        if va_mse < best_mse - 1e-12:
+            best_mse = va_mse; best = p.copy(); best_epoch = epoch; since = 0
+        else:
+            since += 1
+            if since >= patience:
+                stopped_early = True
+                break
+        nxt = epoch + 1
+        if nxt < max_epochs:
+            over = (time.perf_counter() - t0) > budget_s
+            if (nxt % ckpt_every == 0) or over:
+                _save_snapshot(snap_path, p, best, best_mse, best_epoch,
+                               since, nxt, opt, model.n_total)
+                if over:
+                    return ("paused", nxt)
+
+    result = {"best_inner_val_mse": best_mse, "best_epoch": best_epoch,
+              "epochs_run": epochs_run, "stopped_early": stopped_early,
+              "n_inner_train": len(tr_idx), "n_inner_val": len(va_idx),
+              "best_params": best, "model": model}
+    return ("done", result)
+
+
+def _run_gate_resumable(arm, X_all, y, id2row, fl, ckpt, t0, budget_s):
+    """Run ONE validity-gate fit (resumable for the long hybrid arm), append its
+    result row to the checkpoint JSONL in the same schema/key as the pool path."""
+    gate_tr = fold_rows(fl, id2row, GATE_TRAIN_FOLDS)
+    gate_va = fold_rows(fl, id2row, [GATE_VAL_FOLD])
+    gm, gmu, gsd = fit_prep(X_all[gate_tr])
+    Xg_tr = apply_prep(X_all[gate_tr], gm, gmu, gsd)
+    Xg_va = apply_prep(X_all[gate_va], gm, gmu, gsd)
+    g_seed = INIT_BASE + 1000 * GATE_K
+    snap_path = pathlib.Path(str(ckpt) + f".gate_{arm}.snap.npz")
+
+    if arm == "hybrid":
+        status, payload = _resumable_hybrid_fit(
+            Xg_tr, y[gate_tr], n_qubits=N_QUBITS, init_seed=g_seed, split_seed=g_seed,
+            lr=LR, max_epochs=MAX_EPOCHS, patience=PATIENCE, val_frac=0.20,
+            snap_path=snap_path, budget_s=budget_s, ckpt_every=GATE_CKPT_EVERY, t0=t0)
+        if status == "paused":
+            return ("paused", payload)
+        res = payload
+        yhat = res["model"].predict(res["best_params"], Xg_va)
+        rec = {"job": "gate", "arm": arm, "val_rmse": rmse(yhat, y[gate_va]),
+               "epochs_run": res["epochs_run"], "best_epoch": res["best_epoch"],
+               "stopped_early": res["stopped_early"], "seed": g_seed,
+               "n_train": int(gate_tr.size), "n_eval": int(gate_va.size),
+               "wall_s": time.perf_counter() - t0}
+    else:
+        yhat, r = _train_predict(arm, Xg_tr, y[gate_tr], Xg_va, g_seed, g_seed)
+        rec = {"job": "gate", "arm": arm, "val_rmse": rmse(yhat, y[gate_va]),
+               "epochs_run": r.epochs_run, "best_epoch": r.best_epoch,
+               "stopped_early": r.stopped_early, "seed": g_seed,
+               "n_train": int(gate_tr.size), "n_eval": int(gate_va.size),
+               "wall_s": time.perf_counter() - t0}
+
+    rec["_key"] = f"gate:{arm}"
+    with open(ckpt, "a") as fh:
+        fh.write(json.dumps(rec) + "\n")
+    if snap_path.exists():
+        snap_path.unlink()
+    return ("done", rec)
+
+
 def main() -> int:
     import multiprocessing as mp
     ap = argparse.ArgumentParser()
@@ -210,6 +343,10 @@ def main() -> int:
     ap.add_argument("--time-budget-s", type=float, default=10 ** 9)
     ap.add_argument("--checkpoint", default="")
     ap.add_argument("--assemble-only", action="store_true")
+    ap.add_argument("--run-gate", choices=["hybrid", "classical"], default="",
+                    help="run ONLY this validity gate (resumable), then exit")
+    ap.add_argument("--gate-budget-s", type=float, default=6600.0,
+                    help="wall budget for a --run-gate chunk before a clean pause")
     args = ap.parse_args()
     import pandas as pd
 
@@ -249,6 +386,28 @@ def main() -> int:
     print(f"pool={pool_size} low_grid={N_GRID_LOW} R={args.repeats} jobs={len(jobs)} "
           f"done={len(done)} remaining={len(remaining)} workers={args.workers} "
           f"epochs={MAX_EPOCHS} gate_floor={gate_threshold:.4f} ckpt={ckpt}")
+
+    if args.run_gate:
+        arm = args.run_gate
+        if f"gate:{arm}" in done:
+            print(f"[gate] gate:{arm} already complete "
+                  f"(val_rmse={done[f'gate:{arm}']['val_rmse']:.4f}); nothing to do")
+            return 0
+        ckpt.parent.mkdir(parents=True, exist_ok=True)
+        t0 = time.perf_counter()
+        print(f"[gate] running gate:{arm} resumable "
+              f"(ckpt_every={GATE_CKPT_EVERY} budget={args.gate_budget_s:.0f}s)", flush=True)
+        status, payload = _run_gate_resumable(arm, X_all, y, id2row, fl, ckpt, t0,
+                                              args.gate_budget_s)
+        if status == "paused":
+            print(f"[gate] PAUSED at epoch {payload} (snapshot saved); re-run to resume")
+        else:
+            ok = payload["val_rmse"] <= gate_threshold
+            print(f"[gate] DONE gate:{arm} val_rmse={payload['val_rmse']:.4f} "
+                  f"floor={gate_threshold:.4f} -> {'PASS' if ok else 'FAIL'} "
+                  f"(epochs={payload['epochs_run']}, early={payload['stopped_early']}, "
+                  f"{payload['wall_s']:.0f}s)")
+        return 0
 
     if remaining and not args.assemble_only:
         ckpt.parent.mkdir(parents=True, exist_ok=True)
