@@ -5,6 +5,77 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-17 — Phase 6 (sensitivity sub-phase) — owner-approved pre-registered retraining sensitivities on the low grid: **all five FAVORS_CLASSICAL; the epoch-ceiling confound does not rescue the hybrid**
+
+**Status up front: the D-064 primary verdict stays MIXED.** These sensitivities
+*inform interpretation only*. No result is re-interpreted, the frozen success
+criterion is not relaxed, and D-071 / D-064 are unchanged
+(`reports/d064_paired_test.*`).
+
+**What prompted this (D-073(c), an OBSERVED confound, NOT pre-registered).** The
+owner verified, and I independently reproduced against the committed arms, that
+the frozen 3000-epoch ceiling (D-071) is symmetric *as a rule* but asymmetric
+*in effect*: the hybrid needs ≈2–4× the classical's epochs and is cut off far
+more often, while the classical control is essentially never cut off until
+n=6452. Mean epochs / ceiling-hits per n (hybrid vs classical): 25 → 1135, 3/45
+vs 559, 0/45; 50 → 1452, 5/45 vs 580, 0/45; 100 → 1765, 10/45 vs 582, 0/45;
+200 → 2197, 15/45 vs 665, 0/45; 400 → 2617, 22/45 vs 708, 0/45; 6452 → 2985,
+42/45 vs 1810, 13/45. Recorded as a confound (observed, post-hoc) in D-073(c) —
+`docs/SCIENTIFIC_DECISIONS.md`, `reports/d072_d073_prereg.json` (commit F1,
+`f12d60f`). The pre-registered LR sensitivity is one-directional (downward only),
+so among pre-registered tools only the epoch sensitivity can probe the
+under-training question directly.
+
+**Owner-approved budget, run in order (commits F2 `80229c6` runner + synthetic
+test; F3–F5 the grid; F6 this write-up).** Scope deliberately narrowed to the
+**low grid n ∈ {25,50,100,200,400}, R=45** — ≈85% of the compute sits at n=6452
+while the claim is about the low-data regime. This is a documented narrowing
+*within a sensitivity's scope*, not the frozen primary. Each sensitivity varies
+**one** knob from D-071; everything else frozen. Seeds, subsamples, inner
+splits, scaling (D-067b), a-priori-4 (D-069) identical to the arms; k = index
+into the full grid (k = 0…4), matching the primary. **Integrity guard:** the
+`primary_classical` pairing baseline reproduces the committed Phase-5 classical
+RMSEs to **0.0e+00** before any diff is formed. 2025 jobs total; runner
+resumable + 2-worker parallel; all four input hashes and both output hashes
+verified (`reports/d064_sensitivities.{json,md,manifest.sha256}`).
+
+**Results — all five verdicts FAVORS_CLASSICAL on the low grid** (diff =
+RMSE_classical − RMSE_hybrid; diff > 0 ⇒ hybrid better; every median < 0, every
+q(BH) ≪ 0.05, every D-065 test-boot CI entirely below zero):
+
+- **epochs = 5000 (the under-training probe).** This is the decisive one. Raising
+  the ceiling from 3000 → 5000 **largely relieves the confound**: hybrid
+  ceiling-hits collapse from 3/5/10/15/22 (per 45, at 3000) to **1/1/2/3/3**.
+  And the hybrid **still loses at every n, by essentially the same margins** —
+  median diff 25 → −0.7989, 50 → −0.4264, 100 → −0.2066, 200 → −0.0770,
+  400 → −0.0316 (cf. primary −0.8339 / −0.4264 / −0.2071 / −0.0770 / −0.0295).
+  **Removing the epoch-ceiling confound does not rescue the hybrid in the
+  low-data regime.** (The hybrid no longer meaningfully binds at 5000, so this is
+  not a "hybrid still cut off" caveat — it is trained-to-near-convergence and
+  still behind.)
+- **quantum init {0.005, 0.02}:** no material change — verdicts and margins
+  track the primary (e.g. n=25 −0.834 / −0.834; n=400 −0.0295 / −0.0293). Init
+  scale is not the lever.
+- **LR {1e-3, 3e-3}:** strictly **worse** for the hybrid (e.g. n=400 median diff
+  −0.871 at 1e-3, −0.227 at 3e-3; hybrid ceiling-hits balloon to 44–45/45 at
+  1e-3), confirming the pre-registered LR sensitivity is one-directional —
+  lowering LR cannot help. Reported for completeness, as approved.
+
+**n=6452 @ 5000 epochs — DELIBERATELY NOT RUN.** Recorded rationale: ≈10 h; a
+D-073 *different estimand* (whole pool, no subsample-draw variance); the primary
+pool effect (+0.0057) is inside test-set noise and its D-065 bootstrap CI
+straddles zero. Stated in the report and the PR.
+
+**What this adds / what remains.** The low-data classical advantage is robust to
+the one pre-registered knob that could have explained it away (epochs) and to
+init scale, and only worsens under lower LR. The MIXED verdict is driven entirely
+by the single different-estimand n=6452 point, which these low-grid sensitivities
+do not and are not meant to touch. Still conditional on the fixed test set
+(D-065), comparative / per-parameter / low-data only (D-053, D-015), and specific
+to this architecture pair / representation / target.
+
+---
+
 ## 2026-12-16 — Phase 6 — hybrid arm trained and the D-064 paired test run: **verdict MIXED** (classical wins the low-data grid; a different-estimand pool point goes the other way)
 
 **Purpose.** PR #39 merged (main @ `98136b6`); the frozen D-071 protocol and

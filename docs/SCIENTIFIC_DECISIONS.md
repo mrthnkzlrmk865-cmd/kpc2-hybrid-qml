@@ -2814,4 +2814,52 @@ is forbidden — D-064/D-071 are frozen).
   optimization outcomes on a fixed training set, not of low-data subsampling
   behaviour.
 
+### D-073(c) — epoch-ceiling confound (OBSERVED after the arms were run; not pre-registered)
+
+**Added 2026-12-16, after Phase 6 training, as a transparency CONFOUND — it does
+not change the frozen protocol, the D-064 metric/statistic/criterion, or the
+MIXED verdict.** The 3000-epoch ceiling (D-071) is **symmetric as a rule** (both
+arms share it) but **asymmetric in effect**: the hybrid systematically needs
+**2–4× the epochs of the classical control and is cut off by the ceiling**, while
+the classical control is never cut off until n=6452. Verified directly from the
+committed artifacts (`reports/d071_hybrid_arm.json`,
+`reports/d071_classical_baselines.json`; mean `epochs_run`, and ceiling-hit =
+`stopped_early == false`):
+
+| n | hybrid mean epochs | hybrid ceiling-hit | classical mean epochs | classical ceiling-hit |
+|---:|---:|---:|---:|---:|
+| 25 | 1135 | 3/45 | 559 | 0/45 |
+| 50 | 1452 | 5/45 | 580 | 0/45 |
+| 100 | 1765 | 10/45 | 582 | 0/45 |
+| 200 | 2197 | 15/45 | 665 | 0/45 |
+| 400 | 2617 | 22/45 | 708 | 0/45 |
+| 6452 | 2985 | 42/45 | 1810 | 13/45 |
+
+**Interpretation consequence (does not alter the verdict):**
+- The **small margins at n=200 and n=400** (median diffs −0.077 and −0.030) must
+  be treated as **confounded / "dirty"**: the hybrid is being cut off (15/45 and
+  22/45 at the ceiling) and may not have converged, so part of the classical
+  advantage there could be under-training rather than a representational gap.
+- The **large margins at n=25 and n=50** (median diffs −0.834 and −0.426) are
+  **not** materially affected: only 3/45 and 5/45 hybrid runs hit the ceiling, so
+  the decisive classical advantage in the scarcest regime cannot be explained by
+  the epoch budget.
+- This is precisely what the **epoch sensitivity** (D-064 pre-registered;
+  epochs {1000, 5000}) exists to probe. **Note:** the pre-registered **LR
+  sensitivity is one-directional — both {1e-3, 3e-3} are *below* the frozen
+  1e-2**, so among the pre-registered tools **only the epoch sensitivity can
+  answer the under-training question** (a higher LR, which could also shorten the
+  epochs-to-convergence, was not pre-registered and will not be added now).
+
+**Owner-approved sensitivity budget (2026-12-16), run in this order and scoped to
+the low grid n ∈ {25,50,100,200,400}:** (1) epochs=5000; (2) quantum init
+{0.005, 0.02}; (3) LR {1e-3, 3e-3}. The **low-grid narrowing is a documented
+narrowing within each sensitivity's scope, not a change to the frozen primary
+protocol**, and its rationale is on record: ~85% of the compute cost sits at
+n=6452, whereas the claim under test lives in the low-data regime. **n=6452 at
+5000 epochs is deliberately NOT run** (~10 h; a D-073(b) different estimand; the
+effect is inside test-set noise and its D-065 bootstrap CI straddles zero). The
+sensitivities **inform interpretation only** and do **not** change the D-064
+MIXED verdict.
+
 D-064, D-065, D-066, D-067bcde, D-069, D-071, D-053, D-015 all stand.

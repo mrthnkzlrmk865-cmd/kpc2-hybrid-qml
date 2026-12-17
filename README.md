@@ -206,10 +206,24 @@ no small-n hybrid advantage to attribute to anything. Cheap sensitivities
 (D-059, D-061, D-072, paired-t, BY) are all MIXED. This is a **conditional
 (D-065), comparative, per-parameter, low-data** result (D-053, D-015) for this
 architecture pair / representation / target — **not** a quantum-advantage or
-quantum-disadvantage claim in general. The three pre-registered **retraining
-sensitivities** (LR, epochs, quantum init) each need a full hybrid re-run
-(~28–34 h) and were **not** launched unilaterally; they are flagged to the owner.
+quantum-disadvantage claim in general.
 Results: `reports/d071_hybrid_arm.*`, `reports/d064_paired_test.*`.
+
+**Sensitivity sub-phase (owner-approved; verdict UNCHANGED).** An
+observed-not-pre-registered confound (**D-073(c)**) showed the symmetric
+3000-epoch ceiling is asymmetric in effect — the hybrid is cut off far more
+than the classical control. With owner approval the pre-registered retraining
+sensitivities were run on the **low grid n = 25…400, R = 45** (≈85% of compute
+is at n=6452 while the claim is low-data), each varying one D-071 knob. **All
+five → FAVORS_CLASSICAL.** The decisive **epochs = 5000** run largely relieves
+the confound (hybrid ceiling-hits collapse 3/5/10/15/22 → 1/1/2/3/3 per 45) yet
+the hybrid **still loses at every n by the same margins** — the epoch ceiling
+does not explain the low-data classical advantage. Quantum init {0.005, 0.02}:
+no material change. LR {1e-3, 3e-3}: strictly worse (one-directional, as noted).
+**n = 6452 @ 5000 epochs deliberately NOT run** (~10 h; a D-073 different
+estimand; effect inside test-set noise; D-065 CI straddles zero). These
+**inform interpretation only — the D-064 primary verdict stays MIXED.**
+Results: `reports/d064_sensitivities.{json,md,manifest.sha256}`.
 
 ## D-023 verification — summary and where the evidence lives
 
