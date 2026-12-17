@@ -18,6 +18,18 @@ as drugs or validated inhibitors.
 
 ## Scope and status
 
+**The pre-registered research question has been answered. See
+[`docs/RESULTS.md`](docs/RESULTS.md) for the consolidated results.** In one
+line, narrowly scoped (D-053 comparative-only, D-065 conditional-on-the-fixed
+-test-set, D-015 no quantum-advantage claim): under this frozen protocol, this
+deliberately compact a-priori representation, this ansatz, this target and this
+single fixed test set, the compact hybrid model showed **no per-trainable
+-parameter advantage** over a parameter-matched classical control in the
+low-data regime — the n=4 primary verdict is **MIXED** and the n=8 extension
+(D-074) is **FAVORS_CLASSICAL**. This is a methods result, not a statement
+about QML in general, about the original disease target, or about quantum
+advantage.
+
 Entirely computational, on public data. Both project gates are now decided:
 D-023 (PennyLane numerical parity) is CONFIRMED within a narrow scope, and
 D-005 (is there enough KPC-2 data?) is **CLOSED — NEGATIVE**.
@@ -225,6 +237,28 @@ estimand; effect inside test-set noise; D-065 CI straddles zero). These
 **inform interpretation only — the D-064 primary verdict stays MIXED.**
 Results: `reports/d064_sensitivities.{json,md,manifest.sha256}`.
 
+**Phase 7 — n=8 extension (D-074) and results write-up.** A **new,
+owner-approved, pre-registered** decision (**D-074** — explicitly *not* a
+triggered D-070; the D-068 gate passed comfortably, not narrowly) re-ran the
+entire frozen protocol at **n = 8 qubits / 8 a-priori descriptors** to close the
+objection that the hybrid lost only because 4 descriptors were a bottleneck. The
+n=8 parameter match was **re-derived from source** (hybrid 40 circuit + 9 readout
+= classical 40 + 9 = **49 == 49**); the D-068 representation gate was re-applied
+to the 8-descriptor representation (**PASS**, 16.66% RF reduction); and D-071 /
+D-064 / D-065 / D-066 were held **exactly** (same seeds, low grid n=25…400, R=45,
+max_epochs=5000, per-subsample scaling). Both validity gates pass (floor =
+a-priori-8 ridge 1.1659; hybrid gate 1.1200, classical 1.1045). **Verdict:
+FAVORS_CLASSICAL** — the classical control is better at every n, the gap narrows
+with n but never reverses, and ceiling-hit rates are low (hybrid 0–2/45), so
+non-convergence does not explain it. **n = 6452 was deliberately NOT run**, and
+**the n=4 primary verdict (MIXED) is unchanged** — the extension is additive,
+not retroactively mixed into the primary (D-074). The consolidated three
+findings (two negative feasibility results, the method/diagnostic contribution,
+and the hybrid-vs-classical comparison) are written up in
+[`docs/RESULTS.md`](docs/RESULTS.md). Results:
+`reports/d074_prereg.json`, `reports/d074_representation_gate.*`,
+`reports/d074_n8_extension.*`.
+
 ## D-023 verification — summary and where the evidence lives
 
 The PennyLane parity test was corrected (D-023A–D) and then reproduced. It
@@ -297,13 +331,16 @@ Caveats carried by the D-023 result (full list in D-042):
 ## Layout
 
 ```
-docs/     PROJECT_PLAN, SCIENTIFIC_DECISIONS (incl. D-041), RESEARCH_LOG
-          (incl. Session 5), DATA_DICTIONARY, LOCAL_EXECUTION_GUIDE,
+docs/     RESULTS.md (consolidated three findings), PROJECT_PLAN,
+          SCIENTIFIC_DECISIONS (incl. D-041), RESEARCH_LOG (incl. Session 5),
+          DATA_DICTIONARY, LOCAL_EXECUTION_GUIDE,
           README.handoff_original.md (the original handoff README, verbatim)
 src/      chembl/ preprocess/ quantum/  (reference + PennyLane circuits, numpy sim)
 scripts/  preflight, data-retrieval (gated), diagnostics, tests incl.
           test_pennylane_parity.py (the corrected D-023 parity test)
-reports/  generated Phase 8/8B/9A results, audit tables, figures, provenance
+reports/  generated Phase 5/6/7/8/8B/9A results, audit tables, figures,
+          provenance (incl. d064_paired_test.*, d064_sensitivities.*,
+          d074_prereg.json, d074_representation_gate.*, d074_n8_extension.*)
 data/     raw/ ChEMBL_37 KPC-2 IC50 + Ki retrievals with provenance sidecars
           (D-045; KPC-2 itself has no model-ready dataset — D-005 closed
           negative). processed/ the BENCHMARK (BACE-1) Phase 2-4 artifacts:

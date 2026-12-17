@@ -14,6 +14,18 @@ performance per trainable parameter than a parameter-matched classical MLP,
 particularly when only a small fraction of the training data is used.
 This is to be tested. A null result is a valid outcome.
 
+**Project status (2026-12-17): the pre-registered comparative question is
+ANSWERED.** The consolidated results are in [`RESULTS.md`](RESULTS.md). Under
+the frozen protocol (D-071), the a-priori representation, architecture F, the
+BACE-1 methods benchmark and the single fixed test set (D-065), the compact
+hybrid showed **no per-trainable-parameter advantage** over a parameter-matched
+classical control in the low-data regime: the **n=4 primary verdict is MIXED**
+(D-064) and the **n=8 extension is FAVORS_CLASSICAL** (D-074, a new
+owner-approved pre-registered decision; the n=4 primary is unchanged). A null is
+a valid result and no quantum-advantage claim is made (D-015, D-053). The later
+planned phases below (compression ablations, hardware, transfer) remain optional
+future work; the core question did not require them.
+
 **Out of scope, permanently.** Wet-lab work of any kind: no culturing or
 modification of microorganisms, no handling of resistant strains, no chemical
 synthesis. The project is entirely computational, on public data. Generated
@@ -40,6 +52,18 @@ molecules are never described as drugs or as validated inhibitors.
 | 10 | NDM-1 transfer evaluation | Phase 9 stable KPC-2 model | not started |
 | 11 | IBM Quantum hardware experiment (optional) | Phase 6 simulator validated | not started |
 | 12 | Candidate prioritization (optional) | Phase 9 validated model | not started |
+
+**Results write-up (2026-12-17, D-074 extension + `docs/RESULTS.md`).** A new
+owner-approved pre-registered decision (**D-074** — *not* a triggered D-070)
+re-ran the frozen protocol at **n=8 qubits / 8 a-priori descriptors**, parameter
+match re-derived from source (**49 == 49**), D-068 gate re-applied (PASS, 16.66%),
+everything else held exactly; low grid n=25…400, R=45, epochs=5000, n=6452 NOT
+run. Both validity gates pass (floor 1.1659; hybrid 1.1200, classical 1.1045).
+**Verdict FAVORS_CLASSICAL** (classical better at every n; ceiling-hits low, so
+not a convergence artifact) — closing the "4-feature bottleneck" objection. The
+**n=4 primary (MIXED) is unchanged**; the extension is additive. Three findings
+consolidated in `docs/RESULTS.md`. Artifacts: `reports/d074_prereg.json`,
+`reports/d074_representation_gate.*`, `reports/d074_n8_extension.*`.
 
 ---
 
