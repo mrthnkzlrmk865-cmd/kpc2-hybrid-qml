@@ -1,0 +1,301 @@
+{
+  "artifact": "D-074 n=8 extension (hybrid 49p vs matched classical 49p) \u2014 Phase 7",
+  "generated_utc": "2026-12-17T14:42:52Z",
+  "decision": "D-074 (NEW owner-approved; NOT a triggered D-070). The n=4 primary (D-064 MIXED) is UNCHANGED.",
+  "prereg": "reports/d074_prereg.json",
+  "representation": "D-074 a-priori 8 descriptors",
+  "representation_sha256": "bce6896138f9ce2d2966963c950a50d31fd5281b5412701c0375ef7e60bd66ce",
+  "param_match": {
+    "hybrid": 49,
+    "classical": 49,
+    "hybrid_detail": "circuit 3nL-n=40 + readout n+1=9",
+    "classical_detail": "block 2nh+n=40 (h=2) + readout 9"
+  },
+  "fast_path_parity_n8": "scripts/test_hybrid_vectorized_parity_n8.py (vs ReferenceCircuit & PennyLane)",
+  "protocol": {
+    "grid": [
+      25,
+      50,
+      100,
+      200,
+      400
+    ],
+    "R": 45,
+    "max_epochs": 5000,
+    "patience": 200,
+    "lr": 0.01,
+    "subsample_base_seed": 20260116,
+    "init_split_base_seed": 20260201,
+    "scaling": "D-067b per-subsample",
+    "n6452_run": false
+  },
+  "validity_floor": {
+    "construction": "a-priori-8 ridge validation RMSE (same construction as D-071's 1.2142 on a-priori-4); NOT a relaxation.",
+    "threshold": 1.165928681039766,
+    "gates": {
+      "hybrid": {
+        "val_rmse": 1.119952902355953,
+        "epochs_run": 5000,
+        "stopped_early": false,
+        "passed": true,
+        "threshold": 1.165928681039766
+      },
+      "classical": {
+        "val_rmse": 1.1044729469626506,
+        "epochs_run": 3566,
+        "stopped_early": true,
+        "passed": true,
+        "threshold": 1.165928681039766
+      }
+    }
+  },
+  "diff_convention": "diff = RMSE_classical - RMSE_hybrid; diff>0 => hybrid better.",
+  "aggregates": [
+    {
+      "n": 25,
+      "arm": "hybrid",
+      "R": 45,
+      "mean_rmse": 2.65023296517291,
+      "std_rmse": 0.4097900488225605,
+      "median_rmse": 2.546386787720303,
+      "ceiling_hits": 0,
+      "mean_epochs": 790.4444444444445
+    },
+    {
+      "n": 50,
+      "arm": "hybrid",
+      "R": 45,
+      "mean_rmse": 2.2233934750782978,
+      "std_rmse": 0.3946781560879992,
+      "median_rmse": 2.1861091259598804,
+      "ceiling_hits": 0,
+      "mean_epochs": 1068.2222222222222
+    },
+    {
+      "n": 100,
+      "arm": "hybrid",
+      "R": 45,
+      "mean_rmse": 1.6726764415483188,
+      "std_rmse": 0.30070966435009827,
+      "median_rmse": 1.565548272114865,
+      "ceiling_hits": 1,
+      "mean_epochs": 1811.7111111111112
+    },
+    {
+      "n": 200,
+      "arm": "hybrid",
+      "R": 45,
+      "mean_rmse": 1.394982072459,
+      "std_rmse": 0.21941702764214524,
+      "median_rmse": 1.3230674548114478,
+      "ceiling_hits": 1,
+      "mean_epochs": 2283.6
+    },
+    {
+      "n": 400,
+      "arm": "hybrid",
+      "R": 45,
+      "mean_rmse": 1.1858252667493934,
+      "std_rmse": 0.09942056853158446,
+      "median_rmse": 1.1596178983894503,
+      "ceiling_hits": 2,
+      "mean_epochs": 3055.5555555555557
+    },
+    {
+      "n": 25,
+      "arm": "classical",
+      "R": 45,
+      "mean_rmse": 1.579980860736875,
+      "std_rmse": 0.3016409744214451,
+      "median_rmse": 1.5208412223636654,
+      "ceiling_hits": 0,
+      "mean_epochs": 395.35555555555555
+    },
+    {
+      "n": 50,
+      "arm": "classical",
+      "R": 45,
+      "mean_rmse": 1.4064994148862966,
+      "std_rmse": 0.23615689592324746,
+      "median_rmse": 1.3493404175701729,
+      "ceiling_hits": 0,
+      "mean_epochs": 443.68888888888887
+    },
+    {
+      "n": 100,
+      "arm": "classical",
+      "R": 45,
+      "mean_rmse": 1.2515623296445382,
+      "std_rmse": 0.11673469243087334,
+      "median_rmse": 1.2183452557148196,
+      "ceiling_hits": 0,
+      "mean_epochs": 539.5777777777778
+    },
+    {
+      "n": 200,
+      "arm": "classical",
+      "R": 45,
+      "mean_rmse": 1.152868440520665,
+      "std_rmse": 0.04235074916330393,
+      "median_rmse": 1.1490168541804455,
+      "ceiling_hits": 0,
+      "mean_epochs": 451.06666666666666
+    },
+    {
+      "n": 400,
+      "arm": "classical",
+      "R": 45,
+      "mean_rmse": 1.1049042498226804,
+      "std_rmse": 0.02479124172385677,
+      "median_rmse": 1.1050151101294483,
+      "ceiling_hits": 0,
+      "mean_epochs": 670.6888888888889
+    }
+  ],
+  "primary": {
+    "tag": "d074_n8",
+    "per_n": [
+      {
+        "n": 25,
+        "R": 45,
+        "mean_diff": -1.0702521044360351,
+        "median_diff": -1.099258598234256,
+        "median_ci": [
+          -1.187053182954728,
+          -0.8923469490882083
+        ],
+        "dz": -1.948257865234119,
+        "dz_ci_low": -2.5528322014179583,
+        "dz_ci_high": -1.5787216239569972,
+        "wilcoxon_p": 1.7053025658242404e-13,
+        "q_bh": 2.8421709430404007e-13,
+        "q_by": 6.489623653275581e-13
+      },
+      {
+        "n": 50,
+        "R": 45,
+        "mean_diff": -0.8168940601920014,
+        "median_diff": -0.7790570448423999,
+        "median_ci": [
+          -0.910956062601584,
+          -0.6992190073161766
+        ],
+        "dz": -1.9698478839406237,
+        "dz_ci_low": -2.6427069176412874,
+        "dz_ci_high": -1.6222437724245875,
+        "wilcoxon_p": 5.684341886080802e-14,
+        "q_bh": 2.8421709430404007e-13,
+        "q_by": 6.489623653275581e-13
+      },
+      {
+        "n": 100,
+        "R": 45,
+        "mean_diff": -0.4211141119037809,
+        "median_diff": -0.31746473566196354,
+        "median_ci": [
+          -0.4744001646785674,
+          -0.2616607109644209
+        ],
+        "dz": -1.294426463992672,
+        "dz_ci_low": -1.628712907717097,
+        "dz_ci_high": -1.049343412355881,
+        "wilcoxon_p": 5.002220859751105e-12,
+        "q_bh": 6.252776074688882e-12,
+        "q_by": 1.427717203720628e-11
+      },
+      {
+        "n": 200,
+        "R": 45,
+        "mean_diff": -0.2421136319383349,
+        "median_diff": -0.1687477763728813,
+        "median_ci": [
+          -0.21702333278901076,
+          -0.15829784289730564
+        ],
+        "dz": -1.1453122513323701,
+        "dz_ci_low": -1.5263590382754377,
+        "dz_ci_high": -0.9886216549396779,
+        "wilcoxon_p": 1.1368683772161603e-13,
+        "q_bh": 2.8421709430404007e-13,
+        "q_by": 6.489623653275581e-13
+      },
+      {
+        "n": 400,
+        "R": 45,
+        "mean_diff": -0.08092101692671283,
+        "median_diff": -0.06459647769367916,
+        "median_ci": [
+          -0.07631535866722206,
+          -0.04434416351979209
+        ],
+        "dz": -0.7917983778920896,
+        "dz_ci_low": -1.60097554625211,
+        "dz_ci_high": -0.6859153031886129,
+        "wilcoxon_p": 6.252776074688882e-12,
+        "q_bh": 6.252776074688882e-12,
+        "q_by": 1.427717203720628e-11
+      }
+    ],
+    "verdict_bh": "FAVORS_CLASSICAL"
+  },
+  "d065_test_set_bootstrap": {
+    "B_test": 1000,
+    "seed_base": 20260117,
+    "per_n": [
+      {
+        "n": 25,
+        "median_diff_test_boot_ci": [
+          -1.1762947763597063,
+          -1.0429160733236773
+        ],
+        "median_diff_test_boot_mean": -1.1099875874178797
+      },
+      {
+        "n": 50,
+        "median_diff_test_boot_ci": [
+          -0.8430908396171121,
+          -0.7081463075689032
+        ],
+        "median_diff_test_boot_mean": -0.775226650698063
+      },
+      {
+        "n": 100,
+        "median_diff_test_boot_ci": [
+          -0.3753372356346191,
+          -0.28610257972231307
+        ],
+        "median_diff_test_boot_mean": -0.3298359354344869
+      },
+      {
+        "n": 200,
+        "median_diff_test_boot_ci": [
+          -0.20208424527495045,
+          -0.14935142488826395
+        ],
+        "median_diff_test_boot_mean": -0.17509792694085735
+      },
+      {
+        "n": 400,
+        "median_diff_test_boot_ci": [
+          -0.0807899949821839,
+          -0.040489306818951125
+        ],
+        "median_diff_test_boot_mean": -0.06011889095693323
+      }
+    ]
+  },
+  "success_criterion_verdict": "FAVORS_CLASSICAL",
+  "barren_plateau_note": "Var~2^-n: n=8 gradients ~16x smaller than n=4; ceiling-hit rates per n reported in aggregates; non-convergence is itself a finding.",
+  "framing": "Narrow claim (D-053 comparative, D-065 conditional, D-015 null valid). a-priori representation deliberately weak; both arms carry the identical handicap.",
+  "provenance": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "pennylane": "0.45.1",
+    "representation_apriori8_sha256": "bce6896138f9ce2d2966963c950a50d31fd5281b5412701c0375ef7e60bd66ce",
+    "gate_report_sha256": "916388bd4a98eac6a893225f5f9f90cd99229b5639daae98a20401a160481618",
+    "dataset_sha256": "3481eaba9a87f02f4b88d3646ae230b85afc7a3de443caa9c4430cffee1b39af",
+    "split_sha256": "237c6de27375443bb2c53047f1abfc34ffe8bcf248aaf7b76ada1bcc76d5cbd5",
+    "prereg_sha256": "9beed2d018e7ad441c83ec186732822abb7926e5b2d9eac4b2fd5cb36d1a551d",
+    "omp_num_threads": "1"
+  }
+}
