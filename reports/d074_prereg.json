@@ -1,0 +1,84 @@
+{
+  "decision": "D-074",
+  "title": "n=8 extension of the hybrid-vs-classical comparison (owner-approved NEW decision)",
+  "status": "PRE-REGISTERED before the n=8 arms were trained; written in Phase 7 commit A and pushed before commit B runs anything.",
+  "type": "NEW owner-approved decision — NOT a triggered D-070.",
+  "d070_trigger_status": {
+    "d070_rule": "Expand to n=8 / d=8 only if the d=4 representation passed the D-068 gate NARROWLY.",
+    "observed": "The a-priori-4 representation passed the D-068 gate COMFORTABLY: best relative reduction 10.68% vs the 5% threshold (reports/d068_representation_gate.*).",
+    "conclusion": "The D-070 trigger was NOT met. This extension is therefore a NEW decision the owner approved explicitly, labelled as such; it is not presented as a pre-registered trigger firing."
+  },
+  "purpose": "Close the objection 'the hybrid lost only because 4 descriptors were an information bottleneck.' Give the hybrid 8 qubits and 8 a-priori descriptors, under the same frozen protocol, and report whatever results.",
+  "representation": {
+    "name": "a-priori 8 descriptors (D-074)",
+    "descriptors": ["MolWt", "MolLogP", "TPSA", "NumHDonors", "NumHAcceptors", "NumRotatableBonds", "NumAromaticRings", "FractionCSP3"],
+    "basis": "D-070 named set: the a-priori 4 (Lipinski Ro5 + Veber) plus {NumHAcceptors, NumRotatableBonds, NumAromaticRings, FractionCSP3}; convention-chosen, data-independent; NOT a performance search.",
+    "artifact": "data/processed/bace1_representation_apriori8.npy",
+    "trainable_encoder_params": 0
+  },
+  "parameter_match": {
+    "re_derived_from_source": true,
+    "note": "Derived from src/quantum/reference_circuit.trainable_indices() and the matched-control formula, NOT assumed. Verified in scripts/test_model_nq_equivalence.py and scripts/test_control_nq_equivalence.py (n=4 reproduces the frozen 25; n=8 gives 49).",
+    "hybrid": {
+      "circuit_trainable": "3nL - n = 3*8*2 - 8 = 40 (architecture F, final_rot rz_ry: last layer drops the n omega params)",
+      "readout": "shared Linear(8,1) = n + 1 = 9",
+      "total": 49
+    },
+    "classical_control": {
+      "architecture": "Linear(8->h, bias=False) -> tanh -> Linear(h->8, bias=True) -> tanh (output in [-1,1]^8, matching <Z_q>) -> shared Linear(8,1)",
+      "hidden_width_forced": "h = (3L - 2)/2 = 2 for L=2 (forced by equating totals, NOT chosen for performance; identical bottleneck width to the frozen n=4 control)",
+      "block": "2*n*h + n = 2*8*2 + 8 = 40",
+      "readout": "n + 1 = 9",
+      "total": 49
+    },
+    "match": "49 == 49 (circuit 40 + readout 9 == classical block 40 + readout 9)."
+  },
+  "representation_gate_D068": {
+    "applied": true,
+    "rule": "D-068, imported verbatim from scripts/32_representation_gate.py; train folds 1,2,3 -> validation fold 4; fold 0 never used.",
+    "outcome": "PASS",
+    "best_relative_reduction": "16.66% (RF 1.0278 vs mean 1.2333); threshold 5%.",
+    "artifact": "reports/d074_representation_gate.{json,md}",
+    "consequence_if_fail": "If the gate had FAILED, the n=8 extension would NOT run and the representation would return to the owner (D-068). It PASSED, so the run proceeds."
+  },
+  "protocol": {
+    "note": "The rest of the D-071 protocol is used EXACTLY as frozen; only the qubit/descriptor count (and, as forced by the match, the control bottleneck stays h=2) changes.",
+    "grid": "low grid n in {25, 50, 100, 200, 400} only (n=6452 is NOT run, see below).",
+    "R_repeats": 45,
+    "seeds": "D-066 exactly: subsample draw seed = 20260116 + 1000*k + r; init+inner-split seed = 20260201 + 1000*k + r; k = index into the FULL grid [25,50,100,200,400,6452], so the low grid uses k=0..4 (identical subsamples to the n=4 primary — same compounds drawn, so the comparison is controlled and differs only in representation width and model block).",
+    "optimizer": "Adam(lr=1e-2, b1=0.9, b2=0.999, eps=1e-8), full-batch (D-071).",
+    "max_epochs": 5000,
+    "max_epochs_rationale": "The confound-relieved setting established in the Phase-6 sensitivity sub-phase (D-073(c)); at 5000 the n=4 hybrid epoch-ceiling confound was largely relieved. Using 5000 here gives the n=8 hybrid the same relief up front.",
+    "patience": 200,
+    "early_stopping": "20% seeded inner-validation split, restore best weights (D-071).",
+    "scaling": "median-impute + StandardScaler fit WITHIN each training subsample (D-067b).",
+    "init": "D-071: circuit 0.01*N(0,1) (small-angle), readout 0.01*N(0,1); classical Glorot block + 0.01*N(0,1) readout.",
+    "validity_gate": {
+      "definition": "Same construction as the D-071 validity gate: train folds 1,2,3 -> fold 4, require the arm's validation RMSE <= the ridge floor on THIS representation. D-071's 1.2142 is exactly the a-priori-4 ridge validation RMSE; the a-priori-8 ridge validation RMSE is 1.1659 (reports/d074_representation_gate.json), so the n=8 validity floor is 1.1659. This is NOT a relaxation — it is the identical floor construction on the wider representation.",
+      "threshold": 1.1659,
+      "on_failure": "An arm that fails is reported as under-trained / INVALID (reported, never silently dropped), exactly as in D-071."
+    }
+  },
+  "statistics": {
+    "note": "D-064's metric, statistic, and success criterion are applied EXACTLY as frozen; the verdict is not re-interpreted and the criterion is not relaxed.",
+    "metric": "diff_i = RMSE_classical_i - RMSE_hybrid_i on the fixed test set (fold 0), paired by (k,r); diff>0 => hybrid better.",
+    "test": "two-sided Wilcoxon signed-rank per n; Benjamini-Hochberg FDR alpha=0.05 (BY sensitivity); Cohen's dz with 95% bootstrap CI; median diff with 95% bootstrap CI.",
+    "verdict_rule": "SUPPORTS / FAVORS_CLASSICAL / INCONCLUSIVE_NULL / MIXED, as frozen in D-064.",
+    "D065": "test-set bootstrap (B_test=1000, seed 20260117+1000k+b) reported alongside, as frozen."
+  },
+  "barren_plateau_expectation": {
+    "pre_written_before_results": true,
+    "statement": "Gradient variance of a random parameterized quantum circuit scales ~ 2^-n (McClean et al.). At n=8 the expected gradient magnitude is ~2^-8 vs ~2^-4 at n=4, i.e. roughly 16x smaller. The small-angle (0.01) init mitigates but does not remove this. Therefore the n=8 hybrid may train MORE slowly and bind the epoch ceiling MORE often than n=4 even at 5000 epochs, and may fail the validity floor.",
+    "reporting": "Ceiling-hit rates (fraction of the 45 repeats reaching max_epochs without early stopping) are reported per n for both arms, and the validity-gate outcome is reported. If the hybrid fails to converge, that non-convergence is ITSELF an informative finding and is reported as such; it is not worked around and the criterion is not relaxed to accommodate it."
+  },
+  "n6452_not_run": {
+    "decision": "n=6452 @ 5000 epochs is DELIBERATELY NOT RUN at n=8.",
+    "rationale": "Same as D-073/Phase-6: the pool point is a different estimand (whole pool, no subsample-draw variance), it is expensive, and it is low value for the low-data claim. Only the low grid is run."
+  },
+  "scope_and_framing": {
+    "primary_unchanged": "The n=4 primary result (D-064 verdict MIXED; D-071 arm) is NOT changed, NOT re-run, and NOT retro-mixed with this extension. The extension is reported in a separate section.",
+    "claim_narrowness": "Any conclusion stays narrow: it concerns THIS protocol, THIS representation, THIS architecture pair, THIS target, and THIS fixed test set only (D-053 comparative-only; D-065 conditional; D-015 null is a valid result).",
+    "representation_limitation": "The a-priori representation is deliberately weak (a-priori-4 RF 1.1015 vs full-2265 RF 0.8326); BOTH arms carry the identical handicap, so the comparison is fair, but absolute performance is not the claim."
+  },
+  "owner_approval": "Owner approved this extension as a NEW decision in the Phase-7 brief; this file records it before any n=8 arm is trained."
+}

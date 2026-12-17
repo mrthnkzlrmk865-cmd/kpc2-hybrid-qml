@@ -1,0 +1,63 @@
+{
+  "artifact": "D-074 representation signal gate (8 a-priori descriptors) \u2014 results",
+  "generated_utc": "2026-12-17T04:28:31Z",
+  "decision": "D-074 (NEW owner-approved decision; the D-070 trigger was NOT met)",
+  "prereg": "reports/d074_prereg.json",
+  "gate_rule": "D-068 (imported verbatim from scripts/32_representation_gate.py)",
+  "data": {
+    "train_folds": [
+      1,
+      2,
+      3
+    ],
+    "validation_fold": 4,
+    "fold0_used": false,
+    "n_train": 4839,
+    "n_val": 1613,
+    "n_fold0_held_out": 1614
+  },
+  "models": {
+    "ridge": "Ridge(alpha=1.0)",
+    "rf": "RandomForestRegressor(n_estimators=100, random_state=0, n_jobs=2)"
+  },
+  "mean_predictor_rmse": 1.2333165875766876,
+  "candidate_apriori8": {
+    "descriptors": [
+      "MolWt",
+      "MolLogP",
+      "TPSA",
+      "NumHDonors",
+      "NumHAcceptors",
+      "NumRotatableBonds",
+      "NumAromaticRings",
+      "FractionCSP3"
+    ],
+    "rmse_mean": 1.2333165875766876,
+    "ridge": 1.165928681039766,
+    "rf": 1.0277965064726557,
+    "best_rmse": 1.0277965064726557,
+    "best_relative_reduction": 0.16664016617813682,
+    "neither_worse_than_mean": true,
+    "threshold": 0.05,
+    "passed": true
+  },
+  "reference_apriori4": {
+    "descriptors": [
+      "MolWt",
+      "MolLogP",
+      "TPSA",
+      "NumHDonors"
+    ],
+    "rmse_mean": 1.2333165875766876,
+    "ridge": 1.2142122076674677,
+    "rf": 1.1015429995038466,
+    "best_rmse": 1.1015429995038466,
+    "best_relative_reduction": 0.10684490049044064,
+    "neither_worse_than_mean": true,
+    "threshold": 0.05,
+    "passed": true
+  },
+  "gate_outcome": "PASS",
+  "consequence": "The D-074 n=8 extension may run on this representation.",
+  "no_hypothesis_test": true
+}
