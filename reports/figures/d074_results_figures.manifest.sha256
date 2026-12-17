@@ -1,0 +1,21 @@
+{
+  "generated_utc": "2026-12-17T19:06:11Z",
+  "script": "scripts/62_results_figures.py",
+  "omp_num_threads": "1",
+  "inputs": {
+    "d064_paired_test.json": "2646d3a4d690c1665180b4d8df4f8f813c543d91b01f0f7da66ff830b1b6a452",
+    "d071_hybrid_arm.json": "9ba460034f1d300ed4354a765568191e0002541c93da81d5fc5826bf7997afa3",
+    "d071_classical_baselines.json": "216abff3b1e5a46c6bf6ad9f7ab14b01070eaa02689992cefe243ec8d7490cc6",
+    "d074_n8_extension.json": "b589116e4a4ba102b5c4e255d60078425277732fe96c2b13d2eae3a2ac8f5b86"
+  },
+  "outputs": {
+    "d074_fig1_learning_curve_n4.png": "1b515bfb9fa9452387a9f8c7c6986bd03ef41e024919f7544f279e271dcc2834",
+    "d074_fig2_learning_curve_n8.png": "3c7de97c95f2549b75aab80fd7e139db9ab803fc0741ab29c77b625843f9f475",
+    "d074_fig3_paired_diff.png": "edd1e0da14430e4583113969e6d7863a4596405212c0d2da6560c7aa7d5fe076",
+    "d074_fig4_baselines_n4.png": "1af51e2582c6fc25b620f2f2561f69ff35b80fada56a76e84fd00fef94c867c6"
+  },
+  "band_definition": {
+    "figures_1_2_4": "mean +/- 1.96 * sd/sqrt(R) over R repeats",
+    "figure_3": "artifacts' own 95% bootstrap CI of the median diff"
+  }
+}
