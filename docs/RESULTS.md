@@ -205,8 +205,12 @@ control.**
 validation fold is only ~5 compounds; at n = 6452 the "subsample" **is** the
 entire training pool, so that row carries no subsample-draw variance and is a
 different estimand from the low-data rows. The n = 6452 advantage is inside
-test-set noise (its D-065 bootstrap behaviour straddles the boundary) and must
-not be read as a low-data advantage.
+test-set noise: its D-065 test-set bootstrap (B=1000) 95% CI for the median
+difference is **[−0.0085, +0.0204]** (bootstrap mean +0.0060), which **includes
+zero** — i.e. resampling the fixed test set can move the sign of the only point
+where the hybrid leads (`reports/d064_paired_test.json`,
+`d065_test_set_bootstrap.per_n` n=6452). It must not be read as a low-data
+advantage, and on this test set it is not a robust advantage at all.
 
 ### 3b. Sensitivities — all consistent with the primary
 
@@ -276,6 +280,41 @@ separately and is not mixed back into the primary (D-074). The two verdicts
 differ only because n = 6452 — the single point where the n=4 hybrid edged
 ahead — was not run at n=8; on the shared low grid both n=4 and n=8 favour the
 classical control.
+
+### 3e. The parameter-matched control is a strong baseline, not a strawman
+
+The comparison is only meaningful if the classical control the hybrid loses to
+is itself a good model. It is. Phase 5 ran, on the same fixed test set, the same
+D-050 grid and the same representation, three references alongside the 25-param
+matched control: an unconstrained Ridge (α=1.0), an unconstrained Random Forest
+(100 trees) — neither of which is parameter-limited — and the mean predictor.
+Mean fixed-test-set RMSE over R=45 (read from `reports/d071_classical_baselines.json`
+`aggregates`; reproduced here from the raw per-repeat `rows` to a max difference
+of 4.9e-05):
+
+| n | control (25p) | ridge (unconstrained) | random forest (unconstrained) | mean |
+|---:|---|---|---|---|
+| 25 | 1.4575 | 1.3650 | 1.2769 | 1.2368 |
+| 50 | 1.3087 | 1.2729 | 1.2563 | 1.2357 |
+| 100 | 1.2284 | 1.2233 | 1.2187 | 1.2286 |
+| 200 | **1.1926** | 1.2074 | 1.2006 | 1.2261 |
+| 400 | **1.1559** | 1.1962 | 1.1827 | 1.2242 |
+| 6452 | 1.1267 | 1.1847 | **1.0864** | 1.2223 |
+
+At **n = 200 and n = 400 the 25-parameter matched control has the lowest RMSE of
+all four models** — it beats the unconstrained Random Forest and Ridge, not just
+the mean. So in exactly the low-data regime where the hybrid loses, it is losing
+to the strongest classical model tested, not to a deliberately weak one; the
+"the classical baseline was inadequate" objection does not hold there.
+
+Stated without selective quotation: at **n = 25 and n = 50 the control is worse
+than the mean predictor** (extreme scarcity — it over-fits 20–40 training points
+and is reported as-is, not hidden), and at the **whole pool n = 6452 the Random
+Forest is better than the control** (1.0864 vs 1.1267), as expected when data is
+abundant and the 25-parameter capacity limit bites. The control's advantage is
+specific to the intermediate low-data band; the picture is reported in full.
+This is a re-presentation of the frozen Phase-5 baselines (D-071), not a new
+result, and changes no verdict.
 
 ---
 
