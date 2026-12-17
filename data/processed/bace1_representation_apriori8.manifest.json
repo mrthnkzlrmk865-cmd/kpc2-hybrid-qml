@@ -1,0 +1,35 @@
+{
+  "artifact": "BACE-1 D-074 a-priori representation (8 descriptors, raw/unscaled)",
+  "generated_utc": "2026-12-17T04:28:31Z",
+  "descriptors": [
+    "MolWt",
+    "MolLogP",
+    "TPSA",
+    "NumHDonors",
+    "NumHAcceptors",
+    "NumRotatableBonds",
+    "NumAromaticRings",
+    "FractionCSP3"
+  ],
+  "descriptor_indices_in_full_set": [
+    6,
+    130,
+    83,
+    119,
+    118,
+    122,
+    115,
+    105
+  ],
+  "selection_basis": "D-070 named set: a-priori 4 (Lipinski Ro5 + Veber) + {NumHAcceptors, NumRotatableBonds, NumAromaticRings, FractionCSP3}; convention-chosen, data-independent; NOT a performance search",
+  "d": 8,
+  "n_compounds": 8066,
+  "dtype": "float32",
+  "scaling": "NONE here; median-impute + StandardScaler fit WITHIN each training subsample (D-067b)",
+  "row_alignment": "row i aligns with row i of bace1_dataset.csv",
+  "trainable_parameters": 0,
+  "data_independent_selection": true,
+  "file": "bace1_representation_apriori8.npy",
+  "sha256": "bce6896138f9ce2d2966963c950a50d31fd5281b5412701c0375ef7e60bd66ce",
+  "extends": "bace1_representation_apriori4.npy (D-069); n=4 columns are the first 4 here"
+}

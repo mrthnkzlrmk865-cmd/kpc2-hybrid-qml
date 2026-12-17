@@ -1,0 +1,16 @@
+{
+  "generated_utc": "2026-12-17T14:42:52Z",
+  "d074_n8_extension.json": "b589116e4a4ba102b5c4e255d60078425277732fe96c2b13d2eae3a2ac8f5b86",
+  "d074_n8_extension.md": "49c554194bce1aa4e2783f9ceaf933c6529295e5ed6439f243dde497e562215b",
+  "inputs": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "pennylane": "0.45.1",
+    "representation_apriori8_sha256": "bce6896138f9ce2d2966963c950a50d31fd5281b5412701c0375ef7e60bd66ce",
+    "gate_report_sha256": "916388bd4a98eac6a893225f5f9f90cd99229b5639daae98a20401a160481618",
+    "dataset_sha256": "3481eaba9a87f02f4b88d3646ae230b85afc7a3de443caa9c4430cffee1b39af",
+    "split_sha256": "237c6de27375443bb2c53047f1abfc34ffe8bcf248aaf7b76ada1bcc76d5cbd5",
+    "prereg_sha256": "9beed2d018e7ad441c83ec186732822abb7926e5b2d9eac4b2fd5cb36d1a551d",
+    "omp_num_threads": "1"
+  }
+}

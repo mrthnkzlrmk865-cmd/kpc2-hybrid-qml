@@ -5,6 +5,79 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-17 — Phase 7 — n=8 extension (D-074) and results write-up: **the n=8 extension is FAVORS_CLASSICAL; the n=4 primary (MIXED) is unchanged**
+
+**What was attempted.** Two things, in strict commit order (A pre-reg → push →
+B run → C `RESULTS.md` → D docs), PR opened but not merged, per the owner's
+Phase-7 brief. (1) A **new, owner-approved, pre-registered** decision **D-074**
+to extend the hybrid-vs-classical comparison to **n=8 qubits / 8 a-priori
+descriptors**, to close the objection that the hybrid lost only because 4
+descriptors were a bottleneck. It is labelled explicitly as a NEW decision, not
+a triggered D-070 (the D-068 gate passed comfortably — a-priori-4 reduction
+10.68%, not a narrow pass). (2) The consolidated results write-up `docs/RESULTS.md`.
+
+**What was frozen before running (D-074 pre-registration, `reports/d074_prereg.json`).**
+The n=8 parameter match was **re-derived from source and verified, not assumed**:
+hybrid 3nL−n circuit + (n+1) readout = 40 + 9 = **49**; matched classical block
+2nh + n with hidden width h=(3L−2)/2=**2** (forced by equating totals, not chosen
+for performance) + (n+1) readout = 40 + 9 = **49**; **49 == 49** (n=4 reproduces
+25 as a sanity check). The 8 descriptors are the existing 4 {MolWt, MolLogP,
+TPSA, NumHDonors} plus {NumHAcceptors, NumRotatableBonds, NumAromaticRings,
+FractionCSP3}. The D-068 representation gate was re-applied to the 8-descriptor
+representation (`scripts/60_d074_representation_gate.py`, importing the frozen
+gate logic from `scripts/32_representation_gate.py`): **PASS**, best RF 1.0278 vs
+mean 1.2333 = **16.66%** reduction; a-priori-4 reference reproduced exactly
+(ridge 1.2142 = D-071 floor; RF 1.1015), cross-validating the frozen gate. The
+rest of D-071 was held EXACTLY (same D-066 (k,r) seeds as the n=4 primary, low
+grid n=25…400, R=45, same optimizer/LR, **max_epochs=5000** = the D-073(c)
+confound-relieved setting, per-subsample scaling D-067b); the validity floor =
+a-priori-8 ridge RMSE **1.1659** (same construction as D-071's 1.2142, not a
+relaxation). The fast path was parity-checked at n=8 to machine precision
+against the reference circuit and PennyLane before use
+(`scripts/test_hybrid_vectorized_parity_n8.py`, 8/8).
+
+**Evidence (run: `scripts/61_n8_extension.py`; `reports/d074_n8_extension.*`).**
+452 jobs (2 gates + 2 arms × 5 n × 45 repeats). Both validity gates pass: hybrid
+gate 1.1200 (ran the full 5000 epochs, no early stop), classical gate 1.1045,
+floor 1.1659. **D-064 success-criterion verdict: FAVORS_CLASSICAL.** The
+classical control has lower fixed-test-set RMSE at every n (median diff −1.0993
+at n=25 → −0.0646 at n=400; all q(BH) ≪ 0.05; all dz strongly negative; D-065
+test-set bootstrap CIs exclude zero). The gap narrows with n but never reverses.
+Ceiling-hit rates are low (hybrid 0–2/45, classical 0/45), so non-convergence
+does NOT explain the result — the barren-plateau expectation (Var ~ 2^−n, n=8
+gradients ~16× smaller than n=4) did not prevent the hybrid from meeting the
+floor; it simply did not yield an advantage. Integrity guard: stored predictions
+reproduce stored scalar RMSE to 0.0; SHA-256 manifest over outputs + inputs all
+verified under `OMP_NUM_THREADS=1`.
+
+**One engineering note (bit-identical, not a numerics change).** The n=8 hybrid
+validity gate trains one model on 4839 compounds for up to 5000 epochs (~2.7
+s/epoch), which exceeds a single compute window. A resumable fitter was added
+(`_resumable_hybrid_fit` in `scripts/61_n8_extension.py`) that snapshots the
+Adam state + params + patience counter + epoch index and resumes
+**bit-identically** to a one-shot run — proven in `scripts/test_gate_resume.py`
+(21/21: straight, paused-every-epoch, and early-stop paths all identical). No
+pre-registered D-074/D-071 numerics changed; the gate ran across two windows and
+produced the same result a single window would have.
+
+**Framing (unchanged obligations).** The n=4 **primary verdict stays MIXED**
+(`reports/d064_paired_test.*`); the extension is additive and is **not** mixed
+back into the primary (D-074). The two verdicts differ only because n=6452 — the
+one point where the n=4 hybrid edged ahead — was **deliberately not run** at n=8;
+on the shared low grid both n=4 and n=8 favour the classical control. The claim
+stays narrow: under this protocol, representation, architecture, target and
+single fixed test set, the hybrid showed no per-parameter advantage in the
+low-data regime (D-053 comparative-only, D-065 conditional, D-015 null valid).
+
+**What remains unknown.** Everything outside the conditioned scope: a
+pool-learned representation (H1, out of scope), generalization to new molecules
+(the estimand is conditional on fold 0, D-065), n=6452 at n=8, larger qubit
+counts, hardware/shot noise, and absolute predictive accuracy (the a-priori
+representation is deliberately weak — a-priori-8 RF 1.0278 vs full-2265 RF
+0.8406 — a limitation both arms carry equally, D-067a/D-053).
+
+---
+
 ## 2026-12-17 — Phase 6 (sensitivity sub-phase) — owner-approved pre-registered retraining sensitivities on the low grid: **all five FAVORS_CLASSICAL; the epoch-ceiling confound does not rescue the hybrid**
 
 **Status up front: the D-064 primary verdict stays MIXED.** These sensitivities

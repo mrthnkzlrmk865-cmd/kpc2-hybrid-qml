@@ -2682,6 +2682,14 @@ annotated, not rewritten (D-035).
 decision **and explicit owner approval** before any use, because it changes the
 frozen architecture.
 
+> **Annotation (2026-12-17, Phase 7 — do not rewrite the original below):** the
+> D-070 *trigger was never met* (the d=4 representation passed the D-068 gate
+> comfortably, 10.68% ≫ 5%, not narrowly). The n=8 branch was nonetheless run as
+> an **owner-approved NEW decision, D-074**, which reuses D-070's n=8 named
+> descriptor set but is labelled as a new decision rather than a trigger firing.
+> See **D-074** and `reports/d074_prereg.json`. This annotation records the link;
+> the original option text below is unchanged.
+
 - **Condition.** If the d=4 a-priori representation (D-069) passes the D-068 gate
   only **narrowly** (better-model relative RMSE reduction only marginally above
   the 5% threshold), increasing the qubit count is a pre-registered fallback:
@@ -2863,3 +2871,72 @@ sensitivities **inform interpretation only** and do **not** change the D-064
 MIXED verdict.
 
 D-064, D-065, D-066, D-067bcde, D-069, D-071, D-053, D-015 all stand.
+
+## D-074 — n=8 extension of the hybrid-vs-classical comparison (NEW owner-approved decision; PRE-REGISTERED before the n=8 arms were trained)
+
+**Added 2026-12-17 (Phase 7), written and pushed BEFORE any n=8 arm was trained
+(`reports/d074_prereg.json`).** This is a **NEW owner-approved decision, NOT a
+triggered D-070.** D-070 said to expand to n=8 only if the d=4 representation
+passed the D-068 gate **narrowly**; it did not — a-priori-4 passed **comfortably**
+(10.68% reduction vs the 5% threshold), so the D-070 trigger was **not met**. The
+owner approved this extension explicitly; it is labelled as a new decision, not a
+trigger firing.
+
+**Purpose.** Close the objection "the hybrid lost only because 4 descriptors were
+an information bottleneck." Give the hybrid 8 qubits and 8 descriptors under the
+same frozen protocol and report whatever results. **This does NOT change the n=4
+primary (D-064 MIXED) — that result is not re-run or retro-mixed; the extension is
+a separate section.**
+
+**Representation.** The D-070 named a-priori-8 set: the a-priori 4
+{MolWt, MolLogP, TPSA, NumHDonors} plus {NumHAcceptors, NumRotatableBonds,
+NumAromaticRings, FractionCSP3} — convention-chosen, data-independent, 0 trainable
+encoder params (`data/processed/bace1_representation_apriori8.npy`).
+
+**Parameter match — re-derived from source, not assumed** (verified in
+`scripts/test_model_nq_equivalence.py`, `scripts/test_control_nq_equivalence.py`;
+both reproduce the frozen n=4 counts of 25 and give 49 at n=8):
+- hybrid circuit = 3nL − n = 3·8·2 − 8 = **40** (architecture F `final_rot="rz_ry"`
+  drops the n final-layer ω), shared readout Linear(8,1) = n+1 = **9** → **49**;
+- classical control `Linear(8→h)→tanh→Linear(h→8)→tanh→Linear(8,1)` with the
+  bottleneck width **forced** by equating totals: h = (3L−2)/2 = **2** for L=2
+  (identical bottleneck to the frozen n=4 control; not chosen for performance).
+  Block = 2nh+n = **40**, readout **9** → **49**. So **49 == 49**.
+
+**D-068 representation gate applied to a-priori-8 (`scripts/60_d074_representation_gate.py`,
+rule imported verbatim from the frozen `scripts/32_representation_gate.py`): PASS**
+— best relative reduction 16.66% (RF 1.0278 vs mean 1.2333); train folds 1,2,3 →
+fold 4, fold 0 untouched (`reports/d074_representation_gate.*`). Had it failed, the
+extension would not run.
+
+**Protocol = the rest of D-071 EXACTLY** — low grid n ∈ {25,50,100,200,400},
+R=45, D-066 seeds (same k index into the full grid → identical subsamples to the
+n=4 primary), Adam LR 1e-2 full-batch, **max_epochs = 5000** (the confound-relieved
+setting from D-073(c)), patience 200 with best-weight restore, per-subsample
+scaling D-067b. **Validity floor = the a-priori-8 ridge validation RMSE = 1.1659**
+— the IDENTICAL construction to D-071's floor (D-071's 1.2142 is exactly the
+a-priori-4 ridge validation RMSE), applied to the wider representation; this is
+**not** a relaxation. An arm failing the floor is reported as under-trained /
+INVALID, never dropped. **D-064's metric, statistic, and success criterion are
+applied verbatim; the verdict is not re-interpreted and the criterion is not
+relaxed.**
+
+**Barren-plateau expectation, pre-written before results.** Random-PQC gradient
+variance scales ~2^−n, so the n=8 hybrid has ~16× smaller expected gradients than
+n=4 and may train more slowly, bind the epoch ceiling more often even at 5000, or
+fail the validity floor. Ceiling-hit rates are reported per n for both arms; if the
+hybrid fails to converge, that **non-convergence is itself an informative finding**
+and is reported as such — not worked around, and the criterion is not relaxed to
+accommodate it.
+
+**n=6452 @ 5000 epochs is deliberately NOT run** (different estimand, expensive,
+low value for the low-data claim).
+
+**Framing (hard).** Any conclusion stays narrow — this protocol / representation /
+architecture pair / target / fixed test set only (D-053 comparative; D-065
+conditional; D-015 null is valid). The a-priori representation is deliberately weak
+(a-priori-4 RF 1.1015 vs full-2265 RF 0.8326); **both arms carry the identical
+handicap**, so the comparison is fair while absolute performance is not the claim.
+
+D-064, D-065, D-066, D-067bcde, D-069, D-071, D-053, D-015 all stand; the n=4
+primary verdict (MIXED) is unchanged.
