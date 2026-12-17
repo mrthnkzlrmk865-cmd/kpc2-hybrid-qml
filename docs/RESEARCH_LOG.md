@@ -5,6 +5,60 @@ the evidence was, and what remains unknown.
 
 ---
 
+## 2026-12-17 — Phase 8 — results-document completion (closing phase): **no new experiment, no verdict change; three clarifications + learning-curve figures**
+
+**What was attempted.** Close three small gaps in the results document and
+finish the project. Explicitly **no model trained, no decision made, no verdict
+changed** (D-064 stays MIXED, D-074 stays FAVORS_CLASSICAL). Commit order
+A (RESULTS.md fixes) → B (figures) → C (docs); PR opened, not merged.
+
+**(1) n=6452 bootstrap statement made precise (commit A).** `RESULTS.md` §3a
+previously said the only point where the hybrid leads "straddles the boundary".
+Replaced with the actual number read from `reports/d064_paired_test.json`
+(`d065_test_set_bootstrap.per_n`): the test-set bootstrap (B=1000) 95% CI for the
+median difference at n=6452 is **[−0.0085, +0.0204]** (mean +0.0060) — it
+**includes zero**, so resampling the fixed test set can flip the sign of the
+hybrid's only lead. Vague phrasing at the one favourable point invited doubt; the
+interval removes it.
+
+**(2) "The classical control is not a strawman" section added (commit A, §3e).**
+From `reports/d071_classical_baselines.json` `aggregates`, **independently
+re-derived from the raw per-repeat `rows`** (max difference 4.9e-05): at **n=200
+and n=400 the 25-parameter matched control has the lowest fixed-test-set RMSE of
+all four models**, beating unconstrained Random Forest and Ridge — so the hybrid
+loses, in the low-data band, to the strongest classical model tested, not a weak
+one. Reported without selective quotation: the control is **worse than the mean**
+at n=25/50 (over-fitting 20–40 points) and the **Random Forest beats it at
+n=6452** (1.0864 vs 1.1267). A re-presentation of the frozen Phase-5 baselines
+(D-071), not a new result.
+
+**(3) Learning-curve figures (commit B).** `scripts/62_results_figures.py` (a new
+script; 60/61 were taken) plots already-committed results into `reports/figures/`
+— D-048 category "simulation figures = real results": Fig 1 (n=4 arms, MIXED),
+Fig 2 (n=8 arms, FAVORS_CLASSICAL), Fig 3 (paired diff classical−hybrid with 95%
+bootstrap CI + zero line, n=4 and n=8 — both below zero across the low grid, only
+n=4/n=6452 reaches zero), Fig 4 (n=4 control vs unconstrained ridge/RF/mean).
+Every value is read from the artifacts; bands on Fig 1/2/4 are mean ± 1.96·SEM
+over R=45, Fig 3 uses the artifacts' own 95% bootstrap CI; each caption states
+what the figure is and is **not** (D-053/D-065/D-015) and carries a provenance
+footer; a SHA-256 manifest over inputs + outputs is written and verified
+consistent. Synthetic regression test `scripts/test_results_figures.py` (13/13)
+covers the data-prep helpers and a PNG render smoke test. `RESULTS.md` gains a
+"Figures" section referencing all four.
+
+**Evidence / verification.** All numbers trace to `reports/d064_paired_test.json`,
+`reports/d071_classical_baselines.json`, `reports/d071_hybrid_arm.json`,
+`reports/d074_n8_extension.json`; the baseline table and the figure bands were
+recomputed by independent code before being written; manifest consistent; run
+under `OMP_NUM_THREADS=1`. No history rewritten, no force-push; decisions
+annotated, not rewritten (D-035).
+
+**What remains unknown.** Unchanged from Phase 7 — the conditioned scope
+(conditional on one fixed test set, D-065; comparative, D-053; null valid,
+D-015). This phase adds presentation, not knowledge.
+
+---
+
 ## 2026-12-17 — Phase 7 — n=8 extension (D-074) and results write-up: **the n=8 extension is FAVORS_CLASSICAL; the n=4 primary (MIXED) is unchanged**
 
 **What was attempted.** Two things, in strict commit order (A pre-reg → push →
