@@ -1,0 +1,12 @@
+{
+  "generated_utc": "2026-12-16T23:59:20Z",
+  "d064_sensitivities.json": "78d35f5873e0375dd6111f7047cafc152d5b33bd410756a621a1a544e2514ec1",
+  "d064_sensitivities.md": "6c44dca0310008c8c968fdcb34542bc4f57046a952d1684cd02662795f126a11",
+  "inputs": {
+    "classical_baselines_sha256": "216abff3b1e5a46c6bf6ad9f7ab14b01070eaa02689992cefe243ec8d7490cc6",
+    "hybrid_arm_sha256": "9ba460034f1d300ed4354a765568191e0002541c93da81d5fc5826bf7997afa3",
+    "paired_test_sha256": "2646d3a4d690c1665180b4d8df4f8f813c543d91b01f0f7da66ff830b1b6a452",
+    "dataset_sha256": "3481eaba9a87f02f4b88d3646ae230b85afc7a3de443caa9c4430cffee1b39af",
+    "omp_num_threads": "1"
+  }
+}

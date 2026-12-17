@@ -31,7 +31,7 @@ molecules are never described as drugs or as validated inhibitors.
 | 3 | Molecular representation (ECFP4 + descriptors) | Phase 2 clean dataset | **done**: `scripts/30_featurize.py` → ECFP4 (2048-bit) ⊕ RDKit descriptors, **D = 217 measured** (total dim 2265); test 20/20. **D-037 RESOLVED (D-067)** with no trainable encoder. Representation reduction: D-067(a) random projection **FAILED the D-068 signal gate** (no better than the mean) → **superseded by D-069**: a-priori Lipinski/Veber descriptors {MolWt, MolLogP, TPSA, NumHDonors}, d=4, 0 trainable params, which **PASSES** (RF 10.68% RMSE reduction). Tests 19/19 + 17/17 |
 | 4 | Scaffold splits + leakage prevention | Phase 3 features | **done**: `scripts/40_split.py` materializes the D-064 fixed test set — 5-fold Bemis-Murcko split, test = fold 0 (**1614 compounds**, ordered-ID SHA-256 `503350cb…`), training pool 6452, scaffold leakage **NONE**; test 14/14 |
 | 5 | Classical baselines | Phase 4 fixed folds + representation frozen + **D-068 gate passed** | **done**: training protocol **frozen (D-071)** and pushed before any run — n=4 param match **proven** (quantum 20 + readout 5 = classical 20 + readout 5 = 25), symmetric hyperparameters, init-asymmetry sensitivity pre-registered, validity gate (≤1.2142 ridge floor). PennyLane 0.45.1 installed + **D-042 parity re-verified green** (1226 checks). Parameter-matched classical control + Ridge/RF/mean run on D-069 a-priori-4, D-050 grid, **R=45** (`scripts/50_classical_baselines.py`); test 26/26. Control beats ridge by n≥400; **validity gate PASS** (control 1.1419 ≤ 1.2142). Hybrid NOT trained, paired test NOT run (Phase 6) |
-| 6 | Hybrid quantum-classical model | Phase 5 baselines reported + **D-071 frozen & pushed** | **done (2026-12-16): verdict MIXED.** Hybrid arm (20 circuit + 5 readout = 25) trained under the frozen D-071 protocol via an owner-approved exact-adjoint fast path (parity-proven ~6e-16; FD 5.3e-11); validity gate **PASS** (1.1477 ≤ 1.2142). D-064 paired test applied verbatim: **classical control decisively better across the low-data grid n=25…400** (q ≪ 0.05, D-065 bootstrap CIs entirely < 0); n=6452 hybrid +0.0057 but a D-073 different-estimand point whose D-065 CI straddles zero. D-072 small-angle control + D-059/D-061/paired-t/BY all MIXED. `reports/d071_hybrid_arm.*`, `reports/d064_paired_test.*`; full suite 38/38. The 3 retraining sensitivities (LR/epochs/quantum-init, ~28–34 h) NOT run unilaterally — flagged to owner |
+| 6 | Hybrid quantum-classical model | Phase 5 baselines reported + **D-071 frozen & pushed** | **done (2026-12-16): verdict MIXED.** Hybrid arm (20 circuit + 5 readout = 25) trained under the frozen D-071 protocol via an owner-approved exact-adjoint fast path (parity-proven ~6e-16; FD 5.3e-11); validity gate **PASS** (1.1477 ≤ 1.2142). D-064 paired test applied verbatim: **classical control decisively better across the low-data grid n=25…400** (q ≪ 0.05, D-065 bootstrap CIs entirely < 0); n=6452 hybrid +0.0057 but a D-073 different-estimand point whose D-065 CI straddles zero. D-072 small-angle control + D-059/D-061/paired-t/BY all MIXED. `reports/d071_hybrid_arm.*`, `reports/d064_paired_test.*`; full suite 38/38. **Sensitivity sub-phase (2026-12-17, owner-approved, verdict UNCHANGED):** pre-registered retraining sensitivities on the low grid n=25…400 — epochs=5000, quantum-init {0.005,0.02}, LR {1e-3,3e-3} — **all five FAVORS_CLASSICAL**; epochs=5000 relieves the D-073(c) ceiling confound (hybrid ceiling-hits 3/5/10/15/22 → 1/1/2/3/3) yet the hybrid still loses by the same margins; n=6452@5000 deliberately NOT run. `reports/d064_sensitivities.*`; informs interpretation only |
 | 7 | Compression ablations (bottleneck / PCA / autoencoder) | Phase 6 stable training | not started |
 | 8 | Barren-plateau + optimization diagnostics | none (dataset-independent) | **partially done** |
 | 8B | Architecture audit + full-readout diagnostics | none (dataset-independent) | **done** (PennyLane parity CONFIRMED later, narrow scope, D-042) |
@@ -333,9 +333,23 @@ The result is **conditional on the fixed test set (D-065), comparative /
 per-parameter / low-data only (D-053, D-015)** — not a general quantum claim.
 Artifacts: `reports/d071_hybrid_arm.*`, `reports/d064_paired_test.*`,
 `reports/d071_hybrid_fold0_predictions.npz`; full regression suite 38/38.
-**Not yet run (budget-gated, flagged to owner):** the three pre-registered
-retraining sensitivities (LR {1e-3, 3e-3}, epochs {1000, 5000}, quantum init
-{0.005, 0.02}), each a full hybrid-grid re-run (~28–34 h on 2 cores).
+
+**Sensitivity sub-phase (2026-12-17, owner-approved; verdict UNCHANGED).** An
+observed-not-pre-registered confound (D-073(c)) showed the symmetric 3000-epoch
+ceiling is asymmetric in effect — the hybrid is cut off far more than the
+classical control. The owner approved pre-registered retraining sensitivities on
+the **low grid n = 25…400, R=45** (≈85% of compute is at n=6452 while the claim
+is low-data), each varying one D-071 knob. **All five → FAVORS_CLASSICAL.** The
+decisive one, **epochs = 5000**, largely relieves the ceiling (hybrid
+ceiling-hits collapse 3/5/10/15/22 → 1/1/2/3/3 per 45) yet the hybrid **still
+loses at every n by the same margins** — the confound does not rescue it. Quantum
+init {0.005, 0.02} → no material change; LR {1e-3, 3e-3} → strictly worse
+(one-directional, as noted). **n=6452 @ 5000 deliberately NOT run** (~10 h,
+D-073 different estimand, effect within test-set noise, D-065 CI straddles zero).
+Integrity guard: `primary_classical` reproduces committed classical RMSEs to
+0.0. Artifacts: `reports/d064_sensitivities.{json,md,manifest.sha256}`,
+`scripts/53_sensitivity_runs.py` + `scripts/test_sensitivity_runs.py` (36/36).
+These **inform interpretation only — the D-064 primary verdict stays MIXED.**
 
 _The pseudocode and defaults below are the earlier (6-qubit) plan text, kept for
 history (D-035). The arm actually run is architecture F at n=4, L=2, 25 params,
